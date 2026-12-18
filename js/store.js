@@ -1,7 +1,7 @@
 // Archivio locale: cartelle e script in IndexedDB (restano nel browser di questo PC).
 
 const DB_NAME = 'teleprompter';
-const DB_VERSION = 1;
+const DB_VERSION = 2;
 let dbPromise;
 
 function open() {
@@ -14,6 +14,7 @@ function open() {
         if (!db.objectStoreNames.contains('scripts')) {
           db.createObjectStore('scripts', { keyPath: 'id' }).createIndex('folderId', 'folderId');
         }
+        if (!db.objectStoreNames.contains('kv')) db.createObjectStore('kv', { keyPath: 'k' });
       };
       req.onsuccess = () => resolve(req.result);
       req.onerror = () => reject(req.error);
@@ -38,6 +39,11 @@ export const put = (store, obj) => tx(store, 'readwrite', s => s.put(obj));
 export const del = (store, id) => tx(store, 'readwrite', s => s.delete(id));
 export const putMany = (store, list) => tx(store, 'readwrite', s => { list.forEach(o => s.put(o)); });
 export const clear = store => tx(store, 'readwrite', s => s.clear());
+
+// Piccolo archivio chiave → valore (vi si conserva, tra l'altro, la cartella sincronizzata).
+export const kvGet = async k => (await tx('kv', 'readonly', s => s.get(k)))?.v;
+export const kvSet = (k, v) => tx('kv', 'readwrite', s => s.put({ k, v }));
+export const kvDel = k => tx('kv', 'readwrite', s => s.delete(k));
 
 // Chiede al browser di non cancellare i dati quando lo spazio scarseggia.
 export function persist() {

@@ -26,6 +26,16 @@ export const DEFAULTS = {
   autoFullscreen: true, showTimer: true, showProgress: true, hideCursor: true, wakeLock: true, clickToggle: true,
   // telecomando
   remoteEnabled: false,
+  // scorrimento a voce
+  voiceFollow: false, voiceLang: 'it-IT',
+  // voci (più persone al microfono)
+  speakerColors: true, speakerMode: 'label', spk0: '#ffb000', spk1: '#5ec8ff', spk2: '#7dff9a', spk3: '#ff8fb1', myVoice: '',
+  // secondo schermo e finestra flottante
+  outMirrorH: false, outMirrorV: false, pipScale: 0.45,
+  // registrazione
+  recMode: 'audio', recDevice: '', recRaw: true,
+  // profili di formato salvati
+  presets: [],
   keys: {}
 };
 
@@ -51,6 +61,10 @@ export const ACTIONS = [
   ['cueUp', 'Indicatore più in alto', ['Alt+ArrowUp']],
   ['cueDown', 'Indicatore più in basso', ['Alt+ArrowDown']],
   ['resetTimer', 'Azzera il cronometro', ['KeyT']],
+  ['voice', 'Scorrimento a voce sì / no', ['KeyV']],
+  ['record', 'Avvia / ferma la registrazione', ['KeyR']],
+  ['output', 'Apri / chiudi il secondo schermo', ['KeyO']],
+  ['pip', 'Apri / chiudi la finestra flottante', ['KeyP']],
   ['hud', 'Mostra / nascondi i comandi', ['KeyH']],
   ['settings', 'Impostazioni', ['KeyS']],
   ['edit', 'Modifica lo script', ['KeyE']],
@@ -84,6 +98,47 @@ export function reset(keepKeys = true) {
 }
 
 export function onChange(fn) { listeners.add(fn); return () => listeners.delete(fn); }
+
+// Chiavi che compongono un «profilo di formato»
+export const LOOK_KEYS = ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'paraSpacing', 'align',
+  'uppercase', 'textColor', 'bgColor', 'headingColor', 'notesColor', 'markNotes', 'marginLeft', 'marginRight',
+  'linkMargins', 'cueStyle', 'cuePos', 'cueColor', 'focusDim', 'focusBand', 'mirrorH', 'mirrorV', 'speed'];
+
+// Applica le impostazioni a un documento (finestra principale, secondo schermo o finestra flottante).
+export function applyVars(s, doc = document, root = doc.querySelector('#prompter'), o = {}) {
+  const r = doc.documentElement.style;
+  const scale = o.scale || 1;
+  const generic = /Georgia|Garamond|Cambria|Times|Palatino|Antiqua/i.test(s.fontFamily) ? 'serif'
+    : /Consolas|Courier/i.test(s.fontFamily) ? 'monospace' : 'sans-serif';
+  r.setProperty('--tp-font', `"${s.fontFamily.replace(/"/g, '')}", "Segoe UI", system-ui, ${generic}`);
+  r.setProperty('--tp-size', (s.fontSize * scale).toFixed(1) + 'px');
+  r.setProperty('--tp-weight', s.fontWeight);
+  r.setProperty('--tp-lh', s.lineHeight);
+  r.setProperty('--tp-ls', s.letterSpacing + 'em');
+  r.setProperty('--tp-para', s.paraSpacing);
+  r.setProperty('--tp-align', s.align);
+  r.setProperty('--tp-upper', s.uppercase ? 'uppercase' : 'none');
+  r.setProperty('--tp-fg', s.textColor);
+  r.setProperty('--tp-bg', s.bgColor);
+  r.setProperty('--tp-head', s.headingColor);
+  r.setProperty('--tp-note', s.notesColor);
+  r.setProperty('--tp-ml', s.marginLeft + '%');
+  r.setProperty('--tp-mr', s.marginRight + '%');
+  r.setProperty('--tp-cue', s.cuePos + '%');
+  r.setProperty('--tp-cue-color', s.cueColor);
+  r.setProperty('--tp-dim', s.focusDim + '%');
+  r.setProperty('--tp-band', s.focusBand + '%');
+  for (let i = 0; i < 4; i++) r.setProperty('--spk' + i, s['spk' + i]);
+  if (!root) return;
+  root.dataset.cue = s.cueStyle;
+  root.classList.toggle('mirror-h', o.mirrorH ?? s.mirrorH);
+  root.classList.toggle('mirror-v', o.mirrorV ?? s.mirrorV);
+  root.classList.toggle('no-timer', !s.showTimer);
+  root.classList.toggle('no-progress', !s.showProgress);
+  root.classList.toggle('hide-cursor', s.hideCursor);
+  root.classList.toggle('dimmed', s.focusDim > 0);
+  root.classList.toggle('spk-line', s.speakerMode === 'line');
+}
 
 /* ---------- Tasti ---------- */
 const PHYSICAL = /^(Space|Arrow|Page|Home|End|Escape|Enter|Tab|Backspace|Delete|Insert|F\d|Numpad|Key|Digit|Media|Browser|Audio)/;

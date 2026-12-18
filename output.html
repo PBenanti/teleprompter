@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gobbo · Secondo schermo</title>
+<link rel="icon" href="icons/icon-rounded.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body class="view-body">
+<div id="prompter" class="view output empty">
+  <div class="tp-stage">
+    <div class="tp-viewport"><div class="tp-content"></div></div>
+    <div class="tp-dim"></div>
+    <div class="tp-cue-line"></div>
+    <div class="tp-cue-arrow"></div>
+  </div>
+</div>
+<div class="out-hint">Trascina questa finestra sul secondo schermo, poi premi <b>F</b> (o fai doppio clic) per lo schermo intero.<br>Il testo è comandato dalla finestra principale di Gobbo.</div>
+<script>
+  // Questa pagina è solo uno schermo: se viene aperta da sola o ricaricata, lo dice.
+  if (!window.opener) document.querySelector('.out-hint').textContent = 'Questa finestra si apre da Gobbo, con il pulsante «Schermo 2» del prompter.';
+</script>
+</body>
+</html>

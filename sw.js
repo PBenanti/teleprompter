@@ -2,11 +2,11 @@
 // I file vengono serviti dalla cache; a ogni avvio (e poi periodicamente) la pagina
 // chiede un controllo: se sul server qualcosa è cambiato, tutti i file vengono
 // riscaricati insieme e la pagina viene avvisata, così non si mescolano versioni.
-const CACHE = 'gobbo-v3';
+const CACHE = 'gobbo-v4';
 const SHELL = [
-  './', 'index.html', 'remote.html', 'manifest.webmanifest', 'css/app.css',
+  './', 'index.html', 'remote.html', 'output.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/util.js', 'js/store.js', 'js/settings.js', 'js/importers.js', 'js/prompter.js',
-  'js/remote-host.js', 'js/remote.js',
+  'js/remote-host.js', 'js/remote.js', 'js/render.js', 'js/view.js', 'js/voice.js', 'js/recorder.js', 'js/sync.js',
   'vendor/qrcode.js', 'vendor/mammoth.browser.min.js', 'vendor/jszip.min.js', 'vendor/peerjs.min.js',
   'vendor/pdf.min.mjs', 'vendor/pdf.worker.min.mjs',
   'icons/icon.svg', 'icons/icon-rounded.svg', 'icons/icon-192.png', 'icons/icon-512.png',

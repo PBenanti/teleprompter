@@ -1,0 +1,122 @@
+// Scorrimento a voce: ascolta chi legge e porta il testo alla parola raggiunta.
+// Usa il riconoscimento vocale del browser (Edge e Chrome); richiede Internet,
+// perché in questi browser l'audio viene interpretato dal servizio del produttore.
+import { tokenize } from './render.js';
+
+const Recognition = globalThis.SpeechRecognition || globalThis.webkitSpeechRecognition;
+export const voiceSupported = !!Recognition;
+
+function lev(a, b, max) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) {
+      cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+    }
+    prev = cur;
+  }
+  return prev[b.length];
+}
+
+export function similar(a, b) {
+  if (a === b) return true;
+  const n = Math.min(a.length, b.length);
+  if (n < 5) return false;
+  return lev(a, b, 2) <= (n >= 8 ? 2 : 1);
+}
+
+export class VoiceFollower {
+  constructor({ onAdvance, onStatus } = {}) {
+    this.onAdvance = onAdvance || (() => {});
+    this.onStatus = onStatus || (() => {});
+    this.tokens = [];
+    this.pos = 0;
+    this.misses = 0;
+    this.listening = false;
+    this.tail = [];
+  }
+
+  setTokens(tokens) { this.tokens = tokens.map(x => x.t); this.pos = Math.min(this.pos, this.tokens.length); }
+  resync(pos) { this.pos = Math.max(0, Math.min(pos, this.tokens.length)); this.misses = 0; this.tail = []; }
+
+  // Riceve ciò che è stato capito finora e sposta il segnaposto. Restituisce true se è avanzato.
+  feed(transcript) {
+    const heard = [...this.tail, ...tokenize(transcript)].slice(-8);
+    const T = this.tokens;
+    if (!heard.length || this.pos >= T.length) return false;
+    const before = this.pos;
+    const span = this.misses > 6 ? 160 : 45; // se ci si è persi, si cerca più lontano
+    const from = Math.max(0, this.pos - 3), to = Math.min(T.length, this.pos + span);
+    let found = -1;
+    for (let k = Math.min(4, heard.length); k >= 2 && found < 0; k--) {
+      const seq = heard.slice(-k);
+      if (k === 2 && seq.join('').length < 7) break; // due parole brevi («di che») non bastano
+      for (let j = from; j + k <= to; j++) {
+        let bad = 0;
+        for (let x = 0; x < k && bad <= (k >= 4 ? 1 : 0); x++) if (!similar(T[j + x], seq[x])) bad++;
+        if (bad <= (k >= 4 ? 1 : 0)) { found = j + k; break; }
+      }
+    }
+    if (found < 0) {
+      // avanzamento di una parola: l'ultima sentita è proprio la prossima attesa
+      const last = heard[heard.length - 1];
+      if (last.length >= 4) {
+        for (let j = this.pos; j < Math.min(T.length, this.pos + 2); j++) if (T[j] === last) { found = j + 1; break; }
+      }
+    }
+    if (found > this.pos) { this.pos = found; this.misses = 0; } else this.misses++;
+    if (this.pos !== before) { this.onAdvance(this.pos); return true; }
+    return false;
+  }
+
+  start(lang) {
+    if (!Recognition) { this.onStatus('unsupported'); return false; }
+    this.stop(true);
+    this.wanted = true;
+    this.lang = lang;
+    this._begin();
+    return true;
+  }
+
+  _begin() {
+    const rec = this.rec = new Recognition();
+    rec.lang = this.lang;
+    rec.continuous = true;
+    rec.interimResults = true;
+    rec.maxAlternatives = 1;
+    rec.onstart = () => { this.listening = true; this.onStatus('listening'); };
+    rec.onresult = e => {
+      let text = '';
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const r = e.results[i];
+        text += ' ' + r[0].transcript;
+        if (r.isFinal) { this.feed(text); this.tail = tokenize(text).slice(-3); text = ''; }
+      }
+      if (text.trim()) this.feed(text);
+      this.onStatus('heard', (e.results[e.results.length - 1][0].transcript || '').trim().split(/\s+/).slice(-5).join(' '));
+    };
+    rec.onerror = e => {
+      if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { this.wanted = false; this.onStatus('denied'); }
+      else if (e.error === 'network') { this.wanted = false; this.onStatus('network'); }
+      else if (e.error === 'audio-capture') { this.wanted = false; this.onStatus('nomic'); }
+      // «no-speech» e «aborted» sono normali: si riparte in onend
+    };
+    rec.onend = () => {
+      this.listening = false;
+      // il browser chiude l'ascolto dopo un silenzio: lo si riapre finché serve
+      if (this.wanted && this.rec === rec) setTimeout(() => { if (this.wanted && this.rec === rec) this._begin(); }, 250);
+      else this.onStatus('stopped');
+    };
+    try { rec.start(); } catch { /* già avviato */ }
+  }
+
+  stop(quiet) {
+    this.wanted = false;
+    const rec = this.rec;
+    this.rec = null;
+    if (rec) { rec.onend = null; try { rec.abort(); } catch { /* già fermo */ } }
+    this.listening = false;
+    if (!quiet) this.onStatus('stopped');
+  }
+}

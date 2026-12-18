@@ -6,23 +6,24 @@ import * as S from './settings.js';
 import { importFile, isSupported, ACCEPT } from './importers.js';
 import { Prompter } from './prompter.js';
 import { RemoteHost } from './remote-host.js';
+import { FolderSync, syncSupported } from './sync.js';
+import { listMics } from './recorder.js';
 
-export const APP_VERSION = '1.1.0';
+export const APP_VERSION = '1.2.0';
 const CONTACT = 'info@paolobenanti.com';
 const state = { folders: [], scripts: [], folder: 'all', scriptId: null, search: '', sort: 'recent' };
 const resume = new Map(); // id script → { ratio, at }
-let prompter, remote;
+let prompter, remote, sync;
 
 /* ================= Avvio ================= */
 init().catch(err => { console.error(err); toast('Errore di avvio: ' + err.message, 'err'); });
 
 async function init() {
-  applyVars(S.get());
-  S.onChange(s => { applyVars(s); syncControls(); });
+  S.applyVars(S.get());
+  S.onChange(s => { S.applyVars(s); syncControls(); });
 
   [state.folders, state.scripts] = await Promise.all([db.getAll('folders'), db.getAll('scripts')]);
-  if (!state.scripts.length && !localStorage.getItem('tp.seeded')) await seed();
-  localStorage.setItem('tp.seeded', '1');
+  await seed();
   state.folder = localStorage.getItem('tp.folder') || 'all';
   if (!['all', 'none'].includes(state.folder) && !state.folders.some(f => f.id === state.folder)) state.folder = 'all';
   state.sort = localStorage.getItem('tp.sort') || 'recent';
@@ -31,6 +32,7 @@ async function init() {
   prompter = new Prompter($('#prompter'), {
     onState: st => remote?.broadcast(st),
     onSettings: tab => toggleDrawer(tab),
+    onNotice: (msg, kind) => toast(msg, kind, 6500),
     onClose: (script, ratio) => {
       if (updateReady) setTimeout(offerUpdate, 400);
       if (script && ratio > 0.01 && ratio < 0.99) resume.set(script.id, { ratio, at: Date.now() });
@@ -39,13 +41,14 @@ async function init() {
       $('#editor').focus({ preventScroll: true });
     }
   });
-  window.__gobbo = { prompter, state, S }; // utile per la diagnosi dalla console
+  window.__gobbo = { prompter, state, S, get sync() { return sync; } }; // utile per la diagnosi dalla console
 
   remote = new RemoteHost({
     getState: () => prompter.getState(),
     onCommand: remoteCommand,
     onStatus: renderRemoteStatus
   });
+  sync = new FolderSync({ state, ensureFolder, folderName, changed: onSyncChanged });
   if (S.get().remoteEnabled) remote.start();
 
   buildDrawer();
@@ -59,6 +62,7 @@ async function init() {
   selectScript(visibleScripts().find(s => s.id === last)?.id ?? visibleScripts()[0]?.id ?? null);
 
   db.persist();
+  initSync();
   initUpdates();
   if ('launchQueue' in window) {
     window.launchQueue.setConsumer(async params => {
@@ -68,53 +72,56 @@ async function init() {
   }
 }
 
-async function seed() {
-  const html = sanitizeHtml(`
-    <h2>Benvenuto</h2>
-    <p>Questo è uno script di prova. Premi <strong>Avvia prompter</strong> e poi la <strong>barra spaziatrice</strong> per far partire lo scorrimento. La stessa barra lo mette in pausa.</p>
-    <p>Con le frecce <strong>su</strong> e <strong>giù</strong> regoli la velocità mentre leggi. Con le frecce <strong>sinistra</strong> e <strong>destra</strong> torni indietro o salti avanti. [pausa] Il tasto <strong>F</strong> attiva lo schermo intero, <strong>M</strong> specchia il testo, <strong>Esc</strong> chiude il prompter.</p>
-    <h2>Importare i testi</h2>
-    <p>Dalla libreria puoi importare file Word, di testo, Markdown, RTF, OpenDocument e PDF, uno alla volta o una cartella intera. Ogni cartella del PC diventa una cartella dell’app.</p>
-    <h2>Sezioni e note</h2>
-    <p>I titoli di sezione sono punti di salto: <strong>Pag ↑</strong> e <strong>Pag ↓</strong> portano alla sezione precedente o successiva. Il testo tra parentesi quadre viene mostrato in un altro colore, per le [note di regia] che non vanno lette.</p>
-    <p>Carattere, colori, margini e tasti si cambiano dalle Impostazioni, anche mentre il testo scorre.</p>`);
-  const s = newScriptObj('Benvenuto in Gobbo', html, null);
+/* ================= Script di benvenuto ================= */
+const SEED_VERSION = 2;
+const SEED_TITLE = 'Benvenuto in Gobbo';
+const WELCOME = `
+<h2>Benvenuto</h2>
+<p>Questo script è anche il manuale: lo puoi leggere qui oppure far scorrere nel prompter, per provare i comandi mentre li incontri. Premi <strong>Avvia prompter</strong> e poi la <strong>barra spaziatrice</strong>: la stessa barra mette in pausa.</p>
+<p>Il tasto <strong>F</strong> attiva e disattiva lo schermo intero, <strong>Esc</strong> chiude il prompter e ti riporta al testo. [pausa]</p>
+<h2>Velocità e spostamenti</h2>
+<p>Le frecce <strong>su</strong> e <strong>giù</strong> cambiano la velocità mentre leggi; con <strong>Maiusc</strong> il passo è più ampio. Nella barra dei comandi puoi anche fare clic sul numero della velocità e scriverlo. In Impostazioni, alla voce Scorrimento, puoi indicare quanti minuti deve durare lo script e lasciare che la velocità si calcoli da sé.</p>
+<p>Le frecce <strong>sinistra</strong> e <strong>destra</strong> tornano indietro o saltano avanti; la rotella del mouse sposta il testo a mano; <strong>Home</strong> riporta all’inizio.</p>
+<h2>Seguire la voce</h2>
+<p>Con il tasto <strong>V</strong> il testo smette di scorrere a velocità fissa e segue te: avanza alla parola che pronunci, aspetta se ti fermi o improvvisi, riprende quando torni sul testo. Serve il microfono e la connessione a Internet. Le [note tra parentesi quadre] non vengono attese, perché non vanno lette.</p>
+<h2>Sezioni e note di regia</h2>
+<p>I titoli come questo sono punti di salto: <strong>Pag ↑</strong> e <strong>Pag ↓</strong> portano alla sezione precedente o successiva. Per crearne uno, metti il cursore su una riga e premi il pulsante Sezione sopra il testo. Ciò che scrivi tra parentesi quadre compare in un altro colore: [respira] [sorridi] [sigla].</p>
+<h2>Più voci</h2>
+<p>Se al microfono siete in più d’uno, comincia ogni battuta con il nome in maiuscolo seguito dai due punti. Ogni voce prende un colore.</p>
+<p>PAOLO: Questa è la mia battuta, e la riconosco dal colore prima ancora di leggerla.</p>
+<p>OSPITE: E questa è la mia. In Impostazioni, alla voce Studio, puoi indicare qual è la tua voce: le altre vengono attenuate.</p>
+<h2>Importare e ordinare i testi</h2>
+<p>Dalla libreria importi file Word, di testo, Markdown, RTF, OpenDocument e PDF, uno alla volta o una cartella intera, anche trascinandoli sulla finestra. Ogni cartella del PC diventa una cartella dell’app; uno script si sposta trascinandolo su una cartella.</p>
+<h2>Sincronizzazione</h2>
+<p>Con il pulsante Sincronizzazione scegli una cartella del PC che stia dentro OneDrive, Dropbox o Google Drive. Da quel momento gli script vengono salvati lì come file e i documenti che metti in quella cartella compaiono in Gobbo, su tutti i computer che la condividono.</p>
+<h2>Secondo schermo e finestra flottante</h2>
+<p>Il tasto <strong>O</strong> apre una finestra con il solo testo, da portare su un altro monitor o sul vetro: i comandi restano qui e lo specchio si regola a parte. Il tasto <strong>P</strong> apre invece una finestrella sempre in primo piano, da tenere accanto alla webcam o sopra il programma con cui registri.</p>
+<h2>Registrazione</h2>
+<p>Il tasto <strong>R</strong> avvia e ferma la registrazione della voce, o di voce e webcam se lo scegli nelle impostazioni. Al termine il file arriva nella cartella Download.</p>
+<h2>Telecomando</h2>
+<p>In Impostazioni, alla voce Telecomando, compare un codice da inquadrare con il telefono: da lì avvii, fermi, cambi velocità e sposti il testo. Funzionano anche i telecomandi per presentazioni.</p>
+<h2>Aspetto</h2>
+<p>Carattere, colori, margini, indicatore di lettura e specchio si cambiano dalle Impostazioni, anche mentre il testo scorre: il tasto <strong>S</strong> le apre. Quando hai trovato la combinazione giusta, salvala come profilo e la richiami con un clic. Il tasto <strong>M</strong> specchia il testo, <strong>+</strong> e <strong>−</strong> cambiano la dimensione del carattere.</p>
+<p>L’elenco completo dei comandi è nella Guida, in basso a sinistra nella libreria. Buona lettura.</p>`;
+
+async function seed(force = false) {
+  const seen = +localStorage.getItem('tp.seeded') || 0;
+  if (!force && seen >= SEED_VERSION) return null;
+  localStorage.setItem('tp.seeded', SEED_VERSION);
+  const html = sanitizeHtml(WELCOME);
+  const now = Date.now();
+  // chi ha ancora lo script di benvenuto originale, mai toccato, lo riceve aggiornato
+  const old = state.scripts.find(s => s.title === SEED_TITLE && (s.seed || s.created === s.updated));
+  if (old) {
+    Object.assign(old, { html, seed: SEED_VERSION, created: now, updated: now });
+    delete old._text;
+    await db.put('scripts', strip(old));
+    return old;
+  }
+  const s = { ...newScriptObj(SEED_TITLE, html, null), seed: SEED_VERSION };
   state.scripts.push(s);
   await db.put('scripts', s);
-}
-
-/* ================= Variabili CSS ================= */
-function applyVars(s) {
-  const r = document.documentElement.style;
-  const generic = /Georgia|Garamond|Cambria|Times|Palatino|Antiqua/i.test(s.fontFamily) ? 'serif'
-    : /Consolas|Courier/i.test(s.fontFamily) ? 'monospace' : 'sans-serif';
-  r.setProperty('--tp-font', `"${s.fontFamily.replace(/"/g, '')}", "Segoe UI", system-ui, ${generic}`);
-  r.setProperty('--tp-size', s.fontSize + 'px');
-  r.setProperty('--tp-size-n', s.fontSize);
-  r.setProperty('--tp-weight', s.fontWeight);
-  r.setProperty('--tp-lh', s.lineHeight);
-  r.setProperty('--tp-ls', s.letterSpacing + 'em');
-  r.setProperty('--tp-para', s.paraSpacing);
-  r.setProperty('--tp-align', s.align);
-  r.setProperty('--tp-upper', s.uppercase ? 'uppercase' : 'none');
-  r.setProperty('--tp-fg', s.textColor);
-  r.setProperty('--tp-bg', s.bgColor);
-  r.setProperty('--tp-head', s.headingColor);
-  r.setProperty('--tp-note', s.notesColor);
-  r.setProperty('--tp-ml', s.marginLeft + '%');
-  r.setProperty('--tp-mr', s.marginRight + '%');
-  r.setProperty('--tp-cue', s.cuePos + '%');
-  r.setProperty('--tp-cue-color', s.cueColor);
-  r.setProperty('--tp-dim', s.focusDim + '%');
-  r.setProperty('--tp-band', s.focusBand + '%');
-  const p = $('#prompter');
-  p.dataset.cue = s.cueStyle;
-  p.classList.toggle('mirror-h', s.mirrorH);
-  p.classList.toggle('mirror-v', s.mirrorV);
-  p.classList.toggle('no-timer', !s.showTimer);
-  p.classList.toggle('no-progress', !s.showProgress);
-  p.classList.toggle('hide-cursor', s.hideCursor);
-  p.classList.toggle('dimmed', s.focusDim > 0);
+  return s;
 }
 
 /* ================= Libreria ================= */
@@ -218,7 +225,9 @@ async function moveScript(id, folderId) {
   const s = state.scripts.find(x => x.id === id);
   if (!s || (s.folderId || null) === (folderId || null)) return;
   s.folderId = folderId || null;
+  s.updated = Date.now();
   await db.put('scripts', strip(s));
+  syncSoon();
   renderFolders();
   renderList();
   toast(`Spostato in «${folderId ? folderName(folderId) : 'Senza cartella'}»`);
@@ -257,9 +266,10 @@ function bindLibrary() {
       });
       if (!choice) return;
       for (const s of state.scripts.filter(x => x.folderId === id)) {
-        if (choice === 'all') await db.del('scripts', s.id);
-        else { s.folderId = null; await db.put('scripts', strip(s)); }
+        if (choice === 'all') { await sync.noteDeleted(s); await db.del('scripts', s.id); }
+        else { s.folderId = null; s.updated = Date.now(); await db.put('scripts', strip(s)); }
       }
+      syncSoon();
       if (choice === 'all') state.scripts = state.scripts.filter(x => x.folderId !== id);
       state.folders = state.folders.filter(x => x.id !== id);
       await db.del('folders', id);
@@ -308,7 +318,8 @@ function bindLibrary() {
   $('#settingsBtn').onclick = () => toggleDrawer('look');
   $('#remoteBtn').onclick = () => toggleDrawer('remote');
   $('#backupBtn').onclick = backupDialog;
-  $('#helpBtn').onclick = helpDialog;
+  $('#helpBtn').onclick = () => helpDialog();
+  $('#syncBtn').onclick = syncDialog;
   $('#aboutBtn').onclick = aboutDialog;
   $('#backupInput').addEventListener('change', e => { if (e.target.files[0]) restoreBackup(e.target.files[0]); e.target.value = ''; });
 }
@@ -336,6 +347,7 @@ async function importEntries(entries, fromDir = false) {
     }
   }
   if (created.length) await db.putMany('scripts', created);
+  syncSoon();
   note.remove();
   if (targetFolder) { state.folder = targetFolder.id; localStorage.setItem('tp.folder', targetFolder.id); }
   else if (created.length && !visibleScriptsWould(created[0])) state.folder = 'all';
@@ -402,6 +414,7 @@ const saveEditor = debounce(async () => {
   $('#saveState').textContent = 'Salvato';
   renderList();
   renderStats();
+  syncSoon();
 }, 500);
 
 function renderStats() {
@@ -461,7 +474,9 @@ function bindEditor() {
     if (!ok) return;
     state.scripts = state.scripts.filter(x => x.id !== s.id);
     state.scriptId = null;
+    await sync.noteDeleted(s);
     await db.del('scripts', s.id);
+    syncSoon();
     renderFolders(); renderList();
     selectScript(visibleScripts()[0]?.id ?? null);
   };
@@ -616,6 +631,8 @@ const PRESETS = [
 
 const SCHEMA = {
   look: [
+    { h: 'Profili di formato' },
+    { t: 'profiles' },
     { h: 'Carattere' },
     { k: 'fontFamily', t: 'font', label: 'Tipo di carattere' },
     { k: 'fontSize', t: 'range', label: 'Dimensione', min: 16, max: 240, step: 1, unit: ' px' },
@@ -646,6 +663,34 @@ const SCHEMA = {
     { k: 'mirrorH', t: 'check', label: 'Specchia in orizzontale (vetro del gobbo)' },
     { k: 'mirrorV', t: 'check', label: 'Capovolgi in verticale' },
     { t: 'reset' }
+  ],
+  studio: [
+    { h: 'Scorrimento a voce' },
+    { k: 'voiceFollow', t: 'check', label: 'Il testo segue la mia voce (tasto V)' },
+    { k: 'voiceLang', t: 'select', label: 'Lingua in cui leggo', options: [['it-IT', 'Italiano'], ['en-US', 'Inglese (Stati Uniti)'], ['en-GB', 'Inglese (Regno Unito)'], ['fr-FR', 'Francese'], ['de-DE', 'Tedesco'], ['es-ES', 'Spagnolo'], ['pt-PT', 'Portoghese'], ['la', 'Latino']] },
+    { t: 'note', text: 'Premi la barra spaziatrice e comincia a leggere: il testo avanza alla parola che pronunci e aspetta quando ti fermi o improvvisi. Richiede Edge o Chrome, il microfono e la connessione a Internet: l’audio viene interpretato dal servizio vocale del browser.' },
+    { h: 'Più voci' },
+    { k: 'speakerColors', t: 'check', label: 'Colora le voci (paragrafi che iniziano con NOME:)' },
+    { k: 'speakerMode', t: 'select', label: 'Che cosa colorare', options: [['label', 'Solo il nome'], ['line', 'Tutta la battuta']] },
+    { k: 'spk0', t: 'color', label: 'Prima voce' },
+    { k: 'spk1', t: 'color', label: 'Seconda voce' },
+    { k: 'spk2', t: 'color', label: 'Terza voce' },
+    { k: 'spk3', t: 'color', label: 'Quarta voce' },
+    { k: 'myVoice', t: 'text', label: 'La mia voce (attenua le altre)', placeholder: 'es. PAOLO' },
+    { h: 'Secondo schermo' },
+    { t: 'note', text: 'Una finestra con il solo testo, da portare su un altro monitor o sul vetro del gobbo, mentre i comandi restano su questo schermo.' },
+    { k: 'outMirrorH', t: 'check', label: 'Specchia il secondo schermo in orizzontale' },
+    { k: 'outMirrorV', t: 'check', label: 'Capovolgi il secondo schermo in verticale' },
+    { t: 'button', label: 'Apri o chiudi il secondo schermo (tasto O)', run: () => prompter.toggleOutput() },
+    { h: 'Finestra flottante' },
+    { t: 'note', text: 'Una finestrella sempre in primo piano, da tenere vicino alla webcam o sopra il programma con cui registri.' },
+    { k: 'pipScale', t: 'range', label: 'Grandezza del testo nella finestrella', min: 0.2, max: 1, step: 0.05 },
+    { t: 'button', label: 'Apri o chiudi la finestra flottante (tasto P)', run: () => { if (prompter.active) prompter.togglePip(); else toast('Apri prima il prompter su uno script.', 'err'); } },
+    { h: 'Registrazione' },
+    { k: 'recMode', t: 'select', label: 'Che cosa registrare (tasto R)', options: [['audio', 'Solo audio'], ['video', 'Audio e video dalla webcam']] },
+    { k: 'recDevice', t: 'mic', label: 'Microfono' },
+    { k: 'recRaw', t: 'check', label: 'Audio al naturale, senza i filtri da videochiamata' },
+    { t: 'note', text: 'Al termine il file viene salvato nella cartella Download con il titolo dello script e l’ora.' }
   ],
   scroll: [
     { h: 'Velocità' },
@@ -694,13 +739,19 @@ function field(def) {
     S.set(patch);
   };
   if (def.t === 'range') {
+    // cursore più casella: il valore si può anche scrivere
     const input = el('input', { type: 'range', min: def.min, max: def.max, step: def.step });
-    const out = el('output');
+    const num = el('input', { type: 'number', min: def.min, max: def.max, step: def.step, 'aria-label': def.label });
     const decimals = (String(def.step).split('.')[1] || '').length;
-    const fmt = v => (+v).toFixed(decimals).replace('.', ',') + (def.unit || '');
     input.addEventListener('input', () => change(parseFloat(input.value)));
-    controls.push(st => { input.value = st[def.k]; out.textContent = fmt(st[def.k]); });
-    return el('label', { class: 'fld range' }, el('span', { text: def.label }), out, input);
+    num.addEventListener('change', () => {
+      const v = clamp(parseFloat(num.value), def.min, def.max);
+      if (!isNaN(v)) change(+v.toFixed(decimals)); else num.value = S.get()[def.k];
+    });
+    num.addEventListener('keydown', e => { if (e.key === 'Enter') num.blur(); });
+    controls.push(st => { input.value = st[def.k]; if (document.activeElement !== num) num.value = (+st[def.k]).toFixed(decimals); });
+    return el('div', { class: 'fld range' }, el('span', { text: def.label }),
+      el('span', { class: 'numbox' }, num, def.unit && el('small', { text: def.unit.trim() })), input);
   }
   if (def.t === 'check') {
     const input = el('input', { type: 'checkbox' });
@@ -745,6 +796,51 @@ function field(def) {
       }
     });
     return el('div', { class: 'fld-group' }, el('label', { class: 'fld' }, el('span', { text: def.label }), input), more);
+  }
+  if (def.t === 'text') {
+    const input = el('input', { type: 'text', placeholder: def.placeholder || '' });
+    input.addEventListener('change', () => change(input.value.trim()));
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') input.blur(); });
+    controls.push(st => { if (document.activeElement !== input) input.value = st[def.k] || ''; });
+    return el('label', { class: 'fld text' }, el('span', { text: def.label }), input);
+  }
+  if (def.t === 'note') return el('p', { class: 'note', text: def.text });
+  if (def.t === 'button') return el('button', { class: 'btn small', type: 'button', text: def.label, onclick: def.run });
+  if (def.t === 'mic') {
+    const input = el('select');
+    const fill = async () => {
+      const mics = await listMics();
+      input.replaceChildren(el('option', { value: '', text: 'Microfono predefinito' }),
+        ...mics.map((m, i) => el('option', { value: m.deviceId, text: m.label || `Microfono ${i + 1}` })));
+      input.value = S.get().recDevice;
+      if (input.value !== S.get().recDevice) input.value = '';
+    };
+    input.addEventListener('change', () => change(input.value));
+    input.addEventListener('pointerdown', fill, { once: true });
+    controls.push(() => { if (!input.options.length) fill(); });
+    return el('label', { class: 'fld' }, el('span', { text: def.label }), input);
+  }
+  if (def.t === 'profiles') {
+    const box = el('div', { class: 'profiles' });
+    const draw = st => {
+      box.replaceChildren(
+        ...(st.presets || []).map((p, i) => el('span', { class: 'profile' },
+          el('button', { type: 'button', title: 'Applica questo profilo', text: p.name, onclick: () => { S.set({ ...p.values }); toast(`Profilo «${p.name}» applicato.`); } }),
+          el('button', { type: 'button', class: 'x', title: 'Elimina il profilo', text: '×', onclick: () => S.set({ presets: S.get().presets.filter((_, k) => k !== i) }) }))),
+        el('button', {
+          type: 'button', class: 'btn small', text: 'Salva l’aspetto attuale come profilo…',
+          onclick: async () => {
+            const name = (await ask('Nome del profilo', '', 'per esempio: Podcast, Video con il vetro'))?.trim();
+            if (!name) return;
+            const cur = S.get();
+            const values = Object.fromEntries(S.LOOK_KEYS.map(k => [k, cur[k]]));
+            S.set({ presets: [...(cur.presets || []).filter(p => p.name !== name), { name, values }] });
+            toast(`Profilo «${name}» salvato.`);
+          }
+        }));
+    };
+    controls.push(draw);
+    return box;
   }
   if (def.t === 'presets') {
     return el('div', { class: 'presets' }, PRESETS.map(([name, p]) =>
@@ -799,7 +895,7 @@ function renderKeys() {
 function showTab(name) {
   $$('#drawerTabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
   $$('#drawerBody .tab').forEach(t => { t.hidden = t.dataset.tab !== name; });
-  $('#preview').hidden = prompter?.active || name === 'keys' || name === 'remote';
+  $('#preview').hidden = prompter?.active || name !== 'look';
   if (name !== 'keys' && recording) { recording = null; renderKeys(); }
 }
 
@@ -875,6 +971,89 @@ function renderRemoteStatus(status, detail, count) {
       qr.make();
       remoteUi.qr.innerHTML = qr.createSvgTag({ cellSize: 5, margin: 3, scalable: true });
     } catch { remoteUi.qr.textContent = ''; }
+  }
+}
+
+/* ================= Sincronizzazione ================= */
+let syncTimer;
+
+function initSync() {
+  sync.onStatus(renderSyncStatus);
+  sync.init().then(() => {
+    if (sync.status === 'ready') sync.sync();
+    else if (sync.status === 'needs-permission') {
+      $('#toasts').append(el('div', { class: 'toast action', id: 'syncToast' },
+        el('span', { text: `La sincronizzazione con «${sync.dir.name}» attende il tuo consenso.` }),
+        el('button', { class: 'btn small primary', text: 'Riattiva', onclick: async e => { e.target.closest('.toast').remove(); await sync.sync(true); } }),
+        el('button', { class: 'btn small', text: 'Non ora', onclick: e => e.target.closest('.toast').remove() })));
+    }
+  });
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') syncSoon(800); });
+  setInterval(() => syncSoon(0), 5 * 60 * 1000);
+}
+
+function syncSoon(ms = 4000) {
+  if (!sync?.dir || sync.status === 'needs-permission') return;
+  clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => {
+    if (prompter.active) return syncSoon(15000); // mai durante la lettura
+    sync.sync();
+  }, ms);
+}
+
+function onSyncChanged(res) {
+  renderFolders();
+  renderList();
+  const cur = current();
+  if (!cur) { state.scriptId = null; selectScript(visibleScripts()[0]?.id ?? null); }
+  else if (!prompter.active) { $('#titleInput').value = cur.title; $('#editor').innerHTML = cur.html; renderStats(); }
+  const n = (k, one, many) => res[k] && (res[k] === 1 ? one : `${res[k]} ${many}`);
+  const parts = [n('imported', '1 script nuovo', 'script nuovi'), n('updated', '1 aggiornato', 'aggiornati'), n('removed', '1 rimosso', 'rimossi'),
+    n('conflicts', '1 in conflitto (conservate entrambe le versioni)', 'in conflitto (conservate entrambe le versioni)')].filter(Boolean);
+  if (parts.length) toast('Sincronizzazione: ' + parts.join(', ') + '.');
+}
+
+function renderSyncStatus() {
+  $('#syncDot').className = 'dot ' + ({ ready: 'live', syncing: 'wait', 'needs-permission': 'ready', error: 'err' }[sync.status] || '');
+}
+
+async function syncDialog() {
+  if (!syncSupported) {
+    return dialog({ title: 'Sincronizzazione', body: 'La sincronizzazione con una cartella richiede Edge o Chrome su un computer: questo browser non la consente. Resta disponibile «Backup e ripristino».', buttons: [{ label: 'Chiudi', value: null, kind: 'primary' }] });
+  }
+  const linked = !!sync.dir;
+  const last = sync.last;
+  const fmt = new Intl.DateTimeFormat('it', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  const body = el('div', { class: 'syncbox' },
+    el('p', { text: 'Scegli una cartella di questo PC che si trovi dentro OneDrive, Dropbox o Google Drive (per esempio OneDrive › Documenti › Gobbo). Gobbo vi salva ogni script come file e importa i documenti che vi trova; a portarli nel cloud e sugli altri computer pensa il programma del servizio, che deve essere installato sul PC.' }),
+    linked && el('p', {}, 'Cartella collegata: ', el('strong', { text: sync.dir.name }), '. ',
+      sync.status === 'needs-permission' ? 'In attesa del tuo consenso: premi «Sincronizza ora».'
+        : last ? `Ultima sincronizzazione alle ${fmt.format(last.at)}: ${last.total ?? 0} script allineati.` : 'Non ancora sincronizzata in questa sessione.'),
+    linked && last?.errors?.length ? el('ul', { class: 'errlist' }, last.errors.slice(0, 8).map(t => el('li', { text: t }))) : null,
+    el('p', { class: 'note', text: 'I documenti di Word e degli altri programmi non vengono mai modificati né cancellati: se cambi in Gobbo uno script nato da un .docx, accanto compare un file .html con la versione nuova. Ogni cartella dell’app diventa una sottocartella.' }));
+  const choice = await dialog({
+    title: 'Sincronizzazione con OneDrive, Dropbox o Google Drive', wide: true, body,
+    buttons: linked
+      ? [{ label: 'Chiudi', value: null }, { label: 'Scollega', value: 'unlink', kind: 'danger' }, { label: 'Cambia cartella…', value: 'pick' }, { label: 'Sincronizza ora', value: 'now', kind: 'primary' }]
+      : [{ label: 'Chiudi', value: null }, { label: 'Scegli la cartella…', value: 'pick', kind: 'primary' }]
+  });
+  if (choice === 'pick') {
+    saveEditor.flush();
+    try {
+      const res = await sync.link();
+      if (res) toast(`Cartella «${sync.dir.name}» collegata: ${res.total} script allineati.`);
+    } catch (err) { if (err.name !== 'AbortError') toast('Impossibile collegare la cartella: ' + err.message, 'err'); }
+  } else if (choice === 'now') {
+    saveEditor.flush();
+    $('#syncToast')?.remove();
+    const res = await sync.sync(true);
+    if (res && !res.errors.length) toast(`Sincronizzazione completata: ${res.total} script allineati.`);
+    else if (res) toast('Sincronizzazione con errori: ' + res.errors[0], 'err', 7000);
+    else toast('Il browser non ha concesso l’accesso alla cartella.', 'err');
+  } else if (choice === 'unlink') {
+    const ok = await dialog({ title: 'Scollegare la cartella?', body: 'Gli script restano sia in Gobbo sia nella cartella; semplicemente non verranno più allineati.',
+      buttons: [{ label: 'Annulla', value: false }, { label: 'Scollega', value: true, kind: 'primary' }] });
+    if (ok) { await sync.unlink(); toast('Cartella scollegata.'); }
   }
 }
 
@@ -1001,23 +1180,126 @@ function aboutDialog() {
 /* ================= Guida ================= */
 function helpDialog() {
   const keys = S.get().keys;
+  const k = id => (keys[id] || []).map(x => S.keyLabel(x)).join(' oppure ') || '—';
+  const sec = (title, ...children) => el('section', {}, el('h3', { text: title }), ...children);
+  const p = (...c) => el('p', {}, ...c);
+  const li = items => el('ul', {}, items.map(t => el('li', {}, ...(Array.isArray(t) ? t : [t]))));
+  const b = t => el('strong', { text: t });
+  const kb = id => el('kbd', { text: k(id) });
   const rows = S.ACTIONS.map(([id, label]) => el('tr', {}, el('td', { text: label }),
-    el('td', {}, (keys[id] || []).map(k => el('kbd', { text: S.keyLabel(k) })))));
+    el('td', {}, (keys[id] || []).map(x => el('kbd', { text: S.keyLabel(x) })))));
+  const sections = [
+    sec('Per cominciare',
+      p('Gobbo ha due schermate. La ', b('libreria'), ' raccoglie gli script, ordinati in cartelle, e li lascia scrivere e correggere. Il ', b('prompter'), ' li fa scorrere a tutto schermo per la lettura.'),
+      li([
+        ['Seleziona uno script e premi ', b('Avvia prompter'), ' (oppure Ctrl + Invio, o doppio clic sullo script).'],
+        ['Premi ', kb('toggle'), ' per avviare e fermare lo scorrimento.'],
+        ['Premi ', kb('exit'), ' per tornare alla libreria. Se rientri entro dieci minuti, il testo riparte dal punto in cui eri.']
+      ])),
+    sec('Scrivere e importare',
+      li([
+        ['Il testo si scrive o si incolla nell’editor e viene salvato da solo. I pulsanti sopra il testo danno grassetto, corsivo, sottolineato, evidenziatore; ', b('Sezione'), ' trasforma la riga in un titolo; ', b('Pulisci'), ' toglie la formattazione dai paragrafi selezionati.'],
+        [b('Importa file'), ' accetta Word (.docx), testo (.txt), Markdown (.md), RTF, OpenDocument (.odt), PDF con testo selezionabile e HTML. Il vecchio formato .doc va prima salvato come .docx. Nei PDF i capoversi vengono ricostruiti e possono risultare imprecisi.'],
+        [b('Importa cartella'), ' prende tutti i file di una cartella del PC; le sottocartelle diventano cartelle dell’app. Si possono anche trascinare file e cartelle sulla finestra.'],
+        ['Uno script cambia cartella trascinandolo su di essa oppure dal menu ', b('Cartella'), ' sopra il testo. ', b('Duplica'), ', ', b('Esporta .txt'), ' ed ', b('Elimina'), ' stanno sulla stessa riga.'],
+        ['I ', b('titoli di sezione'), ' sono punti di salto durante la lettura. Il testo tra ', b('[parentesi quadre]'), ' è una nota di regia: compare in un altro colore e lo scorrimento a voce non la attende.']
+      ])),
+    sec('Durante la lettura',
+      li([
+        ['Velocità: ', kb('faster'), ' e ', kb('slower'), '; a passi ampi con ', kb('fasterBig'), ' e ', kb('slowerBig'), '. Si può anche fare clic sul numero nella barra dei comandi e scriverlo.'],
+        ['Spostamenti: ', kb('back'), ' e ', kb('forward'), ' per piccoli salti, ', kb('prevSection'), ' e ', kb('nextSection'), ' per le sezioni, ', kb('top'), ' e ', kb('end'), ' per inizio e fine.'],
+        ['Con il mouse: la rotella sposta il testo, un clic avvia o ferma, il trascinamento lo fa scorrere a mano; un clic sulla barra sottile in alto porta a quel punto dello script.'],
+        ['La barra dei comandi in basso scompare durante la lettura e torna muovendo il mouse; ', kb('hud'), ' la nasconde o la mostra del tutto.'],
+        ['Cronometro, tempo rimanente e parole al minuto sono nella barra; ', kb('resetTimer'), ' azzera il cronometro.'],
+        ['In ', b('Impostazioni › Scorrimento'), ' si regolano il passo dei tasti, il conto alla rovescia iniziale, la ripetizione a ciclo e si può calcolare la velocità dalla durata desiderata («Fai durare lo script»).']
+      ])),
+    sec('Scorrimento a voce',
+      p('Con ', kb('voice'), ' (o il pulsante ', b('Voce'), ') il testo segue chi legge invece di scorrere a velocità fissa.'),
+      li([
+        'Premi la barra spaziatrice e comincia a leggere: il testo avanza alla parola pronunciata, si ferma se taci o improvvisi e riprende quando torni sul testo.',
+        'Se ti sposti a mano, l’ascolto riparte dalla riga che sta sull’indicatore.',
+        'La lingua di lettura si sceglie in Impostazioni › Studio.',
+        'Servono Edge o Chrome, un microfono e la connessione a Internet: l’audio viene interpretato dal servizio vocale del browser, non sul PC. Al primo uso il browser chiede il permesso per il microfono.',
+        'Funziona meglio con un microfono vicino e un ambiente silenzioso. Numeri, sigle e parole straniere possono non essere riconosciuti: il testo aspetta e riparte alla frase successiva.'
+      ])),
+    sec('Più voci',
+      li([
+        ['Comincia ogni battuta con il nome in maiuscolo seguito dai due punti, per esempio ', b('PAOLO:'), ' oppure ', b('OSPITE 1:'), '. Ogni voce prende un colore; i paragrafi senza nome appartengono alla voce precedente.'],
+        ['In ', b('Impostazioni › Studio'), ' si scelgono i colori, se colorare solo il nome o tutta la battuta, e qual è la propria voce: le altre vengono attenuate.']
+      ])),
+    sec('Secondo schermo',
+      li([
+        [kb('output'), ' (o il pulsante ', b('Schermo 2'), ') apre una finestra con il solo testo. Trascinala sull’altro monitor e premi F, o fai doppio clic, per lo schermo intero.'],
+        'I comandi restano sulla finestra principale; i tasti funzionano da entrambe.',
+        'Lo specchio del secondo schermo si regola a parte (Impostazioni › Studio): così chi comanda legge dritto e il vetro riceve il testo rovesciato.',
+        'Se il browser chiede il permesso di gestire le finestre su più schermi, concedendolo la finestra nasce già sul secondo monitor.'
+      ])),
+    sec('Finestra flottante',
+      li([
+        [kb('pip'), ' (o il pulsante ', b('Flottante'), ') apre una finestrella che resta sempre sopra le altre applicazioni: va messa vicino alla webcam o sopra il programma con cui si registra.'],
+        'Si ridimensiona trascinandone i bordi; la grandezza del testo al suo interno si regola in Impostazioni › Studio.',
+        'Finché è aperta, il testo continua a scorrere anche se la finestra principale è coperta. Richiede Edge o Chrome.'
+      ])),
+    sec('Registrazione',
+      li([
+        [kb('record'), ' (o il pulsante ', b('Rec'), ') avvia e ferma la registrazione; un indicatore rosso in alto a destra mostra la durata.'],
+        'In Impostazioni › Studio si sceglie se registrare solo l’audio o anche il video della webcam, quale microfono usare e se lasciare l’audio al naturale (consigliato per la voce) o applicare i filtri da videochiamata.',
+        'Al termine il file viene salvato nella cartella Download con il titolo dello script, la data e l’ora. L’audio è in formato WebM/Opus, che i programmi di montaggio importano; il video è MP4 o WebM secondo il browser.'
+      ])),
+    sec('Sincronizzazione con OneDrive, Dropbox e Google Drive',
+      li([
+        ['Premi ', b('Sincronizzazione'), ' e scegli una cartella del PC che si trovi dentro OneDrive, Dropbox o Google Drive. Il programma di quel servizio deve essere installato sul computer: è lui a portare i file nel cloud.'],
+        'Ogni script viene salvato lì come file .html (si apre anche con Word e con il browser); ogni cartella dell’app diventa una sottocartella.',
+        'I documenti che metti in quella cartella da qualunque dispositivo (.docx, .txt, .md e gli altri formati) compaiono in Gobbo. Non vengono mai modificati né cancellati: se cambi lo script in Gobbo, accanto nasce un .html con la versione nuova.',
+        'Se lo stesso script viene modificato su due computer prima che si allineino, Gobbo conserva entrambe le versioni e ne segnala una come «copia in conflitto».',
+        'L’allineamento avviene all’apertura, dopo ogni modifica e ogni cinque minuti; mai durante la lettura. Alla riapertura il browser può chiedere di confermare l’accesso alla cartella.',
+        ['Per mettere al sicuro tutto in un solo file resta ', b('Backup e ripristino'), '.']
+      ])),
+    sec('Aspetto e profili',
+      li([
+        ['In ', b('Impostazioni › Aspetto'), ' (tasto ', kb('settings'), ' durante la lettura) si regolano carattere, dimensione, spessore, interlinea, allineamento, colori, margini, indicatore di lettura e specchio. Ogni valore si può trascinare o scrivere nella casella.'],
+        [b('Profili di formato'), ': salva l’aspetto attuale con un nome e richiamalo con un clic, per esempio uno per il podcast e uno per il video con il vetro.'],
+        ['Da tastiera: ', kb('fontUp'), ' e ', kb('fontDown'), ' per il carattere, ', kb('marginUp'), ' e ', kb('marginDown'), ' per i margini, ', kb('cueUp'), ' e ', kb('cueDown'), ' per l’altezza dell’indicatore, ', kb('mirror'), ' per lo specchio.']
+      ])),
+    sec('Telecomando',
+      li([
+        ['In ', b('Impostazioni › Telecomando'), ' attiva il collegamento e inquadra il codice con il telefono: si apre la pagina dei comandi. Serve Internet su entrambi i dispositivi; il testo dello script non lascia il PC.'],
+        'Dalla stessa scheda si apre un pannello dei comandi in un’altra finestra di questo PC, senza Internet.',
+        'I telecomandi per presentazioni funzionano come una tastiera: di solito inviano Pag ↑ e Pag ↓, che puoi assegnare all’azione che preferisci.'
+      ])),
+    sec('Tutti i tasti',
+      p('Ogni tasto si può cambiare in Impostazioni › Tasti: premi + accanto all’azione e poi il tasto desiderato.'),
+      el('table', {}, rows)),
+    sec('Installazione, aggiornamenti e dati',
+      li([
+        'Per avere Gobbo come programma di Windows: in Edge o Chrome usa l’icona di installazione nella barra dell’indirizzo, oppure il menu del browser (in Edge: App › Installa Gobbo). L’app installata funziona anche senza connessione.',
+        'Gli aggiornamenti arrivano da soli: all’apertura l’app controlla se c’è una versione nuova e si ricarica; se la stai usando compare un avviso, mai durante la lettura. La versione si legge in «Informazioni su Gobbo».',
+        'Script e impostazioni restano nel browser di questo PC. Cancellare i dati di navigazione del sito li elimina: usa la sincronizzazione o il backup per non perderli.'
+      ]),
+      el('p', {}, el('button', {
+        class: 'btn small', type: 'button', text: 'Ricrea lo script di benvenuto',
+        onclick: async () => {
+          const s = await seed(true);
+          $('#dlg').close();
+          state.folder = 'all';
+          renderFolders(); renderList(); selectScript(s.id);
+          toast('Script di benvenuto aggiornato.');
+        }
+      })))
+  ];
+  const nav = el('nav', { class: 'help-nav' }, sections.map((s, i) => {
+    s.id = 'help-' + i;
+    return el('button', { type: 'button', text: s.querySelector('h3').textContent, onclick: () => s.scrollIntoView({ behavior: 'smooth', block: 'start' }) });
+  }));
   dialog({
-    title: 'Guida rapida',
-    wide: true,
-    body: el('div', { class: 'help' },
-      el('p', { text: 'Seleziona uno script e premi «Avvia prompter» (oppure Ctrl + Invio, o doppio clic sullo script). Durante la lettura valgono questi tasti, tutti modificabili in Impostazioni › Tasti:' }),
-      el('table', {}, rows),
-      el('p', { text: 'Con il mouse: la rotella sposta il testo, un clic avvia o ferma, il trascinamento lo fa scorrere a mano. I comandi in basso scompaiono durante la lettura e tornano muovendo il mouse.' }),
-      el('p', { text: 'Formati importabili: Word (.docx), testo (.txt), Markdown (.md), RTF, OpenDocument (.odt), PDF con testo selezionabile, HTML. Il vecchio .doc va prima salvato come .docx.' }),
-      el('p', { text: 'Per averlo come programma di Windows: in Edge o Chrome apri il menu del browser e scegli «Installa Gobbo» (in Edge: App › Installa questo sito come app). Una volta installata, l’app funziona anche senza connessione.' })),
+    title: 'Guida di Gobbo', wide: true, huge: true,
+    body: el('div', { class: 'help2' }, nav, el('div', { class: 'help-body' }, sections)),
     buttons: [{ label: 'Chiudi', value: true, kind: 'primary' }]
   });
 }
 
 /* ================= Finestre di dialogo e avvisi ================= */
-function dialog({ title, body, buttons, input, wide }) {
+function dialog({ title, body, buttons, input, wide, huge }) {
   return new Promise(resolve => {
     const dlg = $('#dlg');
     let result = null;
@@ -1036,7 +1318,7 @@ function dialog({ title, body, buttons, input, wide }) {
       result = field ? field.value : primary?.value;
       dlg.close();
     });
-    dlg.className = wide ? 'wide' : '';
+    dlg.className = (wide ? 'wide' : '') + (huge ? ' huge' : '');
     dlg.replaceChildren(form);
     dlg.onclose = () => { resolve(result); if (updateReady) setTimeout(offerUpdate, 250); };
     dlg.showModal();

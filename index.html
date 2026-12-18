@@ -24,6 +24,7 @@
     <div class="side-foot">
       <button class="btn ghost" id="settingsBtn">Impostazioni</button>
       <button class="btn ghost" id="remoteBtn">Telecomando <i class="dot" id="remoteDot"></i></button>
+      <button class="btn ghost" id="syncBtn">Sincronizzazione <i class="dot" id="syncDot"></i></button>
       <button class="btn ghost" id="backupBtn">Backup e ripristino</button>
       <button class="btn ghost" id="helpBtn">Guida e scorciatoie</button>
       <button class="btn ghost" id="aboutBtn">Informazioni su Gobbo</button>
@@ -87,6 +88,9 @@
   </div>
   <div class="tp-progress"><i></i></div>
   <div class="tp-countdown" hidden></div>
+  <div class="tp-rec" hidden><i></i><b>0:00</b></div>
+  <div class="tp-mic" title="In ascolto"></div>
+  <video class="tp-cam" muted playsinline hidden></video>
   <div class="tp-toast"></div>
   <div class="tp-hud">
     <span class="tp-title"></span>
@@ -98,7 +102,7 @@
     </div>
     <div class="tp-group" title="Velocità di scorrimento">
       <button data-act="slower">−</button>
-      <span class="tp-speed"><b class="tp-speed-val">40</b><small>velocità</small></span>
+      <label class="tp-speed" title="Fai clic per scrivere la velocità"><input class="tp-speed-val" type="number" min="0" max="400" step="1" value="40" aria-label="Velocità"><small>velocità</small></label>
       <button data-act="faster">+</button>
     </div>
     <div class="tp-group">
@@ -110,11 +114,18 @@
       <span class="tp-remaining" title="Tempo rimanente">−0:00</span>
       <span class="tp-wpm"></span>
     </div>
+    <span class="tp-heard" aria-live="off"></span>
     <span class="grow"></span>
     <div class="tp-group">
-      <button data-act="mirror" title="Specchia">⇋</button>
-      <button data-act="remote" title="Telecomando">Telecomando</button>
-      <button data-act="settings" title="Impostazioni">Impostazioni</button>
+      <button data-act="voice" title="Il testo segue la voce (V)">Voce</button>
+      <button data-act="record" title="Registra (R)"><i class="rec-dot"></i>Rec</button>
+      <button data-act="output" title="Secondo schermo (O)">Schermo 2</button>
+      <button data-act="pip" title="Finestra flottante sempre in primo piano (P)">Flottante</button>
+    </div>
+    <div class="tp-group">
+      <button data-act="mirror" title="Specchia (M)">⇋</button>
+      <button data-act="remote" title="Telecomando">Telecom.</button>
+      <button data-act="settings" title="Impostazioni (S)">Impost.</button>
       <button data-act="fullscreen" title="Schermo intero">⛶</button>
       <button data-act="exit" title="Esci">✕</button>
     </div>
@@ -127,6 +138,7 @@
     <nav class="tabs" id="drawerTabs">
       <button data-tab="look" class="on">Aspetto</button>
       <button data-tab="scroll">Scorrimento</button>
+      <button data-tab="studio">Studio</button>
       <button data-tab="keys">Tasti</button>
       <button data-tab="remote">Telecomando</button>
     </nav>

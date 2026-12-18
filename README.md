@@ -7,16 +7,23 @@ Teleprompter per il browser, pensato per leggere script di podcast e video da un
 ## Funzioni
 
 - **Schermo intero** all'avvio del prompter (tasto `F` per entrare e uscire).
-- **Avvio e pausa con la barra spaziatrice**; velocità con `↑` e `↓` (con `Maiusc` a passi più ampi), anche mentre il testo scorre.
-- **Libreria a cartelle**: importazione di singoli file o di una cartella intera del PC (le sottocartelle diventano cartelle dell'app), anche per trascinamento.
-- **Formati importabili**: Word `.docx`, testo `.txt`, Markdown `.md`, `.rtf`, OpenDocument `.odt`, PDF con testo selezionabile, `.html`. Grassetti, corsivi e titoli vengono conservati.
-- **Aspetto configurabile**: tipo di carattere (anche quelli installati nel PC), dimensione, spessore, interlinea, spaziatura, allineamento, maiuscolo; colori di testo, sfondo, titoli e note (predefinito: bianco su nero); margini sinistro e destro; indicatore di lettura (freccia o linea) con altezza regolabile e attenuazione del testo lontano.
-- **Specchio** orizzontale e verticale per i vetri dei gobbi.
-- **Cronometro**, tempo rimanente, stima delle parole al minuto, barra di avanzamento; calcolo della velocità a partire dalla durata desiderata.
-- **Sezioni**: i titoli sono punti di salto (`Pag ↑` / `Pag ↓`). Il testo tra `[parentesi quadre]` è mostrato in un altro colore, per le note di regia.
+- **Avvio e pausa con la barra spaziatrice**; velocità con `↑` e `↓` (con `Maiusc` a passi più ampi) oppure scritta a mano nella barra dei comandi.
+- **Scorrimento a voce** (`V`): il testo avanza alla parola pronunciata e aspetta quando ci si ferma o si improvvisa. Usa il riconoscimento vocale di Edge e Chrome e richiede Internet.
+- **Libreria a cartelle**: importazione di singoli file o di una cartella intera del PC, anche per trascinamento.
+- **Formati importabili**: Word `.docx`, testo `.txt`, Markdown `.md`, `.rtf`, OpenDocument `.odt`, PDF con testo selezionabile, `.html`.
+- **Sincronizzazione** con una cartella del PC che stia dentro OneDrive, Dropbox o Google Drive: gli script vi vengono salvati come file `.html` e i documenti che vi si trovano compaiono nell'app.
+- **Più voci**: i paragrafi che cominciano con `NOME:` in maiuscolo prendono un colore per ciascuna voce; la propria si può mettere in risalto.
+- **Secondo schermo** (`O`): finestra con il solo testo per un altro monitor o per il vetro, con specchio indipendente.
+- **Finestra flottante** (`P`): finestrella sempre in primo piano, da tenere accanto alla webcam.
+- **Registrazione** (`R`) dell'audio, o di audio e video dalla webcam, salvata nei Download.
+- **Aspetto configurabile**: carattere, dimensione, spessore, interlinea, allineamento, colori (predefinito: bianco su nero), margini, indicatore di lettura; ogni valore si può trascinare o scrivere. **Profili di formato** salvabili e richiamabili con un clic.
+- **Specchio** orizzontale e verticale; cronometro, tempo rimanente, parole al minuto; calcolo della velocità dalla durata desiderata.
+- **Sezioni** (`Pag ↑` / `Pag ↓`) e note di regia tra `[parentesi quadre]`.
 - **Tasti riassegnabili** uno per uno; funzionano i telecomandi per presentazioni.
 - **Telecomando** dal telefono (codice QR, collegamento diretto WebRTC) o da una seconda finestra sullo stesso PC.
 - **Installabile** come app di Windows (PWA), utilizzabile senza connessione e con aggiornamento automatico; backup e ripristino in un file `.json`.
+
+La guida completa è nell'app, alla voce *Guida e scorciatoie*.
 
 ## Tasti predefiniti
 
@@ -32,6 +39,10 @@ Teleprompter per il browser, pensato per leggere script di podcast e video da un
 | Carattere più grande / più piccolo | `+` / `-` |
 | Margini più larghi / più stretti | `Ctrl` + `→` / `Ctrl` + `←` |
 | Indicatore più in alto / più in basso | `Alt` + `↑` / `Alt` + `↓` |
+| Scorrimento a voce | `V` |
+| Registrazione | `R` |
+| Secondo schermo | `O` |
+| Finestra flottante | `P` |
 | Azzera il cronometro | `T` |
 | Mostra / nascondi i comandi | `H` |
 | Impostazioni | `S` |
@@ -55,7 +66,9 @@ localStorage.setItem('tp.peerServer', JSON.stringify({ host: 'esempio.org', port
 
 ## Dati
 
-Script e cartelle sono salvati in IndexedDB, le impostazioni in localStorage: restano legati al browser e al profilo in uso. Cancellare i dati di navigazione del sito li elimina, quindi conviene scaricare ogni tanto il backup (*Backup e ripristino*).
+Script e cartelle sono salvati in IndexedDB, le impostazioni in localStorage: restano legati al browser e al profilo in uso. Cancellare i dati di navigazione del sito li elimina, quindi conviene attivare la sincronizzazione con una cartella oppure scaricare ogni tanto il backup (*Backup e ripristino*).
+
+Lo scorrimento a voce usa il riconoscimento vocale del browser: in Edge e Chrome l'audio del microfono viene inviato al servizio vocale del produttore del browser per essere trascritto. Le registrazioni restano invece sul PC.
 
 ## Sviluppo
 
@@ -72,6 +85,11 @@ e poi `http://localhost:8000`. La struttura:
 - `js/prompter.js` — motore di scorrimento
 - `js/importers.js` — conversione dei formati
 - `js/settings.js`, `js/store.js`, `js/util.js` — impostazioni, archivio, sanificazione
+- `js/render.js` — note, voci e parole del testo
+- `js/voice.js` — scorrimento a voce
+- `js/view.js`, `output.html` — secondo schermo e finestra flottante
+- `js/recorder.js` — registrazione
+- `js/sync.js` — sincronizzazione con una cartella
 - `js/remote-host.js`, `remote.html`, `js/remote.js` — telecomando
 - `sw.js`, `manifest.webmanifest` — app installabile e uso offline (l'app controlla da sola se i file online sono cambiati e si aggiorna; il nome della cache in `sw.js` va cambiato solo se cambia l'elenco dei file)
 
