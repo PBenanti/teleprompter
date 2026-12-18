@@ -2,6 +2,8 @@
 // Due canali: WebRTC tramite PeerJS (telefono o altro dispositivo) e
 // BroadcastChannel (pannello di controllo in un'altra finestra dello stesso browser).
 
+import { tr } from './i18n.js';
+
 const ID_KEY = 'tp.remote.id';
 export const CHANNEL = 'teleprompter-remote';
 
@@ -16,7 +18,7 @@ function loadPeerLib() {
     const s = document.createElement('script');
     s.src = new URL('../vendor/peerjs.min.js', import.meta.url).href;
     s.onload = resolve;
-    s.onerror = () => reject(new Error('Libreria del telecomando non caricata'));
+    s.onerror = () => reject(new Error(tr('Libreria del telecomando non caricata')));
     document.head.append(s);
   });
 }
@@ -69,9 +71,9 @@ export class RemoteHost {
     peer.on('error', err => {
       if (err.type === 'unavailable-id') {
         // l'app è aperta in un'altra scheda con lo stesso codice
-        this._set('error', 'Il telecomando è già attivo in un’altra scheda di questo browser.');
+        this._set('error', tr('Il telecomando è già attivo in un’altra scheda di questo browser.'));
       } else if (['network', 'server-error', 'socket-error', 'socket-closed'].includes(err.type)) {
-        this._set('error', 'Servizio di collegamento non raggiungibile: controlla la connessione a Internet.');
+        this._set('error', tr('Servizio di collegamento non raggiungibile: controlla la connessione a Internet.'));
         clearTimeout(this._retry);
         this._retry = setTimeout(() => { if (this.peer === peer) { this.stop(true); this.start(); } }, 8000);
       }

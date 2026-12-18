@@ -13,6 +13,7 @@
 import { importFile, isSupported, extOf } from './importers.js';
 import { sanitizeHtml, escapeHtml, safeFilename, uid } from './util.js';
 import * as db from './store.js';
+import { tr } from './i18n.js';
 
 export const syncSupported = 'showDirectoryPicker' in globalThis;
 const MANIFEST = 'gobbo-sync.json';
@@ -186,6 +187,7 @@ export class FolderSync {
             const folder = dirPath ? await this.ctx.ensureFolder(dirPath) : null;
             const now = Date.now();
             const ns = { id: uid(), title: parsed.title, html: parsed.html, folderId: folder ? folder.id : null, created: now, updated: now, sync: { path: f.path, mtime: f.mtime, at: now } };
+            if (parsed.target) ns.target = parsed.target;
             state.scripts.push(ns);
             dirtyScripts.add(ns);
             res.imported++;
@@ -193,7 +195,7 @@ export class FolderSync {
             if (s.updated > s.sync.at && s.html !== parsed.html) {
               // modificato sia qui sia altrove: si tengono entrambe le versioni
               const now = Date.now();
-              const copy = { id: uid(), title: s.title + ' (copia in conflitto)', html: s.html, folderId: s.folderId, created: now, updated: now };
+              const copy = { id: uid(), title: tr('{t} (copia in conflitto)', { t: s.title }), html: s.html, folderId: s.folderId, created: now, updated: now };
               state.scripts.push(copy);
               dirtyScripts.add(copy);
               res.conflicts++;
@@ -201,6 +203,7 @@ export class FolderSync {
             const now = Date.now();
             s.html = parsed.html;
             if (f.own) s.title = parsed.title;
+            if (parsed.target !== undefined) { if (parsed.target) s.target = parsed.target; else delete s.target; }
             delete s._text;
             s.updated = now;
             s.sync = { path: f.path, mtime: f.mtime, at: now };
@@ -274,10 +277,11 @@ export class FolderSync {
       const text = await f.file.text();
       const doc = new DOMParser().parseFromString(text, 'text/html');
       const html = sanitizeHtml(doc.body ? doc.body.innerHTML : text);
-      if (!html) throw new Error('file vuoto');
+      if (!html) throw new Error(tr('file vuoto'));
       const fromGobbo = doc.querySelector('meta[name="generator"]')?.content === 'Gobbo';
       const title = (fromGobbo && doc.title.trim()) || f.name.replace(/\.html?$/i, '');
-      return { title, html };
+      const target = fromGobbo ? parseInt(doc.querySelector('meta[name="gobbo-target"]')?.content, 10) || null : undefined;
+      return { title, html, target };
     }
     return importFile(f.file);
   }
@@ -292,7 +296,7 @@ export class FolderSync {
 const strip = s => { const { _text, ...rest } = s; return rest; };
 
 function fileHtml(s) {
-  return `<!DOCTYPE html>\n<html lang="it">\n<head>\n<meta charset="utf-8">\n<meta name="generator" content="Gobbo">\n<title>${escapeHtml(s.title || 'Senza titolo')}</title>\n` +
+  return `<!DOCTYPE html>\n<html lang="it">\n<head>\n<meta charset="utf-8">\n<meta name="generator" content="Gobbo">\n<title>${escapeHtml(s.title || 'Senza titolo')}</title>\n${s.target ? `<meta name="gobbo-target" content="${s.target}">\n` : ''}` +
     `<style>body{font:18px/1.6 Georgia,serif;max-width:42em;margin:2em auto;padding:0 1em}h1,h2,h3{font-family:Segoe UI,Arial,sans-serif}</style>\n</head>\n<body>\n${s.html.replace(/<\/(p|h[1-3]|ul|ol)>/g, '</$1>\n')}</body>\n</html>\n`;
 }
 export { extOf };

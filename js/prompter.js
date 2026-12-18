@@ -1,6 +1,7 @@
 // Motore del prompter: scorrimento, comandi, cronometro, voce, registrazione, viste secondarie.
 import { $, clamp, fmtTime, countWords, download, safeFilename } from './util.js';
 import * as S from './settings.js';
+import { tr } from './i18n.js';
 import { decorate } from './render.js';
 import { View, openOutputWindow, openPipWindow } from './view.js';
 import { VoiceFollower, VoiceGate, voiceSupported } from './voice.js';
@@ -10,7 +11,7 @@ const REPEATABLE = new Set(['faster', 'slower', 'fasterBig', 'slowerBig', 'back'
   'fontUp', 'fontDown', 'marginUp', 'marginDown', 'cueUp', 'cueDown']);
 const LAYOUT_KEYS = ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'paraSpacing',
   'align', 'uppercase', 'marginLeft', 'marginRight', 'cuePos'];
-const RENDER_KEYS = ['markNotes', 'speakerColors', 'myVoice', 'voiceFollow', 'voiceMode', 'voiceLang'];
+const RENDER_KEYS = ['markNotes', 'speakerColors', 'myVoice', 'voiceFollow', 'voiceMode', 'voiceLang', 'dimRead'];
 
 export class Prompter {
   constructor(root, hooks = {}) {
@@ -24,7 +25,7 @@ export class Prompter {
       play: $('[data-act="toggle"]', root), speed: $('.tp-speed-val', root), elapsed: $('.tp-elapsed', root),
       remaining: $('.tp-remaining', root), wpm: $('.tp-wpm', root), bar: $('.tp-progress i', root),
       count: $('.tp-countdown', root), toast: $('.tp-toast', root), title: $('.tp-title', root),
-      rec: $('.tp-rec', root), recTime: $('.tp-rec b', root), cam: $('.tp-cam', root),
+      target: $('.tp-target', root), rec: $('.tp-rec', root), recTime: $('.tp-rec b', root), cam: $('.tp-cam', root),
       heard: $('.tp-heard', root), voiceBtn: $('[data-act="voice"]', root), recBtn: $('[data-act="record"]', root),
       outBtn: $('[data-act="output"]', root), pipBtn: $('[data-act="pip"]', root)
     };
@@ -67,7 +68,7 @@ export class Prompter {
     this.ended = false;
     this.elapsed = 0;
     this.glide = 0;
-    this.ui.title.textContent = script.title || 'Senza titolo';
+    this.ui.title.textContent = script.title || tr('Senza titolo');
     this._render(script.html);
     if (fullscreen) await this.enterFullscreen();
     this.measure(true);
@@ -131,6 +132,12 @@ export class Prompter {
     this.tokens = tokens;
     this.voice.lang = s.voiceLang;
     this.voice.setTokens(tokens);
+    // tutte le parole in ordine, comprese quelle di una lettera che il riconoscimento non conta
+    this.wordEls = tokens.length ? [...this.content.querySelectorAll('.w')] : [];
+    const order = new Map(this.wordEls.map((el, i) => [el, i]));
+    this.tokSpan = tokens.map(t => order.get(t.el));
+    this._readTo = 0;
+    this._markRead(this.voice.pos);
     this.root.classList.toggle('voice-mode', !!s.voiceFollow);
   }
 
@@ -248,16 +255,22 @@ export class Prompter {
     this.ui.bar.style.transform = `scaleX(${this.progress.toFixed(4)})`;
     if (this.ui.speed.ownerDocument.activeElement !== this.ui.speed) this.ui.speed.value = s.speed;
     this.ui.elapsed.textContent = fmtTime(this.elapsed);
+    // tempo-obiettivo dello script: rosso se lo si è superato, ambra se a questa andatura lo si supererà
+    const goal = this.script?.target || 0;
+    this.ui.target.textContent = goal ? '/ ' + fmtTime(goal) : '';
+    const left = s.speed > 0 && !this.voiceOn ? (this.maxY - this.y) / s.speed : 0;
+    this.ui.elapsed.classList.toggle('over', goal > 0 && this.elapsed > goal);
+    this.ui.elapsed.classList.toggle('late', goal > 0 && this.elapsed <= goal && this.elapsed + left > goal + 5);
     if (this.followOn) {
       this.ui.remaining.textContent = Math.round(this.progress * 100) + '%';
-      this.ui.wpm.textContent = this.elapsed > 5 && this.voice.pos > 5 ? Math.round(this.voice.pos / this.elapsed * 60) + ' parole/min' : 'a voce';
+      this.ui.wpm.textContent = this.elapsed > 5 && this.voice.pos > 5 ? Math.round(this.voice.pos / this.elapsed * 60) + ' ' + tr('parole/min') : tr('a voce');
     } else {
       const rem = s.speed > 0 ? (this.maxY - this.y) / s.speed : Infinity;
       this.ui.remaining.textContent = isFinite(rem) ? '−' + fmtTime(rem) : '−:−−';
-      this.ui.wpm.textContent = s.speed > 0 ? Math.round(this.words / (this.maxY / s.speed) * 60) + ' parole/min' : 'fermo';
+      this.ui.wpm.textContent = s.speed > 0 ? Math.round(this.words / (this.maxY / s.speed) * 60) + ' ' + tr('parole/min') : tr('fermo');
     }
     this.ui.play.classList.toggle('is-playing', this.playing);
-    this.ui.play.title = this.playing ? 'Pausa' : 'Avvia';
+    this.ui.play.title = tr(this.playing ? 'Pausa' : 'Avvia');
     this.ui.voiceBtn.classList.toggle('on', this.voiceOn);
     this.ui.recBtn.classList.toggle('on', this.recorder.active);
     this.ui.outBtn.classList.toggle('on', !!this.output);
@@ -327,7 +340,7 @@ export class Prompter {
   setSpeed(v, quiet) {
     v = clamp(Math.round(v), 0, 400);
     S.set({ speed: v });
-    if (!quiet) this._toast('Velocità ' + v);
+    if (!quiet) this._toast(tr('Velocità {v}', { v }));
   }
 
   moveBy(px, smooth = true) {
@@ -365,8 +378,18 @@ export class Prompter {
     return clamp(el.offsetTop + (frac - 0.4) * this.linePx, 0, this.maxY);
   }
 
+  // Attenua le parole già pronunciate, per ritrovare il punto dopo aver alzato gli occhi.
+  _markRead(pos) {
+    const W = this.wordEls || [], from = this._readTo || 0;
+    const to = !S.get().dimRead ? 0 : pos >= this.tokens.length ? W.length : this.tokSpan[pos];
+    if (to > from) for (let i = from; i < to; i++) W[i].classList.add('read');
+    else for (let i = to; i < from && i < W.length; i++) W[i].classList.remove('read');
+    this._readTo = to;
+  }
+
   // Il riconoscimento ha raggiunto una nuova parola: aggiorna traguardo e andatura.
   _voiceTo(pos) {
+    this._markRead(pos);
     if (!this.playing) return;
     const v = this.v, now = performance.now();
     const t = this._contY(pos);
@@ -421,6 +444,7 @@ export class Prompter {
     let lo = 0, hi = this.tokens.length;
     while (lo < hi) { const mid = (lo + hi) >> 1; if (this.tokens[mid].el.offsetTop < y) lo = mid + 1; else hi = mid; }
     this.voice.resync(lo);
+    this._markRead(lo);
     Object.assign(this.v, { target: this.y + this.glide, last: -1e9, speed: 0 });
     this.v.samples.length = 0;
   }
@@ -455,7 +479,7 @@ export class Prompter {
       await this.recorder.start({ mode: s.recMode, deviceId: s.recDevice, raw: s.recRaw, format: s.recFormat, stereo: s.recStereo });
     } catch (err) {
       this.hooks.onNotice?.(err.name === 'NotAllowedError' ? 'Microfono o webcam non autorizzati: consenti l’accesso dal lucchetto nella barra dell’indirizzo.'
-        : 'Impossibile avviare la registrazione: ' + (err.message || err.name), 'err');
+        : tr('Impossibile avviare la registrazione: {e}', { e: err.message || err.name }), 'err');
       return;
     }
     this.root.classList.add('recording');
@@ -476,7 +500,7 @@ export class Prompter {
     const d = new Date(), p = n => String(n).padStart(2, '0');
     const name = `${safeFilename(this.script?.title)} ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}.${p(d.getMinutes())}.${res.ext}`;
     download(name, res.blob);
-    this.hooks.onNotice?.(`Registrazione salvata nei Download: ${name}`);
+    this.hooks.onNotice?.(tr('Registrazione salvata nei Download: {n}', { n: name }));
   }
 
   /* ---------- Secondo schermo e finestra flottante ---------- */
@@ -538,8 +562,8 @@ export class Prompter {
       case 'fullscreen': this.toggleFullscreen(); break;
       case 'mirror': S.set({ mirrorH: !s.mirrorH }); this._toast(S.get().mirrorH ? 'Specchio attivo' : 'Specchio disattivo'); break;
       case 'mirrorV': S.set({ mirrorV: !s.mirrorV }); break;
-      case 'fontUp': S.set({ fontSize: clamp(s.fontSize + 2, 16, 240) }); this._toast('Carattere ' + S.get().fontSize + ' px'); break;
-      case 'fontDown': S.set({ fontSize: clamp(s.fontSize - 2, 16, 240) }); this._toast('Carattere ' + S.get().fontSize + ' px'); break;
+      case 'fontUp': S.set({ fontSize: clamp(s.fontSize + 2, 16, 240) }); this._toast(tr('Carattere {n} px', { n: S.get().fontSize })); break;
+      case 'fontDown': S.set({ fontSize: clamp(s.fontSize - 2, 16, 240) }); this._toast(tr('Carattere {n} px', { n: S.get().fontSize })); break;
       case 'marginUp': this._margins(1); break;
       case 'marginDown': this._margins(-1); break;
       case 'cueUp': S.set({ cuePos: clamp(s.cuePos - 1, 5, 90) }); break;
@@ -565,7 +589,7 @@ export class Prompter {
     const s = S.get();
     const l = clamp(s.marginLeft + d, 0, 45), r = clamp(s.marginRight + d, 0, 45);
     S.set({ marginLeft: l, marginRight: r });
-    this._toast(`Margini ${l}% · ${r}%`);
+    this._toast(tr('Margini {l}% · {r}%', { l, r }));
   }
 
   /* ---------- Schermo ---------- */
@@ -605,7 +629,7 @@ export class Prompter {
 
   _toast(msg) {
     const t = this.ui.toast;
-    t.textContent = msg;
+    t.textContent = tr(msg);
     t.classList.add('show');
     clearTimeout(this._toastTimer);
     this._toastTimer = setTimeout(() => t.classList.remove('show'), 1400);

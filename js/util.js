@@ -1,5 +1,10 @@
 // Funzioni di utilità condivise: DOM, sanificazione HTML, testo.
 
+import { tr } from './i18n.js';
+
+// traduce conservando gli spazi ai bordi («Cartella: » → «Folder: »)
+const trSpaced = s => { const m = /^(\s*)([\s\S]*?)(\s*)$/.exec(s); return m[2].length > 1 ? m[1] + tr(m[2]) + m[3] : s; };
+
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 
@@ -8,14 +13,16 @@ export function el(tag, attrs = {}, ...children) {
   for (const [k, v] of Object.entries(attrs)) {
     if (v == null || v === false) continue;
     if (k === 'class') node.className = v;
-    else if (k === 'text') node.textContent = v;
+    else if (k === 'text') node.textContent = typeof v === 'string' ? trSpaced(v) : v; // testo dell'interfaccia: tradotto
+    else if (k === 'raw') node.textContent = v;                                        // contenuto dell'utente: mai tradotto
+    else if ((k === 'title' || k === 'placeholder' || k === 'aria-label') && typeof v === 'string') node.setAttribute(k, tr(v));
     else if (k.startsWith('on')) node.addEventListener(k.slice(2), v);
     else if (k === 'dataset') Object.assign(node.dataset, v);
     else node.setAttribute(k, v === true ? '' : v);
   }
   for (const c of children.flat()) {
     if (c == null || c === false) continue;
-    node.append(c.nodeType ? c : document.createTextNode(String(c)));
+    node.append(c.nodeType ? c : document.createTextNode(typeof c === 'string' ? trSpaced(c) : String(c)));
   }
   return node;
 }

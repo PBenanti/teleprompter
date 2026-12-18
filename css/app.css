@@ -86,8 +86,8 @@ body.prompting #app { visibility: hidden; }
 #editor h1 { font-size: 1.35em; }
 #editor > :first-child { margin-top: 0; }
 #editor mark { background: #ffe066; color: #111; border-radius: 2px; }
-#editor:empty::before { content: "Scrivi o incolla qui il testo da leggere…"; color: #5c626e; }
-.ed-foot { display: flex; justify-content: space-between; padding: 8px 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+#editor:empty::before { content: attr(data-placeholder); color: #5c626e; }
+.ed-foot { display: flex; align-items: center; gap: 14px; padding: 8px 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
 
 /* ---------- Prompter ---------- */
 #prompter { position: fixed; inset: 0; z-index: 50; background: var(--tp-bg); overflow: hidden; user-select: none; }
@@ -186,7 +186,7 @@ body.drawer-open .tp-hud .tp-title, body.drawer-open .tp-hud .tp-wpm { display: 
 #drawer { position: fixed; top: 0; right: 0; bottom: 0; width: 430px; max-width: 100vw; z-index: 60; background: #131519; border-left: 1px solid var(--line);
   display: flex; flex-direction: column; box-shadow: -20px 0 50px rgba(0, 0, 0, .45); }
 #drawer > header { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 0 14px; border-bottom: 1px solid var(--line); }
-.tabs { display: flex; gap: 2px; }
+.tabs { display: flex; flex-wrap: wrap; gap: 0 2px; flex: 1; min-width: 0; }
 .tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 8px 8px 10px; cursor: pointer; color: var(--muted); }
 .tabs button.on { color: var(--text); border-bottom-color: var(--accent); }
 #drawerBody { overflow-y: auto; padding: 6px 16px 30px; flex: 1; }
@@ -281,3 +281,18 @@ kbd { background: var(--panel-2); border: 1px solid var(--line); border-bottom-w
   #editor { min-height: 60vh; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* durate per sezione e obiettivo */
+#editor h1[data-time]::after, #editor h2[data-time]::after, #editor h3[data-time]::after { content: attr(data-time); float: right; font-size: 13px; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: .35em; }
+.ed-foot .target { display: inline-flex; align-items: center; gap: 6px; }
+.ed-foot .target input { width: 64px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; text-align: center; color: var(--text); }
+#stats .over { color: var(--danger); font-weight: 600; }
+#stats .okay { color: var(--ok); }
+.tp-target { color: #aab; margin-left: -8px; }
+.tp-elapsed.late { color: var(--accent); }
+.tp-elapsed.over { color: #ff5a4d; }
+/* parole già lette nello scorrimento a voce */
+.voice-mode .tp-content .w { transition: opacity .35s; }
+.voice-mode .tp-content .w.read { opacity: .36; }
+.lang-pick { display: flex; align-items: center; gap: 8px; padding: 6px 12px; color: var(--muted); font-size: 13px; }
+.lang-pick select { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; flex: 1; min-width: 0; }

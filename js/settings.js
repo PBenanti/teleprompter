@@ -1,4 +1,5 @@
 // Impostazioni (localStorage) e scorciatoie da tastiera configurabili.
+import { tr } from './i18n.js';
 
 const KEY = 'tp.settings.v1';
 
@@ -27,7 +28,9 @@ export const DEFAULTS = {
   // telecomando
   remoteEnabled: false,
   // scorrimento a voce
-  voiceFollow: false, voiceMode: 'follow', voiceLang: 'it-IT', voiceGain: 5, gateSens: 5,
+  voiceFollow: false, voiceMode: 'follow', voiceLang: 'it-IT', voiceGain: 5, gateSens: 5, dimRead: true,
+  // andatura usata per stimare le durate
+  readWpm: 150,
   // voci (più persone al microfono)
   speakerColors: true, speakerMode: 'label', spk0: '#ffb000', spk1: '#5ec8ff', spk2: '#7dff9a', spk3: '#ff8fb1', myVoice: '',
   // secondo schermo e finestra flottante
@@ -71,7 +74,11 @@ export const ACTIONS = [
   ['exit', 'Esci dal prompter', ['Escape']]
 ];
 
-export const defaultKeys = () => Object.fromEntries(ACTIONS.map(([id, , keys]) => [id, [...keys]]));
+// Pulsanti predefiniti di pedali e controller (numerazione standard dei gamepad)
+export const PAD_DEFAULTS = { toggle: ['pad:0', 'pad:9'], back: ['pad:14'], forward: ['pad:15'], faster: ['pad:12'], slower: ['pad:13'],
+  prevSection: ['pad:4'], nextSection: ['pad:5'], top: ['pad:8'] };
+
+export const defaultKeys = () => Object.fromEntries(ACTIONS.map(([id, , keys]) => [id, [...keys, ...(PAD_DEFAULTS[id] || [])]]));
 
 let settings = load();
 const listeners = new Set();
@@ -79,7 +86,12 @@ const listeners = new Set();
 function load() {
   let saved = {};
   try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { /* impostazioni illeggibili */ }
-  return { ...DEFAULTS, ...saved, keys: { ...defaultKeys(), ...(saved.keys || {}) } };
+  const keys = { ...defaultKeys(), ...(saved.keys || {}) };
+  // chi aveva già personalizzato i tasti riceve una volta i pulsanti predefiniti del controller
+  if (saved.keys && !saved.padInit) {
+    for (const [id, pads] of Object.entries(PAD_DEFAULTS)) keys[id] = [...new Set([...(keys[id] || []), ...pads])];
+  }
+  return { ...DEFAULTS, ...saved, padInit: true, keys };
 }
 
 export const get = () => settings;
@@ -176,17 +188,21 @@ const LABELS = {
   NumpadDecimal: 'Num .'
 };
 
+const PAD_NAMES = { 12: '↑', 13: '↓', 14: '←', 15: '→' };
+export const padAction = i => Object.entries(settings.keys).find(([, keys]) => keys.includes('pad:' + i))?.[0] || null;
+
 export function keyLabel(id) {
+  if (id.startsWith('pad:')) { const n = +id.slice(4); return tr('Controller') + ' ' + (PAD_NAMES[n] || n + 1); }
   const parts = id.split('+');
   let base = parts.pop();
   if (id.endsWith('key:+')) { base = 'key:+'; parts.pop(); }
   let label;
   if (base.startsWith('key:')) label = base.slice(4).toUpperCase();
-  else if (LABELS[base]) label = LABELS[base];
+  else if (LABELS[base]) label = tr(LABELS[base]);
   else if (base.startsWith('Key')) label = base.slice(3);
   else if (base.startsWith('Digit')) label = base.slice(5);
   else if (base.startsWith('Numpad')) label = 'Num ' + base.slice(6);
   else label = base;
-  const mods = parts.map(m => ({ Ctrl: 'Ctrl', Alt: 'Alt', Shift: 'Maiusc' }[m] || m));
+  const mods = parts.map(m => ({ Ctrl: 'Ctrl', Alt: 'Alt', Shift: tr('Maiusc') }[m] || m));
   return [...mods, label].join(' + ');
 }

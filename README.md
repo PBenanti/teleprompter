@@ -8,7 +8,7 @@ Teleprompter per il browser, pensato per leggere script di podcast e video da un
 
 - **Schermo intero** all'avvio del prompter (tasto `F` per entrare e uscire).
 - **Avvio e pausa con la barra spaziatrice**; velocità con `↑` e `↓` (con `Maiusc` a passi più ampi) oppure scritta a mano nella barra dei comandi.
-- **Scorrimento a voce** (`V`): il testo avanza alla parola pronunciata e aspetta quando ci si ferma o si improvvisa. Numeri e sigle vengono capiti comunque siano scritti. Usa il riconoscimento vocale di Edge e Chrome e richiede Internet; in alternativa c'è la modalità «scorre mentre parlo», che misura solo il volume e funziona senza rete.
+- **Scorrimento a voce** (`V`): il testo avanza alla parola pronunciata e aspetta quando ci si ferma o si improvvisa. Numeri e sigle vengono capiti comunque siano scritti, e le parole già lette si attenuano. Usa il riconoscimento vocale di Edge e Chrome e richiede Internet; in alternativa c'è la modalità «scorre mentre parlo», che misura solo il volume e funziona senza rete.
 - **Libreria a cartelle**: importazione di singoli file o di una cartella intera del PC, anche per trascinamento.
 - **Formati importabili**: Word `.docx`, testo `.txt`, Markdown `.md`, `.rtf`, OpenDocument `.odt`, PDF con testo selezionabile, `.html`.
 - **Sincronizzazione** con una cartella del PC che stia dentro OneDrive, Dropbox o Google Drive: gli script vi vengono salvati come file `.html` e i documenti che vi si trovano compaiono nell'app.
@@ -17,6 +17,10 @@ Teleprompter per il browser, pensato per leggere script di podcast e video da un
 - **Finestra flottante** (`P`): finestrella sempre in primo piano, da tenere accanto alla webcam.
 - **Registrazione** (`R`) dell'audio in WAV non compresso (o compresso), oppure di audio e video dalla webcam, salvata nei Download.
 - **Aspetto configurabile**: carattere, dimensione, spessore, interlinea, allineamento, colori (predefinito: bianco su nero), margini, indicatore di lettura; ogni valore si può trascinare o scrivere. **Profili di formato** salvabili e richiamabili con un clic.
+- **Durate e obiettivo**: nell'editor, durata stimata di ogni sezione accanto al titolo e tempo-obiettivo dello script, con avviso se lo si supera.
+- **Esportazione** in Word (`.docx`, Garamond, A4, giustificato) o testo semplice.
+- **Pedali e controller**: i pulsanti si assegnano alle azioni come i tasti; la levetta sposta il testo.
+- **Interfaccia** in italiano, inglese, francese, spagnolo e tedesco, con guida e script di benvenuto tradotti.
 - **Specchio** orizzontale e verticale; cronometro, tempo rimanente, parole al minuto; calcolo della velocità dalla durata desiderata.
 - **Sezioni** (`Pag ↑` / `Pag ↓`) e note di regia tra `[parentesi quadre]`.
 - **Tasti riassegnabili** uno per uno; funzionano i telecomandi per presentazioni.
@@ -90,6 +94,9 @@ e poi `http://localhost:8000`. La struttura:
 - `js/view.js`, `output.html` — secondo schermo e finestra flottante
 - `js/recorder.js`, `js/pcm-worklet.js` — registrazione (WAV e compressa)
 - `js/sync.js` — sincronizzazione con una cartella
+- `js/gamepad.js` — pedali e controller
+- `js/docx-export.js` — esportazione in Word
+- `js/i18n.js`, `js/lang/` — traduzione dell'interfaccia (la chiave di ogni frase è il testo italiano)
 - `js/remote-host.js`, `remote.html`, `js/remote.js` — telecomando
 - `sw.js`, `manifest.webmanifest` — app installabile e uso offline (l'app controlla da sola se i file online sono cambiati e si aggiorna; il nome della cache in `sw.js` va cambiato solo se cambia l'elenco dei file)
 

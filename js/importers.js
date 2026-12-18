@@ -1,20 +1,21 @@
 // Importazione: ogni formato viene convertito nell'HTML ridotto usato dall'app.
 import { sanitizeHtml, textToHtml, escapeHtml } from './util.js';
+import { tr } from './i18n.js';
 
 export const EXTENSIONS = ['docx', 'txt', 'md', 'markdown', 'rtf', 'odt', 'pdf', 'html', 'htm', 'text', 'fountain'];
 export const ACCEPT = EXTENSIONS.map(e => '.' + e).join(',');
 
 export const extOf = name => (name.match(/\.([a-z0-9]+)$/i)?.[1] || '').toLowerCase();
 export const isSupported = name => EXTENSIONS.includes(extOf(name));
-const titleOf = name => name.replace(/\.[a-z0-9]+$/i, '').replace(/[_]+/g, ' ').trim() || 'Senza titolo';
+const titleOf = name => name.replace(/\.[a-z0-9]+$/i, '').replace(/[_]+/g, ' ').trim() || tr('Senza titolo');
 
 const loaded = {};
-function loadScript(src) {
+export function loadScript(src) {
   loaded[src] ??= new Promise((resolve, reject) => {
     const s = document.createElement('script');
     s.src = new URL(src, import.meta.url).href;
     s.onload = resolve;
-    s.onerror = () => reject(new Error('Impossibile caricare ' + src));
+    s.onerror = () => reject(new Error(tr('Impossibile caricare {f}', { f: src })));
     document.head.append(s);
   });
   return loaded[src];
@@ -171,7 +172,7 @@ async function odtToHtml(buffer) {
   await loadScript('../vendor/jszip.min.js');
   const zip = await window.JSZip.loadAsync(buffer);
   const entry = zip.file('content.xml');
-  if (!entry) throw new Error('File ODT non valido');
+  if (!entry) throw new Error(tr('File ODT non valido'));
   const xml = new DOMParser().parseFromString(await entry.async('string'), 'application/xml');
   const styles = {};
   for (const s of xml.getElementsByTagName('style:style')) {
@@ -226,7 +227,7 @@ async function odtToHtml(buffer) {
     }
   };
   const body = xml.getElementsByTagName('office:text')[0];
-  if (!body) throw new Error('File ODT senza testo');
+  if (!body) throw new Error(tr('File ODT senza testo'));
   block(body);
   return out.join('');
 }
@@ -258,7 +259,7 @@ async function pdfToHtml(buffer) {
   }
   const clean = lines.map(l => ({ ...l, text: l.text.replace(/\s+/g, ' ').trim() }))
     .filter(l => l.text && !/^[-–—\s]*\d{1,4}[-–—\s]*$/.test(l.text));
-  if (!clean.length) throw new Error('Il PDF non contiene testo estraibile (forse è una scansione)');
+  if (!clean.length) throw new Error(tr('Il PDF non contiene testo estraibile (forse è una scansione)'));
   const gaps = [];
   for (let k = 1; k < clean.length; k++) {
     if (clean[k].page === clean[k - 1].page) gaps.push(clean[k - 1].y - clean[k].y);
@@ -304,12 +305,12 @@ export async function importFile(file) {
     case 'pdf': html = await pdfToHtml(buffer); break;
     case 'html': case 'htm': html = decodeText(buffer); break;
     case 'doc':
-      throw new Error('Il vecchio formato .doc non è leggibile dal browser: salvalo come .docx da Word');
+      throw new Error(tr('Il vecchio formato .doc non è leggibile dal browser: salvalo come .docx da Word'));
     default:
-      if (!isSupported(file.name) && !file.type.startsWith('text/')) throw new Error('Formato non supportato');
+      if (!isSupported(file.name) && !file.type.startsWith('text/')) throw new Error(tr('Formato non supportato'));
       html = textToHtml(decodeText(buffer));
   }
   html = sanitizeHtml(html);
-  if (!html) throw new Error('Il file non contiene testo');
+  if (!html) throw new Error(tr('Il file non contiene testo'));
   return { title: titleOf(file.name), html };
 }

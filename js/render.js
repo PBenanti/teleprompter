@@ -94,7 +94,8 @@ function wrapWords(root, lang) {
   const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
   const tokens = [];
-  const RUN = /\d+(?:[.,]\d+)*\s?[%€]?|[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu;
+  // la punteggiatura che segue resta attaccata alla parola, così si attenua insieme a lei
+  const RUN = /(?:\d+(?:[.,]\d+)*\s?[%€]?|[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*)[.,;:!?»”"’)\]…]*/gu;
   for (const node of nodes) {
     const text = node.nodeValue;
     // in un testo tutto maiuscolo le maiuscole non indicano sigle
@@ -109,7 +110,8 @@ function wrapWords(root, lang) {
       span.textContent = m[0];
       frag.append(span);
       // sigle («UE», «l’ONU») e numeri con il loro simbolo («15%») si possono pronunciare in più modi
-      const loose = /^\d/.test(m[0]) || (mixed && /^(?:\p{L}{1,3}['’])?\p{Lu}{2,5}$/u.test(m[0]));
+      const word = m[0].replace(/[.,;:!?»”"’)\]…]+$/, '');
+      const loose = /^\d/.test(word) || (mixed && /^(?:\p{L}{1,3}['’])?\p{Lu}{2,5}$/u.test(word));
       for (const t of tokenizeEx(m[0], lang)) tokens.push({ t: t.t, soft: t.soft || loose, el: span });
       last = m.index + m[0].length;
     }

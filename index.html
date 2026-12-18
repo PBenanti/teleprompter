@@ -28,6 +28,7 @@
       <button class="btn ghost" id="backupBtn">Backup e ripristino</button>
       <button class="btn ghost" id="helpBtn">Guida e scorciatoie</button>
       <button class="btn ghost" id="aboutBtn">Informazioni su Gobbo</button>
+      <label class="lang-pick">Lingua <select id="langSel" aria-label="Lingua dell’interfaccia"></select></label>
     </div>
   </aside>
 
@@ -69,11 +70,11 @@
         <label>Cartella <select id="folderSelect"></select></label>
         <span class="grow"></span>
         <button id="dupBtn" title="Duplica lo script">Duplica</button>
-        <button id="exportBtn" title="Esporta come file di testo">Esporta .txt</button>
+        <button id="exportBtn" title="Esporta in Word o come file di testo">Esporta</button>
         <button id="deleteBtn" class="danger" title="Elimina lo script">Elimina</button>
       </div>
       <div id="editor" contenteditable="true" spellcheck="true" aria-label="Testo dello script"></div>
-      <footer class="ed-foot"><span id="stats"></span><span id="saveState"></span></footer>
+      <footer class="ed-foot"><span id="stats"></span><span class="grow"></span><label class="target" title="Durata che lo script non deve superare, per esempio 3:30">Obiettivo <input id="targetInput" type="text" inputmode="numeric" placeholder="mm:ss"></label><span id="saveState"></span></footer>
     </div>
   </main>
 </div>
@@ -110,7 +111,7 @@
       <button data-act="fontUp" title="Carattere più grande">A+</button>
     </div>
     <div class="tp-group tp-timer">
-      <span class="tp-elapsed" title="Tempo trascorso">0:00</span>
+      <span class="tp-elapsed" title="Tempo trascorso">0:00</span><span class="tp-target" title="Tempo-obiettivo dello script"></span>
       <span class="tp-remaining" title="Tempo rimanente">−0:00</span>
       <span class="tp-wpm"></span>
     </div>

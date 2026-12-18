@@ -2,6 +2,7 @@
 // Sono pilotate direttamente dal prompter della finestra principale.
 import * as S from './settings.js';
 import { decorate } from './render.js';
+import { tr } from './i18n.js';
 
 export const STAGE_HTML = `
   <div class="tp-stage">
@@ -20,6 +21,10 @@ export class View {
     this.viewport = this.root.querySelector('.tp-viewport');
     this.content = this.root.querySelector('.tp-content');
     this.hint = this.doc.querySelector('.out-hint');
+    if (this.hint) {
+      this.hint.innerHTML = tr('Trascina questa finestra sul secondo schermo, poi premi <b>F</b> (o fai doppio clic) per lo schermo intero.<br>Il testo è comandato dalla finestra principale di Gobbo.');
+      this.doc.title = tr('Gobbo · Secondo schermo');
+    }
     this.blocks = [];
     this.anchor = { i: 0, f: 0 };
     this.y = 0;

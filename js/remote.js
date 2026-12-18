@@ -1,5 +1,10 @@
 // Pagina del telecomando (telefono, tablet o seconda finestra).
 import { CHANNEL, peerOptions } from './remote-host.js';
+import { initLang, tr, translateDom } from './i18n.js';
+
+await initLang();
+translateDom(document.body);
+document.title = tr('Gobbo · Telecomando');
 
 const $ = s => document.querySelector(s);
 const target = decodeURIComponent(location.hash.slice(1)).trim();
@@ -16,25 +21,25 @@ function fmt(sec) {
 
 function setStatus(kind, text) {
   $('#status').className = kind;
-  $('#statusText').textContent = text;
+  $('#statusText').textContent = tr(text);
   document.body.classList.toggle('off', kind !== 'on');
 }
 
 function render(st) {
   state = st;
   lastSeen = Date.now();
-  $('#title').textContent = st.active ? (st.title || 'Senza titolo') : 'Prompter chiuso';
+  $('#title').textContent = st.active ? (st.title || tr('Senza titolo')) : tr('Prompter chiuso');
   $('#elapsed').textContent = fmt(st.elapsed);
   $('#remaining').textContent = st.remaining == null ? '' : '−' + fmt(st.remaining);
   $('#bar i').style.width = (st.progress * 100).toFixed(1) + '%';
   $('#speedVal').textContent = st.speed;
   const play = $('#play');
   play.classList.toggle('playing', st.playing);
-  play.textContent = st.playing ? '❚❚ Pausa' : st.active ? '▶ Avvia' : '▶ Apri e avvia';
+  play.textContent = tr(st.playing ? '❚❚ Pausa' : st.active ? '▶ Avvia' : '▶ Apri e avvia');
   $('#voiceBtn').classList.toggle('on', !!st.voice);
   $('#recBtn').classList.toggle('on', !!st.recording);
-  $('#recLabel').textContent = st.recording ? '■ Ferma' : '● Registra';
-  $('#recTime').textContent = st.recording ? fmt(st.recElapsed) : 'audio o video';
+  $('#recLabel').textContent = tr(st.recording ? '■ Ferma' : '● Registra');
+  $('#recTime').textContent = st.recording ? fmt(st.recElapsed) : tr('audio o video');
   place();
 }
 
