@@ -207,6 +207,13 @@ kbd { background: var(--panel-2); border: 1px solid var(--line); border-bottom-w
 .help { max-height: 70vh; overflow-y: auto; padding-right: 6px; }
 #toasts { position: fixed; left: 50%; bottom: 76px; transform: translateX(-50%); z-index: 100; display: flex; flex-direction: column; gap: 6px; align-items: center; pointer-events: none; }
 .toast { background: #23272f; border: 1px solid #3a404d; padding: 9px 16px; border-radius: 9px; max-width: 80vw; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); }
+.toast.action { display: flex; align-items: center; gap: 10px; pointer-events: auto; border-color: var(--accent); }
+.about { display: grid; grid-template-columns: auto 1fr; gap: 20px; align-items: start; }
+.about img { border-radius: 19px; }
+.about-name { font-size: 16px; color: var(--text); }
+.about a { color: var(--accent); }
+.about-update { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.about-update .note { margin: 0; }
 .toast.err { border-color: #7a322c; color: #ffb3ab; }
 #dropOverlay { position: fixed; inset: 0; z-index: 90; background: rgba(11, 12, 14, .85); display: grid; place-items: center; pointer-events: none; }
 #dropOverlay div { border: 2px dashed var(--accent); color: var(--accent); border-radius: 16px; padding: 40px 60px; font-size: 22px; }

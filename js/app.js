@@ -7,6 +7,8 @@ import { importFile, isSupported, ACCEPT } from './importers.js';
 import { Prompter } from './prompter.js';
 import { RemoteHost } from './remote-host.js';
 
+export const APP_VERSION = '1.1.0';
+const CONTACT = 'info@paolobenanti.com';
 const state = { folders: [], scripts: [], folder: 'all', scriptId: null, search: '', sort: 'recent' };
 const resume = new Map(); // id script → { ratio, at }
 let prompter, remote;
@@ -30,6 +32,7 @@ async function init() {
     onState: st => remote?.broadcast(st),
     onSettings: tab => toggleDrawer(tab),
     onClose: (script, ratio) => {
+      if (updateReady) setTimeout(offerUpdate, 400);
       if (script && ratio > 0.01 && ratio < 0.99) resume.set(script.id, { ratio, at: Date.now() });
       else if (script) resume.delete(script.id);
       closeDrawer();
@@ -56,9 +59,7 @@ async function init() {
   selectScript(visibleScripts().find(s => s.id === last)?.id ?? visibleScripts()[0]?.id ?? null);
 
   db.persist();
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    navigator.serviceWorker.register('sw.js').catch(() => {});
-  }
+  initUpdates();
   if ('launchQueue' in window) {
     window.launchQueue.setConsumer(async params => {
       const files = await Promise.all((params.files || []).map(h => h.getFile()));
@@ -308,6 +309,7 @@ function bindLibrary() {
   $('#remoteBtn').onclick = () => toggleDrawer('remote');
   $('#backupBtn').onclick = backupDialog;
   $('#helpBtn').onclick = helpDialog;
+  $('#aboutBtn').onclick = aboutDialog;
   $('#backupInput').addEventListener('change', e => { if (e.target.files[0]) restoreBackup(e.target.files[0]); e.target.value = ''; });
 }
 
@@ -916,6 +918,86 @@ async function restoreBackup(file) {
   toast(`Ripristinati ${scripts.length} script.`);
 }
 
+/* ================= Aggiornamenti ================= */
+// L'app, anche installata, controlla da sola se online c'è una versione nuova:
+// all'avvio, quando la finestra torna in primo piano e ogni sei ore.
+let updateReady = false, touched = false, manualCheck = null, lastCheck = 0;
+const swOk = () => 'serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname));
+
+function initUpdates() {
+  if (!swOk()) return;
+  const sw = navigator.serviceWorker;
+  const hadController = !!sw.controller;
+  sw.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
+  for (const ev of ['pointerdown', 'keydown']) window.addEventListener(ev, () => { touched = true; }, { once: true, capture: true });
+  sw.addEventListener('message', e => {
+    if (e.data?.type === 'updated') { updateReady = true; offerUpdate(); }
+    if (e.data?.type === 'checked' && manualCheck) { manualCheck(e.data); manualCheck = null; }
+  });
+  // un nuovo service worker ha preso il controllo: i file in cache sono già quelli nuovi
+  sw.addEventListener('controllerchange', () => { if (hadController) { updateReady = true; offerUpdate(); } });
+  sw.ready.then(() => setTimeout(checkUpdates, 1500));
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkUpdates(); });
+  setInterval(checkUpdates, 6 * 3600 * 1000);
+}
+
+async function checkUpdates(force = false) {
+  if (!swOk() || !navigator.onLine) return;
+  if (!force && Date.now() - lastCheck < 20 * 60 * 1000) return;
+  lastCheck = Date.now();
+  const reg = await navigator.serviceWorker.ready;
+  reg.update().catch(() => {});
+  reg.active?.postMessage('check');
+}
+
+function offerUpdate() {
+  if (!updateReady || prompter?.active || $('#dlg').open) return; // mai durante la lettura
+  // appena aperta e non ancora toccata: si ricarica da sola (una sola volta, per sicurezza)
+  if (!touched && !sessionStorage.getItem('tp.autoReloaded')) {
+    sessionStorage.setItem('tp.autoReloaded', '1');
+    location.reload();
+    return;
+  }
+  if ($('#updateToast')) return;
+  $('#toasts').append(el('div', { class: 'toast action', id: 'updateToast' },
+    el('span', { text: 'È disponibile una versione aggiornata di Gobbo.' }),
+    el('button', { class: 'btn small primary', text: 'Ricarica ora', onclick: () => { saveEditor.flush(); location.reload(); } }),
+    el('button', { class: 'btn small', text: 'Più tardi', title: 'Verrà applicata alla prossima apertura', onclick: e => e.target.closest('.toast').remove() })));
+}
+
+function aboutDialog() {
+  const status = el('span', { class: 'note', text: '' });
+  const checkBtn = swOk() && el('button', {
+    class: 'btn small', type: 'button', text: 'Cerca aggiornamenti',
+    onclick: async () => {
+      status.textContent = 'Controllo in corso…';
+      const res = await new Promise(resolve => {
+        manualCheck = resolve;
+        checkUpdates(true);
+        setTimeout(() => resolve({ error: 'tempo scaduto' }), 20000);
+      });
+      status.textContent = res.error ? 'Controllo non riuscito: verifica la connessione.'
+        : res.changed ? 'Trovata una versione nuova: ricarica per usarla.' : 'Hai già l’ultima versione.';
+    }
+  });
+  dialog({
+    title: 'Informazioni su Gobbo',
+    body: el('div', { class: 'about' },
+      el('img', { src: 'icons/icon-rounded.svg', width: 84, height: 84, alt: '' }),
+      el('div', {},
+        el('p', { class: 'about-name' }, el('strong', { text: 'Gobbo' }), ` · teleprompter · versione ${APP_VERSION}`),
+        el('p', { text: 'Ideato e realizzato da Paolo Benanti.' }),
+        el('p', { text: '© 2026 Paolo Benanti. Tutti i diritti riservati.' }),
+        el('p', {}, 'L’uso è libero e gratuito per scopi personali e amatoriali, senza fini di lucro. Ogni uso commerciale o professionale richiede una licenza: ',
+          el('a', { href: 'mailto:' + CONTACT, text: CONTACT }), '.'),
+        el('p', { class: 'note' }, 'Testo completo della licenza nel file ',
+          el('a', { href: 'https://github.com/PBenanti/teleprompter/blob/main/LICENSE', target: '_blank', rel: 'noopener', text: 'LICENSE' }),
+          '. Gobbo include le librerie mammoth.js, JSZip, PDF.js, PeerJS e qrcode-generator, dei rispettivi autori e con le rispettive licenze.'),
+        el('p', { class: 'about-update' }, checkBtn, status))),
+    buttons: [{ label: 'Chiudi', value: true, kind: 'primary' }], wide: true
+  });
+}
+
 /* ================= Guida ================= */
 function helpDialog() {
   const keys = S.get().keys;
@@ -956,7 +1038,7 @@ function dialog({ title, body, buttons, input, wide }) {
     });
     dlg.className = wide ? 'wide' : '';
     dlg.replaceChildren(form);
-    dlg.onclose = () => resolve(result);
+    dlg.onclose = () => { resolve(result); if (updateReady) setTimeout(offerUpdate, 250); };
     dlg.showModal();
     if (field) { field.focus(); field.select(); }
   });

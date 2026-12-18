@@ -1,6 +1,8 @@
-// Service worker: rende l'app utilizzabile senza connessione.
-// Strategia: risposta immediata dalla cache, aggiornamento in background.
-const CACHE = 'gobbo-v2';
+// Service worker: rende l'app utilizzabile senza connessione e la tiene aggiornata.
+// I file vengono serviti dalla cache; a ogni avvio (e poi periodicamente) la pagina
+// chiede un controllo: se sul server qualcosa è cambiato, tutti i file vengono
+// riscaricati insieme e la pagina viene avvisata, così non si mescolano versioni.
+const CACHE = 'gobbo-v3';
 const SHELL = [
   './', 'index.html', 'remote.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/util.js', 'js/store.js', 'js/settings.js', 'js/importers.js', 'js/prompter.js',
@@ -12,7 +14,9 @@ const SHELL = [
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE)
+    .then(c => c.addAll(SHELL.map(u => new Request(u, { cache: 'reload' }))))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
@@ -26,10 +30,45 @@ self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET' || url.origin !== location.origin) return;
   e.respondWith(caches.open(CACHE).then(async cache => {
     const cached = await cache.match(e.request, { ignoreSearch: true });
-    const fresh = fetch(e.request).then(res => {
-      if (res.ok) cache.put(e.request, res.clone());
-      return res;
-    }).catch(() => cached);
-    return cached || fresh;
+    if (cached) return cached;
+    const res = await fetch(e.request);
+    if (res.ok) cache.put(e.request, res.clone());
+    return res;
   }));
+});
+
+// «impronta» di una risposta: cambia quando il file sul server cambia
+const sig = r => r.headers.get('etag') || `${r.headers.get('last-modified')}|${r.headers.get('content-length')}`;
+
+async function check() {
+  const cache = await caches.open(CACHE);
+  const fresh = [];
+  let changed = false;
+  for (const url of SHELL) {
+    // «no-cache» obbliga a chiedere conferma al server: se il file è invariato la risposta è leggera
+    const res = await fetch(new Request(url, { cache: 'no-cache' }));
+    if (!res.ok) throw new Error(url + ' ' + res.status);
+    const old = await cache.match(url);
+    if (!old || sig(old) !== sig(res)) changed = true;
+    fresh.push([url, res]);
+  }
+  if (changed) await Promise.all(fresh.map(([url, res]) => cache.put(url, res)));
+  return changed;
+}
+
+let running = null;
+self.addEventListener('message', e => {
+  if (e.data !== 'check') return;
+  e.waitUntil((async () => {
+    let reply;
+    try {
+      running ??= check().finally(() => { running = null; });
+      reply = { type: 'checked', changed: await running };
+    } catch (err) {
+      reply = { type: 'checked', error: String(err.message || err) };
+    }
+    const clients = await self.clients.matchAll({ type: 'window' });
+    if (reply.changed) clients.forEach(c => c.postMessage({ type: 'updated' }));
+    e.source?.postMessage(reply);
+  })());
 });

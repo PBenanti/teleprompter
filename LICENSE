@@ -1,21 +1,84 @@
-MIT License
+LICENZA D'USO PERSONALE E NON COMMERCIALE DI GOBBO — versione 1.0
 
-Copyright (c) 2026 Paolo Benanti
+Copyright © 2026 Paolo Benanti. Tutti i diritti riservati, salvo quanto
+espressamente concesso qui di seguito.
 
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+Per «Software» si intendono il codice, la grafica, l'icona e la documentazione
+di Gobbo contenuti in questo repository, con l'esclusione dei componenti di
+terzi indicati all'articolo 5.
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+1. USO CONSENTITO
+   È concesso a chiunque, gratuitamente, il permesso di usare, copiare e
+   modificare il Software esclusivamente per uso personale e amatoriale,
+   senza scopo di lucro.
 
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+2. USI NON CONSENTITI SENZA LICENZA SCRITTA
+   Ogni uso commerciale o professionale richiede una licenza scritta del
+   titolare. Sono tali, a titolo di esempio:
+   a) l'uso da parte o per conto di imprese, enti, studi professionali,
+      emittenti, testate, agenzie e case di produzione;
+   b) l'uso in attività retribuite o che generano ricavi, diretti o indiretti,
+      compresi pubblicità, sponsorizzazioni, abbonamenti e servizi a clienti;
+   c) la vendita, il noleggio, la sublicenza del Software o la sua offerta
+      come servizio;
+   d) l'inclusione del Software, o di sue parti, in prodotti o servizi
+      commerciali.
+
+3. REDISTRIBUZIONE
+   Le copie del Software, modificate o no, possono essere distribuite soltanto
+   gratuitamente, per gli stessi usi dell'articolo 1, accompagnate da questa
+   licenza e dalla nota di copyright, senza alterarle, e con l'indicazione
+   chiara delle modifiche apportate. Non è consentito presentare versioni
+   modificate come versione originale né rimuovere i crediti dell'autore.
+
+4. ALTRE LICENZE
+   Per usi commerciali, professionali o comunque diversi da quelli consentiti:
+   info@paolobenanti.com
+
+5. COMPONENTI DI TERZI
+   Le librerie contenute nella cartella «vendor/» appartengono ai rispettivi
+   autori e restano soggette alle rispettive licenze (BSD-2-Clause, MIT,
+   Apache-2.0), che questa licenza non modifica.
+
+6. NESSUNA GARANZIA
+   Il Software è fornito «così com'è», senza garanzie di alcun tipo, espresse
+   o implicite. Nei limiti consentiti dalla legge, l'autore non risponde di
+   danni derivanti dall'uso o dall'impossibilità di usare il Software.
+
+7. CESSAZIONE
+   La violazione di questi termini fa cessare automaticamente i permessi
+   concessi.
+
+--------------------------------------------------------------------------
+
+GOBBO PERSONAL NON-COMMERCIAL LICENSE — version 1.0 (English translation;
+in case of discrepancy the Italian text prevails)
+
+Copyright © 2026 Paolo Benanti. All rights reserved, except as expressly
+granted below.
+
+1. Permitted use. Anyone may use, copy and modify the Software free of
+   charge, solely for personal, amateur, non-profit purposes.
+2. Uses requiring a written licence. Any commercial or professional use
+   requires a written licence from the copyright holder, including: use by or
+   on behalf of companies, organisations, professional practices,
+   broadcasters, publishers, agencies and production companies; use in paid
+   or revenue-generating activities (advertising, sponsorship, subscriptions
+   and client services included); selling, renting, sublicensing or offering
+   the Software as a service; including the Software or parts of it in
+   commercial products or services.
+3. Redistribution. Copies, modified or not, may be distributed only free of
+   charge, for the uses permitted in section 1, together with this licence
+   and the copyright notice, unaltered, and with a clear indication of any
+   changes. Modified versions may not be presented as the original, and the
+   author's credits may not be removed.
+4. Other licences. For commercial, professional or any other use:
+   info@paolobenanti.com
+5. Third-party components. The libraries in the "vendor/" folder belong to
+   their authors and remain under their own licences (BSD-2-Clause, MIT,
+   Apache-2.0), which this licence does not modify.
+6. No warranty. The Software is provided "as is", without warranty of any
+   kind. To the extent permitted by law, the author is not liable for any
+   damage arising from the use of, or inability to use, the Software.
+7. Termination. Any breach of these terms automatically terminates the
+   permissions granted.

@@ -16,7 +16,7 @@ Teleprompter per il browser, pensato per leggere script di podcast e video da un
 - **Sezioni**: i titoli sono punti di salto (`Pag ↑` / `Pag ↓`). Il testo tra `[parentesi quadre]` è mostrato in un altro colore, per le note di regia.
 - **Tasti riassegnabili** uno per uno; funzionano i telecomandi per presentazioni.
 - **Telecomando** dal telefono (codice QR, collegamento diretto WebRTC) o da una seconda finestra sullo stesso PC.
-- **Installabile** come app di Windows (PWA) e utilizzabile senza connessione; backup e ripristino in un file `.json`.
+- **Installabile** come app di Windows (PWA), utilizzabile senza connessione e con aggiornamento automatico; backup e ripristino in un file `.json`.
 
 ## Tasti predefiniti
 
@@ -73,10 +73,14 @@ e poi `http://localhost:8000`. La struttura:
 - `js/importers.js` — conversione dei formati
 - `js/settings.js`, `js/store.js`, `js/util.js` — impostazioni, archivio, sanificazione
 - `js/remote-host.js`, `remote.html`, `js/remote.js` — telecomando
-- `sw.js`, `manifest.webmanifest` — app installabile e uso offline (a ogni modifica dei file conviene cambiare il nome della cache in `sw.js`)
+- `sw.js`, `manifest.webmanifest` — app installabile e uso offline (l'app controlla da sola se i file online sono cambiati e si aggiorna; il nome della cache in `sw.js` va cambiato solo se cambia l'elenco dei file)
 
 ## Librerie incluse
 
 Nella cartella `vendor/`, ciascuna con la propria licenza: [mammoth.js](https://github.com/mwilliamson/mammoth.js) 1.13 (BSD-2-Clause), [JSZip](https://stuk.github.io/jszip/) 3.10 (MIT), [PDF.js](https://mozilla.github.io/pdf.js/) 6.5 (Apache-2.0), [PeerJS](https://peerjs.com/) 1.5 (MIT), [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) 2.0 (MIT).
 
-Il codice dell'app è distribuito con licenza MIT. Il progetto è indipendente e non ha alcun legame con Teleprompter Pro o con i suoi autori.
+## Licenza
+
+© 2026 Paolo Benanti. Gobbo si può usare, copiare e modificare gratuitamente **solo per uso personale e amatoriale, senza scopo di lucro**. Ogni uso commerciale o professionale richiede una licenza scritta: **info@paolobenanti.com**. Il testo completo è nel file [LICENSE](LICENSE). Le librerie in `vendor/` restano sotto le licenze dei rispettivi autori.
+
+Il progetto è indipendente e non ha alcun legame con Teleprompter Pro o con i suoi autori.
