@@ -1,4 +1,5 @@
-// Generato dai dizionari di traduzione: la chiave è la frase italiana.
+// Traduzione dell’interfaccia: la chiave di ogni frase è il testo italiano.
+// File generato: guida e script di benvenuto stanno qui, nella lingua indicata dal nome.
 export const ui = {
  "+ Nuova cartella": "+ Nouveau dossier",
  "Impostazioni": "Réglages",
@@ -446,7 +447,7 @@ export const ui = {
  "Scrivi o incolla qui il testo da leggere…": "Saisissez ou collez ici le texte à lire…"
 };
 
-export const welcomeTitle = 'Bienvenue dans Gobbo';
+export const welcomeTitle = "Bienvenue dans Gobbo";
 
 export const welcome = `
 <h2>Bienvenue</h2>
@@ -475,114 +476,151 @@ export const welcome = `
 <p>Dans Réglages, sous Télécommande, un code apparaît à scanner avec le téléphone : de là, vous démarrez, arrêtez, changez la vitesse, activez la voix et l’enregistrement, et voyez le texte défiler.</p>
 <h2>Apparence et langue</h2>
 <p>Police, couleurs, marges, repère de lecture et miroir se règlent dans Réglages, même pendant le défilement : la touche <strong>S</strong> les ouvre. Une fois la bonne combinaison trouvée, enregistrez-la comme profil et rappelez-la d’un clic. La touche <strong>M</strong> met le texte en miroir, <strong>+</strong> et <strong>−</strong> changent la taille du texte. La langue de l’interface se choisit en bas à gauche de la bibliothèque.</p>
+<h2>Autres commandes utiles</h2>
+<p><strong>Fin</strong> mène au bas du texte, <strong>T</strong> remet le chronomètre à zéro, <strong>H</strong> masque ou affiche la barre de commande, <strong>E</strong> revient au texte pour le corriger. <strong>Ctrl</strong> avec les flèches gauche et droite resserre ou élargit les marges ; <strong>Alt</strong> avec les flèches haut et bas déplace le repère de lecture. Le défilement à la voix a deux modes, à choisir dans les réglages : suivre les mots que vous lisez, ou défiler à vitesse fixe tant que vous parlez, sans Internet. Dans la bibliothèque, la case de recherche retrouve un script par son titre ou son contenu, et Sauvegarde et restauration met tout à l’abri dans un seul fichier.</p>
 <p>La liste complète des commandes se trouve dans l’Aide, en bas à gauche de la bibliothèque. Bonne lecture.</p>`;
 
 export const help = [
-  { title: 'Pour commencer',
-    intro: 'Gobbo a deux écrans. La **bibliothèque** rassemble les scripts, classés en dossiers, et permet de les écrire et de les corriger. Le **prompteur** les fait défiler en plein écran pour la lecture.',
-    items: [
-      'Sélectionnez un script et appuyez sur **Lancer le prompteur** (ou Ctrl + Entrée, ou double-clic sur le script).',
-      'Appuyez sur {k:toggle} pour démarrer et arrêter le défilement.',
-      'Appuyez sur {k:exit} pour revenir à la bibliothèque. Si vous revenez dans les dix minutes, le texte reprend là où vous en étiez.'
-    ] },
-  { title: 'Écrire, importer et exporter',
-    items: [
-      'Le texte s’écrit ou se colle dans l’éditeur et s’enregistre tout seul. Les boutons au-dessus du texte donnent le gras, l’italique, le souligné et le surlignage ; **Section** transforme la ligne en titre ; **Nettoyer** retire la mise en forme des paragraphes sélectionnés.',
-      '**Importer des fichiers** accepte Word (.docx), texte (.txt), Markdown (.md), RTF, OpenDocument (.odt), PDF avec texte sélectionnable et HTML. L’ancien format .doc doit d’abord être enregistré en .docx. Dans les PDF, les paragraphes sont reconstitués et peuvent être imprécis.',
-      '**Importer un dossier** prend tous les fichiers d’un dossier du PC ; les sous-dossiers deviennent des dossiers de l’application. On peut aussi glisser fichiers et dossiers sur la fenêtre.',
-      'Un script change de dossier en le glissant dessus ou depuis le menu **Dossier** au-dessus du texte. **Dupliquer** et **Supprimer** sont sur la même ligne.',
-      '**Exporter** enregistre le script au format Word (.docx), avec titres, gras, italiques et surlignages, ou en texte brut (.txt).',
-      'Les **titres de section** sont des points de saut pendant la lecture. Le texte entre **[crochets]** est une note de régie : il apparaît dans une autre couleur et le défilement à la voix ne l’attend pas.'
-    ] },
-  { title: 'Durées et objectif',
-    items: [
-      'Sous le texte figurent le nombre de mots et la durée estimée ; à côté de chaque titre de section, la durée de cette section. Les notes de régie et les noms des voix ne sont pas comptés.',
-      'L’estimation utilise le rythme indiqué dans Réglages › Défilement (« Rythme de lecture pour les estimations »), en mots par minute.',
-      'Dans le champ **Objectif**, saisissez la durée que le script ne doit pas dépasser, par exemple 3:30 ou 3,5 (minutes). Si l’estimation la dépasse, vous voyez de combien et à quel rythme il faudrait lire.',
-      'Pendant la lecture, l’objectif figure à côté du chronomètre : le temps passe à l’ambre quand, à cette vitesse, vous finirez en retard, au rouge quand vous l’avez dépassé.'
-    ] },
-  { title: 'Pendant la lecture',
-    items: [
-      'Vitesse : {k:faster} et {k:slower} ; à grands pas avec {k:fasterBig} et {k:slowerBig}. On peut aussi cliquer sur le chiffre dans la barre de commande et le saisir.',
-      'Déplacements : {k:back} et {k:forward} pour de petits sauts, {k:prevSection} et {k:nextSection} pour les sections, {k:top} et {k:end} pour le début et la fin.',
-      'À la souris : la molette déplace le texte, un clic démarre ou arrête, le glissement le fait défiler à la main ; un clic sur la fine barre du haut mène à cet endroit du script.',
-      'La barre de commande du bas disparaît pendant la lecture et revient en bougeant la souris ; {k:hud} la masque ou l’affiche pour de bon.',
-      'Chronomètre, temps restant et mots par minute sont dans la barre ; {k:resetTimer} remet le chronomètre à zéro.',
-      'Dans **Réglages › Défilement**, on règle le pas des touches, le compte à rebours initial, la lecture en boucle, et l’on peut calculer la vitesse à partir de la durée voulue (« Faire durer le script »).'
-    ] },
-  { title: 'Défilement à la voix',
-    intro: 'Avec {k:voice} (ou le bouton **Voix**), le texte suit le lecteur au lieu de défiler à vitesse fixe. Dans Réglages › Studio, on choisit entre deux modes.',
-    items: [
-      '**Suit les mots que je lis** : appuyez sur la barre d’espace et commencez à lire. Le texte défile en continu à votre rythme, ralentit et s’arrête si vous vous taisez ou improvisez, et reprend quand vous revenez au texte. La « réactivité » règle la proximité du suivi : plus elle est basse, plus le mouvement est doux.',
-      '**Défile quand je parle** : le texte avance à la vitesse réglée tant qu’il entend la voix et s’arrête dans le silence. Il ne reconnaît pas les mots et ne vous attend donc pas si vous improvisez, mais il fonctionne sans Internet et l’audio ne quitte pas le PC. La sensibilité du micro se règle dans le même onglet.',
-      'Les mots déjà lus s’atténuent, pour retrouver votre place après avoir levé les yeux ; l’option peut être désactivée.',
-      'Si vous déplacez le texte à la main, l’écoute repart de la ligne située sur le repère.',
-      'La langue de lecture se choisit dans Réglages › Studio.',
-      'Pour suivre les mots, il faut Edge ou Chrome, un micro et une connexion Internet : l’audio est interprété par le service vocal du navigateur, pas sur le PC. À la première utilisation, le navigateur demande l’autorisation d’utiliser le micro.',
-      'Les nombres et les sigles sont compris quelle que soit leur écriture (en italien et en anglais).',
-      'Le résultat est meilleur avec un micro proche et une pièce calme. Les mots étrangers et les noms propres rares peuvent ne pas être reconnus : le texte ralentit et repart aux mots suivants.'
-    ] },
-  { title: 'Plusieurs voix',
-    items: [
-      'Commencez chaque réplique par le nom en majuscules suivi de deux-points, par exemple **ANNE:** ou **INVITÉ 1:**. Chaque voix reçoit une couleur ; les paragraphes sans nom appartiennent à la voix précédente.',
-      'Dans **Réglages › Studio**, on choisit les couleurs, si l’on colore seulement le nom ou toute la réplique, et quelle est sa propre voix : les autres sont atténuées.'
-    ] },
-  { title: 'Second écran',
-    items: [
-      '{k:output} (ou le bouton **Écran 2**) ouvre une fenêtre avec le texte seul. Faites-la glisser sur l’autre moniteur et appuyez sur F, ou double-cliquez, pour le plein écran.',
-      'Les commandes restent dans la fenêtre principale ; les touches fonctionnent depuis les deux.',
-      'Le miroir du second écran se règle à part (Réglages › Studio) : l’opérateur lit à l’endroit et la vitre reçoit le texte inversé.',
-      'Si le navigateur demande l’autorisation de gérer les fenêtres sur plusieurs écrans, l’accorder fait apparaître la fenêtre directement sur le second moniteur.'
-    ] },
-  { title: 'Fenêtre flottante',
-    items: [
-      '{k:pip} (ou le bouton **Flottante**) ouvre une petite fenêtre qui reste toujours au-dessus des autres applications : placez-la près de la webcam ou au-dessus du logiciel d’enregistrement.',
-      'Elle se redimensionne en tirant ses bords ; la taille du texte qu’elle contient se règle dans Réglages › Studio.',
-      'Tant qu’elle est ouverte, le texte continue de défiler même si la fenêtre principale est masquée. Elle nécessite Edge ou Chrome.'
-    ] },
-  { title: 'Enregistrement',
-    items: [
-      '{k:record} (ou le bouton **Enr.**) démarre et arrête l’enregistrement ; un indicateur rouge en haut à droite en affiche la durée.',
-      'Dans Réglages › Studio, on choisit d’enregistrer l’audio seul ou aussi la vidéo de la webcam, quel micro utiliser, et de laisser l’audio naturel (conseillé pour la voix) ou d’appliquer les filtres de visioconférence.',
-      'À la fin, le fichier est enregistré dans le dossier Téléchargements avec le titre du script, la date et l’heure. L’audio est un WAV non compressé en 16 bits, adapté au montage et au mastering (environ 6 Mo par minute en mono) ; on peut choisir à la place un fichier compressé, plus petit. La vidéo est en MP4 ou WebM selon le navigateur, avec audio compressé.'
-    ] },
-  { title: 'Synchronisation avec OneDrive, Dropbox et Google Drive',
-    items: [
-      'Appuyez sur **Synchronisation** et choisissez un dossier du PC situé dans OneDrive, Dropbox ou Google Drive. Le logiciel de ce service doit être installé sur l’ordinateur : c’est lui qui envoie les fichiers dans le cloud.',
-      'Chaque script y est enregistré en fichier .html (il s’ouvre aussi dans Word et dans le navigateur) ; chaque dossier de l’application devient un sous-dossier.',
-      'Les documents que vous déposez dans ce dossier depuis n’importe quel appareil (.docx, .txt, .md et les autres formats) apparaissent dans Gobbo. Ils ne sont jamais modifiés ni supprimés : si vous modifiez le script dans Gobbo, un .html avec la nouvelle version apparaît à côté.',
-      'Si le même script est modifié sur deux ordinateurs avant qu’ils ne se synchronisent, Gobbo conserve les deux versions et en signale une comme « copie en conflit ».',
-      'La synchronisation a lieu à l’ouverture, après chaque modification et toutes les cinq minutes ; jamais pendant la lecture. À la réouverture, le navigateur peut demander de confirmer l’accès au dossier.',
-      'Pour tout mettre à l’abri dans un seul fichier, il reste **Sauvegarde et restauration**.'
-    ] },
-  { title: 'Apparence et profils',
-    items: [
-      'Dans **Réglages › Apparence** ({k:settings} pendant la lecture), on règle la police, la taille, la graisse, l’interligne, l’alignement, les couleurs, les marges, le repère de lecture et le miroir. Chaque valeur peut être réglée au curseur ou saisie dans sa case.',
-      '**Profils de mise en forme** : enregistrez l’apparence actuelle sous un nom et rappelez-la d’un clic, par exemple un profil pour le podcast et un pour la vidéo avec la vitre.',
-      'Au clavier : {k:fontUp} et {k:fontDown} pour la taille du texte, {k:marginUp} et {k:marginDown} pour les marges, {k:cueUp} et {k:cueDown} pour la hauteur du repère, {k:mirror} pour le miroir.'
-    ] },
-  { title: 'Télécommande',
-    items: [
-      'Dans **Réglages › Télécommande**, activez la liaison et scannez le code avec le téléphone : la page de commande s’ouvre. Il faut Internet sur les deux appareils ; la liaison est directe et chiffrée, sans serveur intermédiaire.',
-      'Depuis le téléphone, on démarre et on arrête, on règle la vitesse et la taille du texte, on saute d’une section à l’autre, on active le défilement à la voix et l’enregistrement. Le texte qui défile est visible aussi sur le téléphone : faites-le glisser pour le déplacer à la main. Le second écran et la fenêtre flottante ne s’ouvrent que depuis le PC, car le navigateur ne le permet qu’après un geste effectué sur celui-ci.',
-      'Depuis le même onglet, on ouvre un panneau de commande dans une autre fenêtre de ce PC, sans Internet.'
-    ] },
-  { title: 'Pédales, manettes et télécommandes de présentation',
-    items: [
-      'Une pédale ou une manette connectée en USB ou en Bluetooth est reconnue à la première pression d’un bouton. Par défaut, le premier bouton démarre et arrête, la croix directionnelle règle vitesse et déplacements, les gâchettes hautes sautent d’une section à l’autre ; le stick gauche déplace le texte à la main.',
-      'Chaque bouton s’attribue comme une touche : dans Réglages › Touches, appuyez sur + à côté de l’action, puis sur le bouton de la pédale ou de la manette.',
-      'Beaucoup de pédales se présentent à l’ordinateur comme un clavier : il suffit alors d’attribuer la touche qu’elles envoient.',
-      'Les télécommandes de présentation fonctionnent comme un clavier : elles envoient en général Page ↑ et Page ↓, que vous pouvez attribuer à l’action de votre choix.'
-    ] },
-  { title: 'Toutes les touches',
-    intro: 'Chaque touche peut être modifiée dans Réglages › Touches : appuyez sur + à côté de l’action, puis sur la touche voulue.',
-    keys: true },
-  { title: 'Langue, installation, mises à jour et données',
-    items: [
-      'La langue de l’interface se choisit en bas à gauche de la bibliothèque : italien, anglais, français, espagnol, allemand, ou automatique selon le navigateur. La langue dans laquelle vous lisez à voix haute est un réglage distinct (Réglages › Studio).',
-      'Pour avoir Gobbo comme programme Windows : dans Edge ou Chrome, utilisez l’icône d’installation dans la barre d’adresse, ou le menu du navigateur (dans Edge : Applications › Installer Gobbo). L’application installée fonctionne aussi hors connexion.',
-      'Les mises à jour arrivent toutes seules : à l’ouverture, l’application vérifie s’il existe une nouvelle version et se recharge ; si vous êtes en train de l’utiliser, un avis apparaît, jamais pendant la lecture. La version est indiquée dans « À propos de Gobbo ».',
-      'Les scripts et les réglages restent dans le navigateur de ce PC. Effacer les données de navigation du site les supprime : utilisez la synchronisation ou la sauvegarde pour ne pas les perdre.'
-    ],
-    reseed: true }
+ {
+  "title": "Pour commencer",
+  "intro": "Gobbo a deux écrans. La **bibliothèque** rassemble les scripts, classés en dossiers, et permet de les écrire et de les corriger. Le **prompteur** les fait défiler en plein écran pour la lecture.",
+  "items": [
+   "Sélectionnez un script et appuyez sur **Lancer le prompteur** (ou Ctrl + Entrée, ou double-clic sur le script).",
+   "Appuyez sur {k:toggle} pour démarrer et arrêter le défilement.",
+   "Appuyez sur {k:exit} pour revenir à la bibliothèque. Si vous revenez dans les dix minutes, le texte reprend là où vous en étiez.",
+   "{k:fullscreen} active et désactive le plein écran ; dans Réglages › Défilement, on choisit si le prompteur s’ouvre directement en plein écran. {k:edit} revient au texte pour le corriger."
+  ]
+ },
+ {
+  "title": "Écrire, importer et exporter",
+  "items": [
+   "Le texte s’écrit ou se colle dans l’éditeur et s’enregistre tout seul. Les boutons au-dessus du texte donnent le gras, l’italique, le souligné et le surlignage ; **Section** transforme la ligne en titre ; **Nettoyer** retire la mise en forme des paragraphes sélectionnés.",
+   "**Importer des fichiers** accepte Word (.docx), texte (.txt), Markdown (.md), RTF, OpenDocument (.odt), PDF avec texte sélectionnable et HTML. L’ancien format .doc doit d’abord être enregistré en .docx. Dans les PDF, les paragraphes sont reconstitués et peuvent être imprécis.",
+   "**Importer un dossier** prend tous les fichiers d’un dossier du PC ; les sous-dossiers deviennent des dossiers de l’application. On peut aussi glisser fichiers et dossiers sur la fenêtre.",
+   "Un script change de dossier en le glissant dessus ou depuis le menu **Dossier** au-dessus du texte. **Dupliquer** et **Supprimer** sont sur la même ligne.",
+   "**Exporter** enregistre le script au format Word (.docx), avec titres, gras, italiques et surlignages, ou en texte brut (.txt).",
+   "Les **titres de section** sont des points de saut pendant la lecture. Le texte entre **[crochets]** est une note de régie : il apparaît dans une autre couleur et le défilement à la voix ne l’attend pas.",
+   "La case **Rechercher** filtre les scripts par titre et par contenu ; à côté, on choisit l’ordre, par date ou par titre. Au survol d’un dossier apparaissent les boutons pour le renommer et le supprimer : en le supprimant, on peut choisir de conserver ses scripts."
+  ]
+ },
+ {
+  "title": "Durées et objectif",
+  "items": [
+   "Sous le texte figurent le nombre de mots et la durée estimée ; à côté de chaque titre de section, la durée de cette section. Les notes de régie et les noms des voix ne sont pas comptés.",
+   "L’estimation utilise le rythme indiqué dans Réglages › Défilement (« Rythme de lecture pour les estimations »), en mots par minute.",
+   "Dans le champ **Objectif**, saisissez la durée que le script ne doit pas dépasser, par exemple 3:30 ou 3,5 (minutes). Si l’estimation la dépasse, vous voyez de combien et à quel rythme il faudrait lire.",
+   "Pendant la lecture, l’objectif figure à côté du chronomètre : le temps passe à l’ambre quand, à cette vitesse, vous finirez en retard, au rouge quand vous l’avez dépassé."
+  ]
+ },
+ {
+  "title": "Pendant la lecture",
+  "items": [
+   "Vitesse : {k:faster} et {k:slower} ; à grands pas avec {k:fasterBig} et {k:slowerBig}. On peut aussi cliquer sur le chiffre dans la barre de commande et le saisir.",
+   "Déplacements : {k:back} et {k:forward} pour de petits sauts, {k:prevSection} et {k:nextSection} pour les sections, {k:top} et {k:end} pour le début et la fin.",
+   "À la souris : la molette déplace le texte, un clic démarre ou arrête, le glissement le fait défiler à la main ; un clic sur la fine barre du haut mène à cet endroit du script.",
+   "La barre de commande du bas disparaît pendant la lecture et revient en bougeant la souris ; {k:hud} la masque ou l’affiche pour de bon.",
+   "Chronomètre, temps restant et mots par minute sont dans la barre ; {k:resetTimer} remet le chronomètre à zéro.",
+   "Dans **Réglages › Défilement**, on règle le pas des touches, le compte à rebours initial, la lecture en boucle, et l’on peut calculer la vitesse à partir de la durée voulue (« Faire durer le script »).",
+   "Dans Réglages › Défilement, on peut aussi masquer le pointeur pendant la lecture, désactiver le clic qui démarre et arrête, retirer le chronomètre et la barre de progression, et empêcher l’extinction de l’écran."
+  ]
+ },
+ {
+  "title": "Défilement à la voix",
+  "intro": "Avec {k:voice} (ou le bouton **Voix**), le texte suit le lecteur au lieu de défiler à vitesse fixe. Dans Réglages › Studio, on choisit entre deux modes.",
+  "items": [
+   "**Suit les mots que je lis** : appuyez sur la barre d’espace et commencez à lire. Le texte défile en continu à votre rythme, ralentit et s’arrête si vous vous taisez ou improvisez, et reprend quand vous revenez au texte. La « réactivité » règle la proximité du suivi : plus elle est basse, plus le mouvement est doux.",
+   "**Défile quand je parle** : le texte avance à la vitesse réglée tant qu’il entend la voix et s’arrête dans le silence. Il ne reconnaît pas les mots et ne vous attend donc pas si vous improvisez, mais il fonctionne sans Internet et l’audio ne quitte pas le PC. La sensibilité du micro se règle dans le même onglet.",
+   "Les mots déjà lus s’atténuent, pour retrouver votre place après avoir levé les yeux ; l’option peut être désactivée.",
+   "Si vous déplacez le texte à la main, l’écoute repart de la ligne située sur le repère.",
+   "La langue de lecture se choisit dans Réglages › Studio.",
+   "Pour suivre les mots, il faut Edge ou Chrome, un micro et une connexion Internet : l’audio est interprété par le service vocal du navigateur, pas sur le PC. À la première utilisation, le navigateur demande l’autorisation d’utiliser le micro.",
+   "Les nombres et les sigles sont compris quelle que soit leur écriture (en italien et en anglais).",
+   "Le résultat est meilleur avec un micro proche et une pièce calme. Les mots étrangers et les noms propres rares peuvent ne pas être reconnus : le texte ralentit et repart aux mots suivants."
+  ]
+ },
+ {
+  "title": "Plusieurs voix",
+  "items": [
+   "Commencez chaque réplique par le nom en majuscules suivi de deux-points, par exemple **ANNE:** ou **INVITÉ 1:**. Chaque voix reçoit une couleur ; les paragraphes sans nom appartiennent à la voix précédente.",
+   "Dans **Réglages › Studio**, on choisit les couleurs, si l’on colore seulement le nom ou toute la réplique, et quelle est sa propre voix : les autres sont atténuées."
+  ]
+ },
+ {
+  "title": "Second écran",
+  "items": [
+   "{k:output} (ou le bouton **Écran 2**) ouvre une fenêtre avec le texte seul. Faites-la glisser sur l’autre moniteur et appuyez sur F, ou double-cliquez, pour le plein écran.",
+   "Les commandes restent dans la fenêtre principale ; les touches fonctionnent depuis les deux.",
+   "Le miroir du second écran se règle à part (Réglages › Studio) : l’opérateur lit à l’endroit et la vitre reçoit le texte inversé.",
+   "Si le navigateur demande l’autorisation de gérer les fenêtres sur plusieurs écrans, l’accorder fait apparaître la fenêtre directement sur le second moniteur."
+  ]
+ },
+ {
+  "title": "Fenêtre flottante",
+  "items": [
+   "{k:pip} (ou le bouton **Flottante**) ouvre une petite fenêtre qui reste toujours au-dessus des autres applications : placez-la près de la webcam ou au-dessus du logiciel d’enregistrement.",
+   "Elle se redimensionne en tirant ses bords ; la taille du texte qu’elle contient se règle dans Réglages › Studio.",
+   "Tant qu’elle est ouverte, le texte continue de défiler même si la fenêtre principale est masquée. Elle nécessite Edge ou Chrome."
+  ]
+ },
+ {
+  "title": "Enregistrement",
+  "items": [
+   "{k:record} (ou le bouton **Enr.**) démarre et arrête l’enregistrement ; un indicateur rouge en haut à droite en affiche la durée.",
+   "Dans Réglages › Studio, on choisit d’enregistrer l’audio seul ou aussi la vidéo de la webcam, quel micro utiliser, et de laisser l’audio naturel (conseillé pour la voix) ou d’appliquer les filtres de visioconférence.",
+   "À la fin, le fichier est enregistré dans le dossier Téléchargements avec le titre du script, la date et l’heure. L’audio est un WAV non compressé en 16 bits, adapté au montage et au mastering (environ 6 Mo par minute en mono) ; on peut choisir à la place un fichier compressé, plus petit. La vidéo est en MP4 ou WebM selon le navigateur, avec audio compressé.",
+   "On peut enregistrer en stéréo, si le micro le permet."
+  ]
+ },
+ {
+  "title": "Synchronisation avec OneDrive, Dropbox et Google Drive",
+  "items": [
+   "Appuyez sur **Synchronisation** et choisissez un dossier du PC situé dans OneDrive, Dropbox ou Google Drive. Le logiciel de ce service doit être installé sur l’ordinateur : c’est lui qui envoie les fichiers dans le cloud.",
+   "Chaque script y est enregistré en fichier .html (il s’ouvre aussi dans Word et dans le navigateur) ; chaque dossier de l’application devient un sous-dossier.",
+   "Les documents que vous déposez dans ce dossier depuis n’importe quel appareil (.docx, .txt, .md et les autres formats) apparaissent dans Gobbo. Ils ne sont jamais modifiés ni supprimés : si vous modifiez le script dans Gobbo, un .html avec la nouvelle version apparaît à côté.",
+   "Si le même script est modifié sur deux ordinateurs avant qu’ils ne se synchronisent, Gobbo conserve les deux versions et en signale une comme « copie en conflit ».",
+   "La synchronisation a lieu à l’ouverture, après chaque modification et toutes les cinq minutes ; jamais pendant la lecture. À la réouverture, le navigateur peut demander de confirmer l’accès au dossier.",
+   "Pour tout mettre à l’abri dans un seul fichier, il reste **Sauvegarde et restauration**."
+  ]
+ },
+ {
+  "title": "Apparence et profils",
+  "items": [
+   "Dans **Réglages › Apparence** ({k:settings} pendant la lecture), on règle la police, la taille, la graisse, l’interligne, l’alignement, les couleurs, les marges, le repère de lecture et le miroir. Chaque valeur peut être réglée au curseur ou saisie dans sa case.",
+   "**Profils de mise en forme** : enregistrez l’apparence actuelle sous un nom et rappelez-la d’un clic, par exemple un profil pour le podcast et un pour la vidéo avec la vitre.",
+   "Au clavier : {k:fontUp} et {k:fontDown} pour la taille du texte, {k:marginUp} et {k:marginDown} pour les marges, {k:cueUp} et {k:cueDown} pour la hauteur du repère, {k:mirror} pour le miroir.",
+   "Autres options d’apparence : jeux de couleurs prêts à l’emploi (blanc sur noir, jaune sur noir et d’autres), tout en majuscules, la liste des polices installées sur le PC, la forme du repère de lecture (flèche, ligne, les deux ou aucun) et l’atténuation du texte loin du repère, avec la largeur de la bande de lecture. Le miroir peut être horizontal, pour la vitre, ou vertical."
+  ]
+ },
+ {
+  "title": "Télécommande",
+  "items": [
+   "Dans **Réglages › Télécommande**, activez la liaison et scannez le code avec le téléphone : la page de commande s’ouvre. Il faut Internet sur les deux appareils ; la liaison est directe et chiffrée, sans serveur intermédiaire.",
+   "Depuis le téléphone, on démarre et on arrête, on règle la vitesse et la taille du texte, on saute d’une section à l’autre, on active le défilement à la voix et l’enregistrement. Le texte qui défile est visible aussi sur le téléphone : faites-le glisser pour le déplacer à la main. Le second écran et la fenêtre flottante ne s’ouvrent que depuis le PC, car le navigateur ne le permet qu’après un geste effectué sur celui-ci.",
+   "Depuis le même onglet, on ouvre un panneau de commande dans une autre fenêtre de ce PC, sans Internet."
+  ]
+ },
+ {
+  "title": "Pédales, manettes et télécommandes de présentation",
+  "items": [
+   "Une pédale ou une manette connectée en USB ou en Bluetooth est reconnue à la première pression d’un bouton. Par défaut, le premier bouton démarre et arrête, la croix directionnelle règle vitesse et déplacements, les gâchettes hautes sautent d’une section à l’autre ; le stick gauche déplace le texte à la main.",
+   "Chaque bouton s’attribue comme une touche : dans Réglages › Touches, appuyez sur + à côté de l’action, puis sur le bouton de la pédale ou de la manette.",
+   "Beaucoup de pédales se présentent à l’ordinateur comme un clavier : il suffit alors d’attribuer la touche qu’elles envoient.",
+   "Les télécommandes de présentation fonctionnent comme un clavier : elles envoient en général Page ↑ et Page ↓, que vous pouvez attribuer à l’action de votre choix."
+  ]
+ },
+ {
+  "title": "Toutes les touches",
+  "intro": "Chaque touche peut être modifiée dans Réglages › Touches : appuyez sur + à côté de l’action, puis sur la touche voulue.",
+  "keys": true
+ },
+ {
+  "title": "Langue, installation, mises à jour et données",
+  "items": [
+   "La langue de l’interface se choisit en bas à gauche de la bibliothèque : italien, anglais, français, espagnol, allemand, ou automatique selon le navigateur. La langue dans laquelle vous lisez à voix haute est un réglage distinct (Réglages › Studio).",
+   "Pour avoir Gobbo comme programme Windows : dans Edge ou Chrome, utilisez l’icône d’installation dans la barre d’adresse, ou le menu du navigateur (dans Edge : Applications › Installer Gobbo). L’application installée fonctionne aussi hors connexion.",
+   "Les mises à jour arrivent toutes seules : à l’ouverture, l’application vérifie s’il existe une nouvelle version et se recharge ; si vous êtes en train de l’utiliser, un avis apparaît, jamais pendant la lecture. La version est indiquée dans « À propos de Gobbo ».",
+   "Les scripts et les réglages restent dans le navigateur de ce PC. Effacer les données de navigation du site les supprime : utilisez la synchronisation ou la sauvegarde pour ne pas les perdre."
+  ],
+  "reseed": true
+ }
 ];

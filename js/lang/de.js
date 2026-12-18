@@ -1,4 +1,5 @@
-// Generato dai dizionari di traduzione: la chiave è la frase italiana.
+// Traduzione dell’interfaccia: la chiave di ogni frase è il testo italiano.
+// File generato: guida e script di benvenuto stanno qui, nella lingua indicata dal nome.
 export const ui = {
  "+ Nuova cartella": "+ Neuer Ordner",
  "Impostazioni": "Einstellungen",
@@ -446,7 +447,7 @@ export const ui = {
  "Scrivi o incolla qui il testo da leggere…": "Tippe oder füge hier den Text zum Vorlesen ein…"
 };
 
-export const welcomeTitle = 'Willkommen bei Gobbo';
+export const welcomeTitle = "Willkommen bei Gobbo";
 
 export const welcome = `
 <h2>Willkommen</h2>
@@ -475,114 +476,151 @@ export const welcome = `
 <p>In den Einstellungen unter Fernbedienung erscheint ein Code zum Scannen mit dem Telefon: Von dort startest und stoppst du, änderst die Geschwindigkeit, schaltest Stimme und Aufnahme ein und siehst den laufenden Text.</p>
 <h2>Aussehen und Sprache</h2>
 <p>Schrift, Farben, Ränder, Lesemarke und Spiegeln änderst du in den Einstellungen, auch während der Text läuft: Die Taste <strong>S</strong> öffnet sie. Hast du die passende Kombination gefunden, speichere sie als Profil und rufe sie mit einem Klick wieder auf. Die Taste <strong>M</strong> spiegelt den Text, <strong>+</strong> und <strong>−</strong> ändern die Schriftgröße. Die Sprache der Oberfläche wählst du unten links in der Bibliothek.</p>
+<h2>Weitere nützliche Befehle</h2>
+<p><strong>Ende</strong> springt ans Textende, <strong>T</strong> setzt die Stoppuhr zurück, <strong>H</strong> blendet die Bedienleiste aus oder ein, <strong>E</strong> führt zurück zum Text, um ihn zu korrigieren. <strong>Strg</strong> mit den Pfeiltasten links und rechts macht die Ränder schmaler oder breiter; <strong>Alt</strong> mit den Pfeiltasten nach oben und unten verschiebt die Lesemarke. Das Scrollen per Stimme hat zwei Arten, die du in den Einstellungen wählst: den Wörtern folgen, die du liest, oder mit fester Geschwindigkeit laufen, solange du sprichst, ganz ohne Internet. In der Bibliothek findet das Suchfeld ein Skript nach Titel oder Inhalt, und Sichern und Wiederherstellen bewahrt alles in einer einzigen Datei auf.</p>
 <p>Die vollständige Liste der Befehle steht in der Hilfe, unten links in der Bibliothek. Viel Freude beim Lesen.</p>`;
 
 export const help = [
-  { title: 'Erste Schritte',
-    intro: 'Gobbo hat zwei Ansichten. Die **Bibliothek** sammelt die Skripte in Ordnern und lässt dich schreiben und korrigieren. Der **Prompter** lässt sie zum Lesen im Vollbild laufen.',
-    items: [
-      'Wähle ein Skript und drücke **Prompter starten** (oder Strg + Eingabe, oder Doppelklick auf das Skript).',
-      'Drücke {k:toggle}, um das Scrollen zu starten und anzuhalten.',
-      'Drücke {k:exit}, um zur Bibliothek zurückzukehren. Wenn du innerhalb von zehn Minuten zurückkommst, läuft der Text dort weiter, wo du warst.'
-    ] },
-  { title: 'Schreiben, importieren und exportieren',
-    items: [
-      'Den Text tippst oder fügst du im Editor ein; er wird von selbst gespeichert. Die Schaltflächen über dem Text geben Fett, Kursiv, Unterstrichen und Hervorhebung; **Abschnitt** macht die Zeile zur Überschrift; **Bereinigen** entfernt die Formatierung der ausgewählten Absätze.',
-      '**Dateien importieren** nimmt Word (.docx), Text (.txt), Markdown (.md), RTF, OpenDocument (.odt), PDF mit auswählbarem Text und HTML an. Das alte .doc-Format muss zuerst als .docx gespeichert werden. In PDFs werden Absätze rekonstruiert und können ungenau sein.',
-      '**Ordner importieren** nimmt alle Dateien eines Ordners auf dem PC; Unterordner werden zu Ordnern der App. Du kannst Dateien und Ordner auch auf das Fenster ziehen.',
-      'Ein Skript wechselt den Ordner, indem du es darauf ziehst, oder über das Menü **Ordner** über dem Text. **Duplizieren** und **Löschen** stehen in derselben Zeile.',
-      '**Exportieren** speichert das Skript als Word (.docx) mit Überschriften, Fett, Kursiv und Hervorhebungen oder als reinen Text (.txt).',
-      '**Abschnittstitel** sind Sprungmarken beim Lesen. Text in **[eckigen Klammern]** ist eine Regienotiz: Er erscheint in einer anderen Farbe, und das Scrollen per Stimme wartet nicht darauf.'
-    ] },
-  { title: 'Dauern und Ziel',
-    items: [
-      'Unter dem Text stehen die Wortzahl und die geschätzte Dauer; neben jedem Abschnittstitel die Dauer dieses Abschnitts. Regienotizen und Stimmennamen werden nicht mitgezählt.',
-      'Die Schätzung verwendet das Tempo aus Einstellungen › Scrollen („Lesetempo für die Schätzungen“), in Wörtern pro Minute.',
-      'Im Feld **Ziel** gibst du die Dauer ein, die das Skript nicht überschreiten soll, zum Beispiel 3:30 oder 3,5 (Minuten). Liegt die Schätzung darüber, siehst du, um wie viel und in welchem Tempo du lesen müsstest.',
-      'Beim Lesen steht das Ziel neben der Stoppuhr: Die Zeit wird bernsteinfarben, wenn du bei dieser Geschwindigkeit zu spät fertig wirst, und rot, wenn du das Ziel überschritten hast.'
-    ] },
-  { title: 'Beim Lesen',
-    items: [
-      'Geschwindigkeit: {k:faster} und {k:slower}; in großen Schritten mit {k:fasterBig} und {k:slowerBig}. Du kannst auch auf die Zahl in der Bedienleiste klicken und sie eintippen.',
-      'Bewegung: {k:back} und {k:forward} für kleine Sprünge, {k:prevSection} und {k:nextSection} für Abschnitte, {k:top} und {k:end} für Anfang und Ende.',
-      'Mit der Maus: Das Rad verschiebt den Text, ein Klick startet oder stoppt, Ziehen scrollt von Hand; ein Klick auf die schmale Leiste oben springt an diese Stelle des Skripts.',
-      'Die Bedienleiste unten verschwindet beim Lesen und kehrt zurück, wenn du die Maus bewegst; {k:hud} blendet sie dauerhaft aus oder ein.',
-      'Stoppuhr, Restzeit und Wörter pro Minute stehen in der Leiste; {k:resetTimer} setzt die Stoppuhr zurück.',
-      'Unter **Einstellungen › Scrollen** stellst du den Tastenschritt, den Countdown am Anfang und die Wiederholung ein und kannst die Geschwindigkeit aus der gewünschten Dauer berechnen („Skript soll dauern“).'
-    ] },
-  { title: 'Scrollen per Stimme',
-    intro: 'Mit {k:voice} (oder der Schaltfläche **Stimme**) folgt der Text dem Sprecher, statt mit fester Geschwindigkeit zu laufen. Unter Einstellungen › Studio wählst du zwischen zwei Arten.',
-    items: [
-      '**Folgt den Wörtern, die ich lese**: Drücke die Leertaste und beginne zu lesen. Der Text läuft gleichmäßig in deinem Tempo, wird langsamer und hält, wenn du schweigst oder improvisierst, und läuft weiter, wenn du zum Text zurückkehrst. Die „Reaktionsfreude“ bestimmt, wie eng er dir folgt: je niedriger, desto weicher.',
-      '**Läuft, solange ich spreche**: Der Text läuft mit der eingestellten Geschwindigkeit, solange er die Stimme hört, und hält bei Stille. Er erkennt keine Wörter und wartet daher nicht, wenn du improvisierst, funktioniert aber ohne Internet, und der Ton verlässt den PC nicht. Die Mikrofonempfindlichkeit stellst du im selben Reiter ein.',
-      'Bereits gelesene Wörter werden abgedunkelt, damit du die Stelle nach dem Aufblicken wiederfindest; die Option lässt sich abschalten.',
-      'Wenn du den Text von Hand verschiebst, beginnt das Zuhören wieder bei der Zeile an der Lesemarke.',
-      'Die Lesesprache wählst du unter Einstellungen › Studio.',
-      'Um den Wörtern zu folgen, brauchst du Edge oder Chrome, ein Mikrofon und eine Internetverbindung: Der Ton wird vom Sprachdienst des Browsers ausgewertet, nicht auf dem PC. Beim ersten Mal fragt der Browser nach der Erlaubnis für das Mikrofon.',
-      'Zahlen und Abkürzungen werden unabhängig von der Schreibweise verstanden (auf Italienisch und Englisch).',
-      'Am besten funktioniert es mit einem nahen Mikrofon und in ruhiger Umgebung. Fremdwörter und seltene Eigennamen werden womöglich nicht erkannt: Der Text wird langsamer und setzt bei den folgenden Wörtern wieder ein.'
-    ] },
-  { title: 'Mehrere Stimmen',
-    items: [
-      'Beginne jeden Beitrag mit dem Namen in Großbuchstaben und einem Doppelpunkt, zum Beispiel **ANNA:** oder **GAST 1:**. Jede Stimme bekommt eine Farbe; Absätze ohne Namen gehören zur vorherigen Stimme.',
-      'Unter **Einstellungen › Studio** wählst du die Farben, ob nur der Name oder der ganze Beitrag eingefärbt wird und welche Stimme deine ist: Die anderen werden abgedunkelt.'
-    ] },
-  { title: 'Zweiter Bildschirm',
-    items: [
-      '{k:output} (oder die Schaltfläche **Bildschirm 2**) öffnet ein Fenster nur mit dem Text. Ziehe es auf den anderen Monitor und drücke F oder doppelklicke für das Vollbild.',
-      'Die Bedienung bleibt im Hauptfenster; die Tasten funktionieren in beiden.',
-      'Das Spiegeln des zweiten Bildschirms wird getrennt eingestellt (Einstellungen › Studio): So liest die Regie normal, und das Glas erhält den gespiegelten Text.',
-      'Wenn der Browser um Erlaubnis bittet, Fenster auf mehreren Bildschirmen zu verwalten, öffnet sich das Fenster nach der Zustimmung direkt auf dem zweiten Monitor.'
-    ] },
-  { title: 'Schwebendes Fenster',
-    items: [
-      '{k:pip} (oder die Schaltfläche **Schwebend**) öffnet ein kleines Fenster, das immer über anderen Anwendungen bleibt: Platziere es neben der Webcam oder über dem Aufnahmeprogramm.',
-      'Die Größe änderst du durch Ziehen an den Rändern; die Textgröße darin stellst du unter Einstellungen › Studio ein.',
-      'Solange es geöffnet ist, läuft der Text weiter, auch wenn das Hauptfenster verdeckt ist. Erfordert Edge oder Chrome.'
-    ] },
-  { title: 'Aufnahme',
-    items: [
-      '{k:record} (oder die Schaltfläche **Aufn.**) startet und stoppt die Aufnahme; eine rote Anzeige oben rechts zeigt die Dauer.',
-      'Unter Einstellungen › Studio wählst du, ob nur Ton oder auch das Webcam-Video aufgenommen wird, welches Mikrofon verwendet wird und ob der Ton natürlich bleibt (für die Stimme empfohlen) oder die Videocall-Filter angewendet werden.',
-      'Am Ende wird die Datei im Ordner Downloads mit dem Titel des Skripts, Datum und Uhrzeit gespeichert. Der Ton ist ein unkomprimiertes WAV mit 16 Bit, geeignet für Schnitt und Mastering (etwa 6 MB pro Minute in Mono); stattdessen kannst du eine kleinere komprimierte Datei wählen. Das Video ist je nach Browser MP4 oder WebM, mit komprimiertem Ton.'
-    ] },
-  { title: 'Synchronisierung mit OneDrive, Dropbox und Google Drive',
-    items: [
-      'Drücke **Synchronisierung** und wähle einen Ordner auf dem PC, der in OneDrive, Dropbox oder Google Drive liegt. Das Programm dieses Dienstes muss auf dem Computer installiert sein: Es bringt die Dateien in die Cloud.',
-      'Jedes Skript wird dort als .html-Datei gespeichert (sie öffnet sich auch in Word und im Browser); jeder Ordner der App wird zu einem Unterordner.',
-      'Dokumente, die du von einem beliebigen Gerät in diesen Ordner legst (.docx, .txt, .md und die anderen Formate), erscheinen in Gobbo. Sie werden nie verändert oder gelöscht: Wenn du das Skript in Gobbo änderst, entsteht daneben eine .html mit der neuen Fassung.',
-      'Wird dasselbe Skript auf zwei Computern geändert, bevor sie sich abgleichen, behält Gobbo beide Fassungen und kennzeichnet eine als „Konfliktkopie“.',
-      'Der Abgleich erfolgt beim Öffnen, nach jeder Änderung und alle fünf Minuten; nie während des Lesens. Beim erneuten Öffnen kann der Browser um Bestätigung des Zugriffs auf den Ordner bitten.',
-      'Um alles in einer einzigen Datei zu sichern, gibt es weiterhin **Sichern und Wiederherstellen**.'
-    ] },
-  { title: 'Aussehen und Profile',
-    items: [
-      'Unter **Einstellungen › Aussehen** ({k:settings} beim Lesen) stellst du Schrift, Größe, Stärke, Zeilenabstand, Ausrichtung, Farben, Ränder, Lesemarke und Spiegeln ein. Jeder Wert lässt sich ziehen oder ins Feld eintippen.',
-      '**Formatprofile**: Speichere das aktuelle Aussehen unter einem Namen und rufe es mit einem Klick wieder auf, zum Beispiel eines für den Podcast und eines für Video mit Spiegelglas.',
-      'Per Tastatur: {k:fontUp} und {k:fontDown} für die Schriftgröße, {k:marginUp} und {k:marginDown} für die Ränder, {k:cueUp} und {k:cueDown} für die Höhe der Lesemarke, {k:mirror} zum Spiegeln.'
-    ] },
-  { title: 'Fernbedienung',
-    items: [
-      'Unter **Einstellungen › Fernbedienung** schaltest du die Verbindung ein und scannst den Code mit dem Telefon: Die Steuerseite öffnet sich. Beide Geräte brauchen Internet; die Verbindung ist direkt und verschlüsselt, ohne Server dazwischen.',
-      'Vom Telefon aus startest und stoppst du, stellst Geschwindigkeit und Schriftgröße ein, springst zwischen Abschnitten und schaltest das Scrollen per Stimme und die Aufnahme ein. Der laufende Text ist auch auf dem Telefon zu sehen: Ziehe ihn, um ihn von Hand zu verschieben. Zweiter Bildschirm und schwebendes Fenster lassen sich nur am PC öffnen, weil der Browser das nur nach einer Geste dort erlaubt.',
-      'Im selben Reiter öffnest du ein Steuerfeld in einem anderen Fenster dieses PCs, ohne Internet.'
-    ] },
-  { title: 'Pedale, Controller und Presenter',
-    items: [
-      'Ein über USB oder Bluetooth verbundenes Pedal oder ein Controller wird beim ersten Tastendruck erkannt. Standardmäßig startet und stoppt der erste Knopf, das Steuerkreuz regelt Geschwindigkeit und Sprünge, die Schultertasten springen zwischen Abschnitten; der linke Stick verschiebt den Text von Hand.',
-      'Jeder Knopf wird wie eine Taste zugewiesen: Drücke unter Einstellungen › Tasten auf + neben der Aktion und dann den Knopf am Pedal oder Controller.',
-      'Viele Pedale melden sich am Computer als Tastatur: Dann genügt es, die Taste zuzuweisen, die sie senden.',
-      'Presenter funktionieren wie eine Tastatur: Sie senden meist Bild ↑ und Bild ↓, die du der gewünschten Aktion zuweisen kannst.'
-    ] },
-  { title: 'Alle Tasten',
-    intro: 'Jede Taste lässt sich unter Einstellungen › Tasten ändern: Drücke + neben der Aktion und dann die gewünschte Taste.',
-    keys: true },
-  { title: 'Sprache, Installation, Updates und Daten',
-    items: [
-      'Die Sprache der Oberfläche wählst du unten links in der Bibliothek: Italienisch, Englisch, Französisch, Spanisch, Deutsch oder automatisch nach dem Browser. Die Sprache, in der du vorliest, ist eine eigene Einstellung (Einstellungen › Studio).',
-      'Um Gobbo als Windows-Programm zu haben: Nutze in Edge oder Chrome das Installationssymbol in der Adressleiste oder das Browsermenü (in Edge: Apps › Gobbo installieren). Die installierte App funktioniert auch offline.',
-      'Updates kommen von selbst: Beim Öffnen prüft die App, ob es eine neue Version gibt, und lädt neu; wenn du sie gerade benutzt, erscheint ein Hinweis, nie während des Lesens. Die Version steht unter „Über Gobbo“.',
-      'Skripte und Einstellungen bleiben im Browser dieses PCs. Das Löschen der Browserdaten der Website entfernt sie: Nutze die Synchronisierung oder die Sicherung, damit nichts verloren geht.'
-    ],
-    reseed: true }
+ {
+  "title": "Erste Schritte",
+  "intro": "Gobbo hat zwei Ansichten. Die **Bibliothek** sammelt die Skripte in Ordnern und lässt dich schreiben und korrigieren. Der **Prompter** lässt sie zum Lesen im Vollbild laufen.",
+  "items": [
+   "Wähle ein Skript und drücke **Prompter starten** (oder Strg + Eingabe, oder Doppelklick auf das Skript).",
+   "Drücke {k:toggle}, um das Scrollen zu starten und anzuhalten.",
+   "Drücke {k:exit}, um zur Bibliothek zurückzukehren. Wenn du innerhalb von zehn Minuten zurückkommst, läuft der Text dort weiter, wo du warst.",
+   "{k:fullscreen} schaltet das Vollbild ein und aus; unter Einstellungen › Scrollen wählst du, ob der Prompter sofort im Vollbild öffnet. {k:edit} führt zurück zum Text, um ihn zu korrigieren."
+  ]
+ },
+ {
+  "title": "Schreiben, importieren und exportieren",
+  "items": [
+   "Den Text tippst oder fügst du im Editor ein; er wird von selbst gespeichert. Die Schaltflächen über dem Text geben Fett, Kursiv, Unterstrichen und Hervorhebung; **Abschnitt** macht die Zeile zur Überschrift; **Bereinigen** entfernt die Formatierung der ausgewählten Absätze.",
+   "**Dateien importieren** nimmt Word (.docx), Text (.txt), Markdown (.md), RTF, OpenDocument (.odt), PDF mit auswählbarem Text und HTML an. Das alte .doc-Format muss zuerst als .docx gespeichert werden. In PDFs werden Absätze rekonstruiert und können ungenau sein.",
+   "**Ordner importieren** nimmt alle Dateien eines Ordners auf dem PC; Unterordner werden zu Ordnern der App. Du kannst Dateien und Ordner auch auf das Fenster ziehen.",
+   "Ein Skript wechselt den Ordner, indem du es darauf ziehst, oder über das Menü **Ordner** über dem Text. **Duplizieren** und **Löschen** stehen in derselben Zeile.",
+   "**Exportieren** speichert das Skript als Word (.docx) mit Überschriften, Fett, Kursiv und Hervorhebungen oder als reinen Text (.txt).",
+   "**Abschnittstitel** sind Sprungmarken beim Lesen. Text in **[eckigen Klammern]** ist eine Regienotiz: Er erscheint in einer anderen Farbe, und das Scrollen per Stimme wartet nicht darauf.",
+   "Das Feld **Suchen** filtert die Skripte nach Titel und Inhalt; daneben wählst du die Reihenfolge, nach Datum oder nach Titel. Wenn du mit der Maus über einen Ordner fährst, erscheinen die Schaltflächen zum Umbenennen und Löschen: Beim Löschen kannst du wählen, ob die Skripte erhalten bleiben."
+  ]
+ },
+ {
+  "title": "Dauern und Ziel",
+  "items": [
+   "Unter dem Text stehen die Wortzahl und die geschätzte Dauer; neben jedem Abschnittstitel die Dauer dieses Abschnitts. Regienotizen und Stimmennamen werden nicht mitgezählt.",
+   "Die Schätzung verwendet das Tempo aus Einstellungen › Scrollen („Lesetempo für die Schätzungen“), in Wörtern pro Minute.",
+   "Im Feld **Ziel** gibst du die Dauer ein, die das Skript nicht überschreiten soll, zum Beispiel 3:30 oder 3,5 (Minuten). Liegt die Schätzung darüber, siehst du, um wie viel und in welchem Tempo du lesen müsstest.",
+   "Beim Lesen steht das Ziel neben der Stoppuhr: Die Zeit wird bernsteinfarben, wenn du bei dieser Geschwindigkeit zu spät fertig wirst, und rot, wenn du das Ziel überschritten hast."
+  ]
+ },
+ {
+  "title": "Beim Lesen",
+  "items": [
+   "Geschwindigkeit: {k:faster} und {k:slower}; in großen Schritten mit {k:fasterBig} und {k:slowerBig}. Du kannst auch auf die Zahl in der Bedienleiste klicken und sie eintippen.",
+   "Bewegung: {k:back} und {k:forward} für kleine Sprünge, {k:prevSection} und {k:nextSection} für Abschnitte, {k:top} und {k:end} für Anfang und Ende.",
+   "Mit der Maus: Das Rad verschiebt den Text, ein Klick startet oder stoppt, Ziehen scrollt von Hand; ein Klick auf die schmale Leiste oben springt an diese Stelle des Skripts.",
+   "Die Bedienleiste unten verschwindet beim Lesen und kehrt zurück, wenn du die Maus bewegst; {k:hud} blendet sie dauerhaft aus oder ein.",
+   "Stoppuhr, Restzeit und Wörter pro Minute stehen in der Leiste; {k:resetTimer} setzt die Stoppuhr zurück.",
+   "Unter **Einstellungen › Scrollen** stellst du den Tastenschritt, den Countdown am Anfang und die Wiederholung ein und kannst die Geschwindigkeit aus der gewünschten Dauer berechnen („Skript soll dauern“).",
+   "Unter Einstellungen › Scrollen kannst du außerdem den Mauszeiger beim Lesen ausblenden, den Klick zum Starten und Stoppen abschalten, Stoppuhr und Fortschrittsbalken entfernen und verhindern, dass der Bildschirm ausgeht."
+  ]
+ },
+ {
+  "title": "Scrollen per Stimme",
+  "intro": "Mit {k:voice} (oder der Schaltfläche **Stimme**) folgt der Text dem Sprecher, statt mit fester Geschwindigkeit zu laufen. Unter Einstellungen › Studio wählst du zwischen zwei Arten.",
+  "items": [
+   "**Folgt den Wörtern, die ich lese**: Drücke die Leertaste und beginne zu lesen. Der Text läuft gleichmäßig in deinem Tempo, wird langsamer und hält, wenn du schweigst oder improvisierst, und läuft weiter, wenn du zum Text zurückkehrst. Die „Reaktionsfreude“ bestimmt, wie eng er dir folgt: je niedriger, desto weicher.",
+   "**Läuft, solange ich spreche**: Der Text läuft mit der eingestellten Geschwindigkeit, solange er die Stimme hört, und hält bei Stille. Er erkennt keine Wörter und wartet daher nicht, wenn du improvisierst, funktioniert aber ohne Internet, und der Ton verlässt den PC nicht. Die Mikrofonempfindlichkeit stellst du im selben Reiter ein.",
+   "Bereits gelesene Wörter werden abgedunkelt, damit du die Stelle nach dem Aufblicken wiederfindest; die Option lässt sich abschalten.",
+   "Wenn du den Text von Hand verschiebst, beginnt das Zuhören wieder bei der Zeile an der Lesemarke.",
+   "Die Lesesprache wählst du unter Einstellungen › Studio.",
+   "Um den Wörtern zu folgen, brauchst du Edge oder Chrome, ein Mikrofon und eine Internetverbindung: Der Ton wird vom Sprachdienst des Browsers ausgewertet, nicht auf dem PC. Beim ersten Mal fragt der Browser nach der Erlaubnis für das Mikrofon.",
+   "Zahlen und Abkürzungen werden unabhängig von der Schreibweise verstanden (auf Italienisch und Englisch).",
+   "Am besten funktioniert es mit einem nahen Mikrofon und in ruhiger Umgebung. Fremdwörter und seltene Eigennamen werden womöglich nicht erkannt: Der Text wird langsamer und setzt bei den folgenden Wörtern wieder ein."
+  ]
+ },
+ {
+  "title": "Mehrere Stimmen",
+  "items": [
+   "Beginne jeden Beitrag mit dem Namen in Großbuchstaben und einem Doppelpunkt, zum Beispiel **ANNA:** oder **GAST 1:**. Jede Stimme bekommt eine Farbe; Absätze ohne Namen gehören zur vorherigen Stimme.",
+   "Unter **Einstellungen › Studio** wählst du die Farben, ob nur der Name oder der ganze Beitrag eingefärbt wird und welche Stimme deine ist: Die anderen werden abgedunkelt."
+  ]
+ },
+ {
+  "title": "Zweiter Bildschirm",
+  "items": [
+   "{k:output} (oder die Schaltfläche **Bildschirm 2**) öffnet ein Fenster nur mit dem Text. Ziehe es auf den anderen Monitor und drücke F oder doppelklicke für das Vollbild.",
+   "Die Bedienung bleibt im Hauptfenster; die Tasten funktionieren in beiden.",
+   "Das Spiegeln des zweiten Bildschirms wird getrennt eingestellt (Einstellungen › Studio): So liest die Regie normal, und das Glas erhält den gespiegelten Text.",
+   "Wenn der Browser um Erlaubnis bittet, Fenster auf mehreren Bildschirmen zu verwalten, öffnet sich das Fenster nach der Zustimmung direkt auf dem zweiten Monitor."
+  ]
+ },
+ {
+  "title": "Schwebendes Fenster",
+  "items": [
+   "{k:pip} (oder die Schaltfläche **Schwebend**) öffnet ein kleines Fenster, das immer über anderen Anwendungen bleibt: Platziere es neben der Webcam oder über dem Aufnahmeprogramm.",
+   "Die Größe änderst du durch Ziehen an den Rändern; die Textgröße darin stellst du unter Einstellungen › Studio ein.",
+   "Solange es geöffnet ist, läuft der Text weiter, auch wenn das Hauptfenster verdeckt ist. Erfordert Edge oder Chrome."
+  ]
+ },
+ {
+  "title": "Aufnahme",
+  "items": [
+   "{k:record} (oder die Schaltfläche **Aufn.**) startet und stoppt die Aufnahme; eine rote Anzeige oben rechts zeigt die Dauer.",
+   "Unter Einstellungen › Studio wählst du, ob nur Ton oder auch das Webcam-Video aufgenommen wird, welches Mikrofon verwendet wird und ob der Ton natürlich bleibt (für die Stimme empfohlen) oder die Videocall-Filter angewendet werden.",
+   "Am Ende wird die Datei im Ordner Downloads mit dem Titel des Skripts, Datum und Uhrzeit gespeichert. Der Ton ist ein unkomprimiertes WAV mit 16 Bit, geeignet für Schnitt und Mastering (etwa 6 MB pro Minute in Mono); stattdessen kannst du eine kleinere komprimierte Datei wählen. Das Video ist je nach Browser MP4 oder WebM, mit komprimiertem Ton.",
+   "Du kannst in Stereo aufnehmen, wenn das Mikrofon es erlaubt."
+  ]
+ },
+ {
+  "title": "Synchronisierung mit OneDrive, Dropbox und Google Drive",
+  "items": [
+   "Drücke **Synchronisierung** und wähle einen Ordner auf dem PC, der in OneDrive, Dropbox oder Google Drive liegt. Das Programm dieses Dienstes muss auf dem Computer installiert sein: Es bringt die Dateien in die Cloud.",
+   "Jedes Skript wird dort als .html-Datei gespeichert (sie öffnet sich auch in Word und im Browser); jeder Ordner der App wird zu einem Unterordner.",
+   "Dokumente, die du von einem beliebigen Gerät in diesen Ordner legst (.docx, .txt, .md und die anderen Formate), erscheinen in Gobbo. Sie werden nie verändert oder gelöscht: Wenn du das Skript in Gobbo änderst, entsteht daneben eine .html mit der neuen Fassung.",
+   "Wird dasselbe Skript auf zwei Computern geändert, bevor sie sich abgleichen, behält Gobbo beide Fassungen und kennzeichnet eine als „Konfliktkopie“.",
+   "Der Abgleich erfolgt beim Öffnen, nach jeder Änderung und alle fünf Minuten; nie während des Lesens. Beim erneuten Öffnen kann der Browser um Bestätigung des Zugriffs auf den Ordner bitten.",
+   "Um alles in einer einzigen Datei zu sichern, gibt es weiterhin **Sichern und Wiederherstellen**."
+  ]
+ },
+ {
+  "title": "Aussehen und Profile",
+  "items": [
+   "Unter **Einstellungen › Aussehen** ({k:settings} beim Lesen) stellst du Schrift, Größe, Stärke, Zeilenabstand, Ausrichtung, Farben, Ränder, Lesemarke und Spiegeln ein. Jeder Wert lässt sich ziehen oder ins Feld eintippen.",
+   "**Formatprofile**: Speichere das aktuelle Aussehen unter einem Namen und rufe es mit einem Klick wieder auf, zum Beispiel eines für den Podcast und eines für Video mit Spiegelglas.",
+   "Per Tastatur: {k:fontUp} und {k:fontDown} für die Schriftgröße, {k:marginUp} und {k:marginDown} für die Ränder, {k:cueUp} und {k:cueDown} für die Höhe der Lesemarke, {k:mirror} zum Spiegeln.",
+   "Weitere Optionen für das Aussehen: fertige Farbkombinationen (Weiß auf Schwarz, Gelb auf Schwarz und andere), alles in Großbuchstaben, die Liste der auf dem PC installierten Schriften, die Form der Lesemarke (Pfeil, Linie, beides oder keine) und das Abdunkeln des Textes abseits der Lesemarke, mit der Breite des Lesebereichs. Das Spiegeln kann horizontal, für das Glas, oder vertikal erfolgen."
+  ]
+ },
+ {
+  "title": "Fernbedienung",
+  "items": [
+   "Unter **Einstellungen › Fernbedienung** schaltest du die Verbindung ein und scannst den Code mit dem Telefon: Die Steuerseite öffnet sich. Beide Geräte brauchen Internet; die Verbindung ist direkt und verschlüsselt, ohne Server dazwischen.",
+   "Vom Telefon aus startest und stoppst du, stellst Geschwindigkeit und Schriftgröße ein, springst zwischen Abschnitten und schaltest das Scrollen per Stimme und die Aufnahme ein. Der laufende Text ist auch auf dem Telefon zu sehen: Ziehe ihn, um ihn von Hand zu verschieben. Zweiter Bildschirm und schwebendes Fenster lassen sich nur am PC öffnen, weil der Browser das nur nach einer Geste dort erlaubt.",
+   "Im selben Reiter öffnest du ein Steuerfeld in einem anderen Fenster dieses PCs, ohne Internet."
+  ]
+ },
+ {
+  "title": "Pedale, Controller und Presenter",
+  "items": [
+   "Ein über USB oder Bluetooth verbundenes Pedal oder ein Controller wird beim ersten Tastendruck erkannt. Standardmäßig startet und stoppt der erste Knopf, das Steuerkreuz regelt Geschwindigkeit und Sprünge, die Schultertasten springen zwischen Abschnitten; der linke Stick verschiebt den Text von Hand.",
+   "Jeder Knopf wird wie eine Taste zugewiesen: Drücke unter Einstellungen › Tasten auf + neben der Aktion und dann den Knopf am Pedal oder Controller.",
+   "Viele Pedale melden sich am Computer als Tastatur: Dann genügt es, die Taste zuzuweisen, die sie senden.",
+   "Presenter funktionieren wie eine Tastatur: Sie senden meist Bild ↑ und Bild ↓, die du der gewünschten Aktion zuweisen kannst."
+  ]
+ },
+ {
+  "title": "Alle Tasten",
+  "intro": "Jede Taste lässt sich unter Einstellungen › Tasten ändern: Drücke + neben der Aktion und dann die gewünschte Taste.",
+  "keys": true
+ },
+ {
+  "title": "Sprache, Installation, Updates und Daten",
+  "items": [
+   "Die Sprache der Oberfläche wählst du unten links in der Bibliothek: Italienisch, Englisch, Französisch, Spanisch, Deutsch oder automatisch nach dem Browser. Die Sprache, in der du vorliest, ist eine eigene Einstellung (Einstellungen › Studio).",
+   "Um Gobbo als Windows-Programm zu haben: Nutze in Edge oder Chrome das Installationssymbol in der Adressleiste oder das Browsermenü (in Edge: Apps › Gobbo installieren). Die installierte App funktioniert auch offline.",
+   "Updates kommen von selbst: Beim Öffnen prüft die App, ob es eine neue Version gibt, und lädt neu; wenn du sie gerade benutzt, erscheint ein Hinweis, nie während des Lesens. Die Version steht unter „Über Gobbo“.",
+   "Skripte und Einstellungen bleiben im Browser dieses PCs. Das Löschen der Browserdaten der Website entfernt sie: Nutze die Synchronisierung oder die Sicherung, damit nichts verloren geht."
+  ],
+  "reseed": true
+ }
 ];

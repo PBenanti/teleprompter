@@ -1,4 +1,5 @@
-// Generato dai dizionari di traduzione: la chiave è la frase italiana.
+// Traduzione dell’interfaccia: la chiave di ogni frase è il testo italiano.
+// File generato: guida e script di benvenuto stanno qui, nella lingua indicata dal nome.
 export const ui = {
  "+ Nuova cartella": "+ New folder",
  "Impostazioni": "Settings",
@@ -446,7 +447,7 @@ export const ui = {
  "Scrivi o incolla qui il testo da leggere…": "Type or paste the text to read here…"
 };
 
-export const welcomeTitle = 'Welcome to Gobbo';
+export const welcomeTitle = "Welcome to Gobbo";
 
 export const welcome = `
 <h2>Welcome</h2>
@@ -475,114 +476,151 @@ export const welcome = `
 <p>In Settings, under Remote, a code appears to scan with your phone: from there you start, stop, change speed, switch voice scrolling and recording on, and see the text as it scrolls.</p>
 <h2>Look and language</h2>
 <p>Font, colours, margins, reading marker and mirroring are changed in Settings, even while the text is scrolling: the <strong>S</strong> key opens them. Once you have found the right combination, save it as a profile and recall it with one click. The <strong>M</strong> key mirrors the text, <strong>+</strong> and <strong>−</strong> change the text size. The interface language is chosen at the bottom left of the library.</p>
+<h2>Other useful commands</h2>
+<p><strong>End</strong> jumps to the bottom of the text, <strong>T</strong> resets the timer, <strong>H</strong> hides or shows the control bar, <strong>E</strong> goes back to the text so you can correct it. <strong>Ctrl</strong> with the left and right arrows narrows or widens the margins; <strong>Alt</strong> with the up and down arrows moves the reading marker. Voice scrolling has two modes, chosen in the settings: following the words you read, or scrolling at a fixed speed for as long as you speak, with no need for the Internet. In the library, the search box finds a script by title or content, and Backup and restore keeps everything safe in a single file.</p>
 <p>The full list of commands is in Help, at the bottom left of the library. Happy reading.</p>`;
 
 export const help = [
-  { title: 'Getting started',
-    intro: 'Gobbo has two screens. The **library** holds your scripts, arranged in folders, and lets you write and correct them. The **prompter** scrolls them in full screen for reading.',
-    items: [
-      'Select a script and press **Start prompter** (or Ctrl + Enter, or double-click the script).',
-      'Press {k:toggle} to start and stop scrolling.',
-      'Press {k:exit} to go back to the library. If you return within ten minutes, the text resumes where you were.'
-    ] },
-  { title: 'Writing, importing and exporting',
-    items: [
-      'Type or paste the text in the editor: it is saved automatically. The buttons above the text give bold, italic, underline and highlight; **Section** turns the line into a heading; **Clear** removes formatting from the selected paragraphs.',
-      '**Import files** accepts Word (.docx), text (.txt), Markdown (.md), RTF, OpenDocument (.odt), PDF with selectable text, and HTML. The old .doc format must first be saved as .docx. In PDFs paragraphs are reconstructed and may be imprecise.',
-      '**Import folder** takes every file in a folder on the PC; subfolders become folders in the app. You can also drag files and folders onto the window.',
-      'A script changes folder by dragging it onto one, or from the **Folder** menu above the text. **Duplicate** and **Delete** are on the same row.',
-      '**Export** saves the script as Word (.docx), with headings, bold, italics and highlights, or as plain text (.txt).',
-      '**Section headings** are jump points while reading. Text in **[square brackets]** is a cue note: it appears in another colour and voice scrolling does not wait for it.'
-    ] },
-  { title: 'Timings and target',
-    items: [
-      'Below the text you see the word count and the estimated length; next to each section heading, the length of that section. Cue notes and voice names are not counted.',
-      'The estimate uses the pace set in Settings › Scrolling (“Reading pace used for estimates”), in words per minute.',
-      'In the **Target** field type the length the script must not exceed, for example 3:30 or 3.5 (minutes). If the estimate goes over, you see by how much and at what pace you would need to read.',
-      'While reading, the target sits next to the timer: the time turns amber when at that speed you will finish late, red when you have gone over.'
-    ] },
-  { title: 'While reading',
-    items: [
-      'Speed: {k:faster} and {k:slower}; larger steps with {k:fasterBig} and {k:slowerBig}. You can also click the number in the control bar and type it.',
-      'Moving: {k:back} and {k:forward} for small jumps, {k:prevSection} and {k:nextSection} for sections, {k:top} and {k:end} for start and end.',
-      'With the mouse: the wheel moves the text, a click starts or stops, dragging scrolls by hand; a click on the thin bar at the top jumps to that point of the script.',
-      'The control bar at the bottom disappears while reading and comes back when you move the mouse; {k:hud} hides or shows it for good.',
-      'Timer, time remaining and words per minute are in the bar; {k:resetTimer} resets the timer.',
-      'In **Settings › Scrolling** you set the key step, the starting countdown and looping, and you can work out the speed from the length you want (“Make the script last”).'
-    ] },
-  { title: 'Voice scrolling',
-    intro: 'With {k:voice} (or the **Voice** button) the text follows the reader instead of scrolling at a fixed speed. In Settings › Studio you choose between two modes.',
-    items: [
-      '**Follows the words I read**: press the space bar and start reading. The text scrolls continuously at your pace, slows and stops if you fall silent or improvise, and resumes when you return to the text. “Responsiveness” sets how closely it follows you: lower is smoother.',
-      '**Scrolls while I speak**: the text moves at the set speed for as long as it hears your voice and stops in silence. It does not recognise words, so it will not wait if you improvise, but it works without the Internet and the audio never leaves the PC. Microphone sensitivity is set in the same tab.',
-      'Words already read are dimmed, so you find your place after looking up; the option can be turned off.',
-      'If you move the text by hand, listening restarts from the line at the marker.',
-      'The reading language is chosen in Settings › Studio.',
-      'Following words needs Edge or Chrome, a microphone and an Internet connection: the audio is interpreted by the browser’s speech service, not on the PC. On first use the browser asks permission for the microphone.',
-      'Numbers and acronyms are understood however they are written (in Italian and English): “2026”, “two thousand twenty-six”, “15%” and “EU” do not stall the text.',
-      'It works best with a close microphone and a quiet room. Foreign words and rare proper names may not be recognised: the text slows down and picks up at the following words.'
-    ] },
-  { title: 'Several voices',
-    items: [
-      'Start each line with the name in capitals followed by a colon, for example **ANNA:** or **GUEST 1:**. Each voice gets a colour; paragraphs without a name belong to the previous voice.',
-      'In **Settings › Studio** you choose the colours, whether to colour only the name or the whole line, and which voice is yours: the others are dimmed.'
-    ] },
-  { title: 'Second screen',
-    items: [
-      '{k:output} (or the **Screen 2** button) opens a window with the text only. Drag it to the other monitor and press F, or double-click, for full screen.',
-      'The controls stay on the main window; keys work from both.',
-      'Mirroring of the second screen is set separately (Settings › Studio): the operator reads normally and the glass receives the reversed text.',
-      'If the browser asks permission to manage windows on several screens, granting it makes the window open directly on the second monitor.'
-    ] },
-  { title: 'Floating window',
-    items: [
-      '{k:pip} (or the **Floating** button) opens a small window that always stays above other applications: put it near the webcam or over the program you record with.',
-      'Resize it by dragging its edges; the text size inside it is set in Settings › Studio.',
-      'While it is open, the text keeps scrolling even if the main window is covered. It needs Edge or Chrome.'
-    ] },
-  { title: 'Recording',
-    items: [
-      '{k:record} (or the **Rec** button) starts and stops recording; a red indicator at the top right shows the duration.',
-      'In Settings › Studio you choose whether to record audio only or webcam video as well, which microphone to use, and whether to leave the audio natural (recommended for voice) or apply video-call filters.',
-      'When you stop, the file is saved in the Downloads folder with the script title, date and time. Audio is an uncompressed 16-bit WAV, suitable for editing and mastering (about 6 MB per minute in mono); you can choose a smaller compressed file instead. Video is MP4 or WebM depending on the browser, with compressed audio.'
-    ] },
-  { title: 'Sync with OneDrive, Dropbox and Google Drive',
-    items: [
-      'Press **Sync** and choose a folder on the PC that sits inside OneDrive, Dropbox or Google Drive. That service’s program must be installed on the computer: it is what carries the files to the cloud.',
-      'Each script is saved there as an .html file (it also opens in Word and in the browser); each folder in the app becomes a subfolder.',
-      'Documents you put in that folder from any device (.docx, .txt, .md and the other formats) appear in Gobbo. They are never changed or deleted: if you edit the script in Gobbo, an .html with the new version appears next to it.',
-      'If the same script is edited on two computers before they catch up, Gobbo keeps both versions and marks one as a “conflicted copy”.',
-      'Syncing happens on opening, after each change and every five minutes; never while reading. When you reopen the app, the browser may ask you to confirm access to the folder.',
-      'To keep everything safe in a single file there is still **Backup and restore**.'
-    ] },
-  { title: 'Look and profiles',
-    items: [
-      'In **Settings › Look** ({k:settings} while reading) you set font, size, weight, line spacing, alignment, colours, margins, reading marker and mirroring. Every value can be dragged or typed in its box.',
-      '**Format profiles**: save the current look under a name and recall it with one click, for example one for the podcast and one for video with the glass.',
-      'From the keyboard: {k:fontUp} and {k:fontDown} for text size, {k:marginUp} and {k:marginDown} for margins, {k:cueUp} and {k:cueDown} for the marker height, {k:mirror} for mirroring.'
-    ] },
-  { title: 'Remote',
-    items: [
-      'In **Settings › Remote** turn the link on and scan the code with your phone: the control page opens. Both devices need the Internet; the link is direct and encrypted, with no server in between.',
-      'From the phone you start and stop, set speed and text size, jump between sections, and switch voice scrolling and recording on. The scrolling text is visible on the phone too: drag it to move it by hand. Second screen and floating window can only be opened from the PC, because the browser allows that only after a gesture made there.',
-      'From the same tab you can open a control panel in another window on this PC, without the Internet.'
-    ] },
-  { title: 'Pedals, controllers and presentation clickers',
-    items: [
-      'A pedal or controller connected by USB or Bluetooth is recognised the first time you press one of its buttons. By default the first button starts and stops, the directional pad sets speed and position, the shoulder buttons jump between sections; the left stick moves the text by hand.',
-      'Each button is assigned like a key: in Settings › Keys press + next to the action, then the button on the pedal or controller.',
-      'Many pedals present themselves to the computer as a keyboard: in that case just assign the key they send.',
-      'Presentation clickers work like a keyboard: they usually send Page Up and Page Down, which you can assign to the action you prefer.'
-    ] },
-  { title: 'All keys',
-    intro: 'Every key can be changed in Settings › Keys: press + next to the action, then the key you want.',
-    keys: true },
-  { title: 'Language, installation, updates and data',
-    items: [
-      'The interface language is chosen at the bottom left of the library: Italian, English, French, Spanish, German, or automatic according to the browser. The language you read aloud in is a separate setting (Settings › Studio).',
-      'To have Gobbo as a Windows program: in Edge or Chrome use the install icon in the address bar, or the browser menu (in Edge: Apps › Install Gobbo). The installed app also works offline.',
-      'Updates arrive by themselves: on opening, the app checks for a new version and reloads; if you are using it a notice appears, never while reading. The version is shown in “About Gobbo”.',
-      'Scripts and settings stay in this PC’s browser. Clearing the site’s browsing data deletes them: use sync or the backup so you do not lose them.'
-    ],
-    reseed: true }
+ {
+  "title": "Getting started",
+  "intro": "Gobbo has two screens. The **library** holds your scripts, arranged in folders, and lets you write and correct them. The **prompter** scrolls them in full screen for reading.",
+  "items": [
+   "Select a script and press **Start prompter** (or Ctrl + Enter, or double-click the script).",
+   "Press {k:toggle} to start and stop scrolling.",
+   "Press {k:exit} to go back to the library. If you return within ten minutes, the text resumes where you were.",
+   "{k:fullscreen} turns full screen on and off; in Settings › Scrolling you choose whether the prompter opens straight into full screen. {k:edit} goes back to the text so you can correct it."
+  ]
+ },
+ {
+  "title": "Writing, importing and exporting",
+  "items": [
+   "Type or paste the text in the editor: it is saved automatically. The buttons above the text give bold, italic, underline and highlight; **Section** turns the line into a heading; **Clear** removes formatting from the selected paragraphs.",
+   "**Import files** accepts Word (.docx), text (.txt), Markdown (.md), RTF, OpenDocument (.odt), PDF with selectable text, and HTML. The old .doc format must first be saved as .docx. In PDFs paragraphs are reconstructed and may be imprecise.",
+   "**Import folder** takes every file in a folder on the PC; subfolders become folders in the app. You can also drag files and folders onto the window.",
+   "A script changes folder by dragging it onto one, or from the **Folder** menu above the text. **Duplicate** and **Delete** are on the same row.",
+   "**Export** saves the script as Word (.docx), with headings, bold, italics and highlights, or as plain text (.txt).",
+   "**Section headings** are jump points while reading. Text in **[square brackets]** is a cue note: it appears in another colour and voice scrolling does not wait for it.",
+   "The **Search** box filters scripts by title and content; next to it you choose the order, by date or by title. Hovering over a folder shows the buttons to rename and delete it: when deleting you can choose whether to keep its scripts."
+  ]
+ },
+ {
+  "title": "Timings and target",
+  "items": [
+   "Below the text you see the word count and the estimated length; next to each section heading, the length of that section. Cue notes and voice names are not counted.",
+   "The estimate uses the pace set in Settings › Scrolling (“Reading pace used for estimates”), in words per minute.",
+   "In the **Target** field type the length the script must not exceed, for example 3:30 or 3.5 (minutes). If the estimate goes over, you see by how much and at what pace you would need to read.",
+   "While reading, the target sits next to the timer: the time turns amber when at that speed you will finish late, red when you have gone over."
+  ]
+ },
+ {
+  "title": "While reading",
+  "items": [
+   "Speed: {k:faster} and {k:slower}; larger steps with {k:fasterBig} and {k:slowerBig}. You can also click the number in the control bar and type it.",
+   "Moving: {k:back} and {k:forward} for small jumps, {k:prevSection} and {k:nextSection} for sections, {k:top} and {k:end} for start and end.",
+   "With the mouse: the wheel moves the text, a click starts or stops, dragging scrolls by hand; a click on the thin bar at the top jumps to that point of the script.",
+   "The control bar at the bottom disappears while reading and comes back when you move the mouse; {k:hud} hides or shows it for good.",
+   "Timer, time remaining and words per minute are in the bar; {k:resetTimer} resets the timer.",
+   "In **Settings › Scrolling** you set the key step, the starting countdown and looping, and you can work out the speed from the length you want (“Make the script last”).",
+   "In Settings › Scrolling you can also hide the pointer while reading, turn off click-to-start, remove the timer and the progress bar, and keep the screen from turning off."
+  ]
+ },
+ {
+  "title": "Voice scrolling",
+  "intro": "With {k:voice} (or the **Voice** button) the text follows the reader instead of scrolling at a fixed speed. In Settings › Studio you choose between two modes.",
+  "items": [
+   "**Follows the words I read**: press the space bar and start reading. The text scrolls continuously at your pace, slows and stops if you fall silent or improvise, and resumes when you return to the text. “Responsiveness” sets how closely it follows you: lower is smoother.",
+   "**Scrolls while I speak**: the text moves at the set speed for as long as it hears your voice and stops in silence. It does not recognise words, so it will not wait if you improvise, but it works without the Internet and the audio never leaves the PC. Microphone sensitivity is set in the same tab.",
+   "Words already read are dimmed, so you find your place after looking up; the option can be turned off.",
+   "If you move the text by hand, listening restarts from the line at the marker.",
+   "The reading language is chosen in Settings › Studio.",
+   "Following words needs Edge or Chrome, a microphone and an Internet connection: the audio is interpreted by the browser’s speech service, not on the PC. On first use the browser asks permission for the microphone.",
+   "Numbers and acronyms are understood however they are written (in Italian and English): “2026”, “two thousand twenty-six”, “15%” and “EU” do not stall the text.",
+   "It works best with a close microphone and a quiet room. Foreign words and rare proper names may not be recognised: the text slows down and picks up at the following words."
+  ]
+ },
+ {
+  "title": "Several voices",
+  "items": [
+   "Start each line with the name in capitals followed by a colon, for example **ANNA:** or **GUEST 1:**. Each voice gets a colour; paragraphs without a name belong to the previous voice.",
+   "In **Settings › Studio** you choose the colours, whether to colour only the name or the whole line, and which voice is yours: the others are dimmed."
+  ]
+ },
+ {
+  "title": "Second screen",
+  "items": [
+   "{k:output} (or the **Screen 2** button) opens a window with the text only. Drag it to the other monitor and press F, or double-click, for full screen.",
+   "The controls stay on the main window; keys work from both.",
+   "Mirroring of the second screen is set separately (Settings › Studio): the operator reads normally and the glass receives the reversed text.",
+   "If the browser asks permission to manage windows on several screens, granting it makes the window open directly on the second monitor."
+  ]
+ },
+ {
+  "title": "Floating window",
+  "items": [
+   "{k:pip} (or the **Floating** button) opens a small window that always stays above other applications: put it near the webcam or over the program you record with.",
+   "Resize it by dragging its edges; the text size inside it is set in Settings › Studio.",
+   "While it is open, the text keeps scrolling even if the main window is covered. It needs Edge or Chrome."
+  ]
+ },
+ {
+  "title": "Recording",
+  "items": [
+   "{k:record} (or the **Rec** button) starts and stops recording; a red indicator at the top right shows the duration.",
+   "In Settings › Studio you choose whether to record audio only or webcam video as well, which microphone to use, and whether to leave the audio natural (recommended for voice) or apply video-call filters.",
+   "When you stop, the file is saved in the Downloads folder with the script title, date and time. Audio is an uncompressed 16-bit WAV, suitable for editing and mastering (about 6 MB per minute in mono); you can choose a smaller compressed file instead. Video is MP4 or WebM depending on the browser, with compressed audio.",
+   "You can record in stereo, if the microphone allows it."
+  ]
+ },
+ {
+  "title": "Sync with OneDrive, Dropbox and Google Drive",
+  "items": [
+   "Press **Sync** and choose a folder on the PC that sits inside OneDrive, Dropbox or Google Drive. That service’s program must be installed on the computer: it is what carries the files to the cloud.",
+   "Each script is saved there as an .html file (it also opens in Word and in the browser); each folder in the app becomes a subfolder.",
+   "Documents you put in that folder from any device (.docx, .txt, .md and the other formats) appear in Gobbo. They are never changed or deleted: if you edit the script in Gobbo, an .html with the new version appears next to it.",
+   "If the same script is edited on two computers before they catch up, Gobbo keeps both versions and marks one as a “conflicted copy”.",
+   "Syncing happens on opening, after each change and every five minutes; never while reading. When you reopen the app, the browser may ask you to confirm access to the folder.",
+   "To keep everything safe in a single file there is still **Backup and restore**."
+  ]
+ },
+ {
+  "title": "Look and profiles",
+  "items": [
+   "In **Settings › Look** ({k:settings} while reading) you set font, size, weight, line spacing, alignment, colours, margins, reading marker and mirroring. Every value can be dragged or typed in its box.",
+   "**Format profiles**: save the current look under a name and recall it with one click, for example one for the podcast and one for video with the glass.",
+   "From the keyboard: {k:fontUp} and {k:fontDown} for text size, {k:marginUp} and {k:marginDown} for margins, {k:cueUp} and {k:cueDown} for the marker height, {k:mirror} for mirroring.",
+   "More look options: ready-made colour schemes (white on black, yellow on black and others), all capitals, the list of fonts installed on the PC, the shape of the reading marker (arrow, line, both or none) and dimming of the text away from the marker, with the width of the reading band. Mirroring can be horizontal, for the glass, or vertical."
+  ]
+ },
+ {
+  "title": "Remote",
+  "items": [
+   "In **Settings › Remote** turn the link on and scan the code with your phone: the control page opens. Both devices need the Internet; the link is direct and encrypted, with no server in between.",
+   "From the phone you start and stop, set speed and text size, jump between sections, and switch voice scrolling and recording on. The scrolling text is visible on the phone too: drag it to move it by hand. Second screen and floating window can only be opened from the PC, because the browser allows that only after a gesture made there.",
+   "From the same tab you can open a control panel in another window on this PC, without the Internet."
+  ]
+ },
+ {
+  "title": "Pedals, controllers and presentation clickers",
+  "items": [
+   "A pedal or controller connected by USB or Bluetooth is recognised the first time you press one of its buttons. By default the first button starts and stops, the directional pad sets speed and position, the shoulder buttons jump between sections; the left stick moves the text by hand.",
+   "Each button is assigned like a key: in Settings › Keys press + next to the action, then the button on the pedal or controller.",
+   "Many pedals present themselves to the computer as a keyboard: in that case just assign the key they send.",
+   "Presentation clickers work like a keyboard: they usually send Page Up and Page Down, which you can assign to the action you prefer."
+  ]
+ },
+ {
+  "title": "All keys",
+  "intro": "Every key can be changed in Settings › Keys: press + next to the action, then the key you want.",
+  "keys": true
+ },
+ {
+  "title": "Language, installation, updates and data",
+  "items": [
+   "The interface language is chosen at the bottom left of the library: Italian, English, French, Spanish, German, or automatic according to the browser. The language you read aloud in is a separate setting (Settings › Studio).",
+   "To have Gobbo as a Windows program: in Edge or Chrome use the install icon in the address bar, or the browser menu (in Edge: Apps › Install Gobbo). The installed app also works offline.",
+   "Updates arrive by themselves: on opening, the app checks for a new version and reloads; if you are using it a notice appears, never while reading. The version is shown in “About Gobbo”.",
+   "Scripts and settings stay in this PC’s browser. Clearing the site’s browsing data deletes them: use sync or the backup so you do not lose them."
+  ],
+  "reseed": true
+ }
 ];

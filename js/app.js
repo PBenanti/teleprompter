@@ -12,7 +12,7 @@ import { Pads } from './gamepad.js';
 import { toDocx } from './docx-export.js';
 import { tr, trKnown, lang, initLang, translateDom, LANGS, chosenLang, setLang, missing, help as helpContent, welcome, welcomeTitle } from './i18n.js';
 
-export const APP_VERSION = '1.5.0';
+export const APP_VERSION = '1.5.1';
 const CONTACT = 'info@paolobenanti.com';
 const state = { folders: [], scripts: [], folder: 'all', scriptId: null, search: '', sort: 'recent' };
 const resume = new Map(); // id script → { ratio, at }
@@ -88,7 +88,7 @@ async function init() {
 }
 
 /* ================= Script di benvenuto ================= */
-const SEED_VERSION = 2;
+const SEED_VERSION = 3;
 
 // Lo script di benvenuto è il manuale nella lingua dell'interfaccia (il testo sta in js/lang/).
 async function seed(force = false) {
@@ -106,6 +106,8 @@ async function seed(force = false) {
     await db.put('scripts', strip(old));
     return old;
   }
+  // chi ha già modificato o eliminato il proprio non ne riceve un altro a ogni aggiornamento
+  if (!force && seen > 0) return null;
   const s = { ...newScriptObj(welcomeTitle(), html, null), seed: SEED_VERSION, seedLang: lang };
   state.scripts.push(s);
   await db.put('scripts', s);

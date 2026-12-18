@@ -1,4 +1,5 @@
-// Generato dai dizionari di traduzione: la chiave è la frase italiana.
+// Traduzione dell’interfaccia: la chiave di ogni frase è il testo italiano.
+// File generato: guida e script di benvenuto stanno qui, nella lingua indicata dal nome.
 export const ui = {
  "+ Nuova cartella": "+ Nueva carpeta",
  "Impostazioni": "Ajustes",
@@ -446,7 +447,7 @@ export const ui = {
  "Scrivi o incolla qui il testo da leggere…": "Escribe o pega aquí el texto que vas a leer…"
 };
 
-export const welcomeTitle = 'Bienvenido a Gobbo';
+export const welcomeTitle = "Bienvenido a Gobbo";
 
 export const welcome = `
 <h2>Bienvenido</h2>
@@ -475,114 +476,151 @@ export const welcome = `
 <p>En Ajustes, en Mando, aparece un código para escanear con el teléfono: desde allí inicias, detienes, cambias la velocidad, activas la voz y la grabación y ves el texto avanzar.</p>
 <h2>Aspecto e idioma</h2>
 <p>Fuente, colores, márgenes, indicador de lectura y espejo se cambian en Ajustes, incluso mientras el texto avanza: la tecla <strong>S</strong> los abre. Cuando encuentres la combinación adecuada, guárdala como perfil y recupérala con un clic. La tecla <strong>M</strong> pone el texto en espejo, <strong>+</strong> y <strong>−</strong> cambian el tamaño del texto. El idioma de la interfaz se elige abajo a la izquierda en la biblioteca.</p>
+<h2>Otros comandos útiles</h2>
+<p><strong>Fin</strong> lleva al final del texto, <strong>T</strong> pone el cronómetro a cero, <strong>H</strong> oculta o muestra la barra de control, <strong>E</strong> vuelve al texto para corregirlo. <strong>Ctrl</strong> con las flechas izquierda y derecha estrecha o ensancha los márgenes; <strong>Alt</strong> con las flechas arriba y abajo mueve el indicador de lectura. El desplazamiento por voz tiene dos modos, que se eligen en los ajustes: seguir las palabras que lees, o avanzar a velocidad fija mientras hablas, sin necesidad de Internet. En la biblioteca, la casilla de búsqueda encuentra un guion por el título o el contenido, y Copia de seguridad lo pone todo a salvo en un solo archivo.</p>
 <p>La lista completa de comandos está en la Ayuda, abajo a la izquierda en la biblioteca. Buena lectura.</p>`;
 
 export const help = [
-  { title: 'Para empezar',
-    intro: 'Gobbo tiene dos pantallas. La **biblioteca** reúne los guiones, ordenados en carpetas, y permite escribirlos y corregirlos. El **prompter** los hace avanzar a pantalla completa para la lectura.',
-    items: [
-      'Selecciona un guion y pulsa **Iniciar prompter** (o Ctrl + Intro, o doble clic en el guion).',
-      'Pulsa {k:toggle} para iniciar y detener el desplazamiento.',
-      'Pulsa {k:exit} para volver a la biblioteca. Si regresas antes de diez minutos, el texto continúa donde estabas.'
-    ] },
-  { title: 'Escribir, importar y exportar',
-    items: [
-      'El texto se escribe o se pega en el editor y se guarda solo. Los botones encima del texto dan negrita, cursiva, subrayado y resaltado; **Sección** convierte la línea en un título; **Limpiar** quita el formato de los párrafos seleccionados.',
-      '**Importar archivos** acepta Word (.docx), texto (.txt), Markdown (.md), RTF, OpenDocument (.odt), PDF con texto seleccionable y HTML. El formato antiguo .doc debe guardarse antes como .docx. En los PDF los párrafos se reconstruyen y pueden resultar imprecisos.',
-      '**Importar carpeta** toma todos los archivos de una carpeta del PC; las subcarpetas se convierten en carpetas de la aplicación. También se pueden arrastrar archivos y carpetas a la ventana.',
-      'Un guion cambia de carpeta arrastrándolo sobre ella o desde el menú **Carpeta** encima del texto. **Duplicar** y **Eliminar** están en la misma fila.',
-      '**Exportar** guarda el guion en Word (.docx), con títulos, negritas, cursivas y resaltados, o como texto sin formato (.txt).',
-      'Los **títulos de sección** son puntos de salto durante la lectura. El texto entre **[corchetes]** es una nota de dirección: aparece en otro color y el desplazamiento por voz no la espera.'
-    ] },
-  { title: 'Duraciones y objetivo',
-    items: [
-      'Debajo del texto aparecen el número de palabras y la duración estimada; junto a cada título de sección, la duración de esa sección. Las notas de dirección y los nombres de las voces no se cuentan.',
-      'La estimación usa el ritmo indicado en Ajustes › Desplazamiento («Ritmo de lectura para las estimaciones»), en palabras por minuto.',
-      'En el campo **Objetivo** se escribe la duración que el guion no debe superar, por ejemplo 3:30 o 3,5 (minutos). Si la estimación la supera, ves por cuánto y a qué ritmo habría que leer.',
-      'Durante la lectura el objetivo está junto al cronómetro: el tiempo se pone ámbar cuando a esa velocidad terminarás tarde, y rojo cuando lo has superado.'
-    ] },
-  { title: 'Durante la lectura',
-    items: [
-      'Velocidad: {k:faster} y {k:slower}; a pasos grandes con {k:fasterBig} y {k:slowerBig}. También puedes hacer clic en el número de la barra de control y escribirlo.',
-      'Desplazamientos: {k:back} y {k:forward} para saltos pequeños, {k:prevSection} y {k:nextSection} para las secciones, {k:top} y {k:end} para el principio y el final.',
-      'Con el ratón: la rueda mueve el texto, un clic inicia o detiene, arrastrar lo desplaza a mano; un clic en la barra fina de arriba lleva a ese punto del guion.',
-      'La barra de control de abajo desaparece durante la lectura y vuelve al mover el ratón; {k:hud} la oculta o la muestra del todo.',
-      'Cronómetro, tiempo restante y palabras por minuto están en la barra; {k:resetTimer} pone el cronómetro a cero.',
-      'En **Ajustes › Desplazamiento** se regulan el paso de las teclas, la cuenta atrás inicial y la repetición en bucle, y se puede calcular la velocidad a partir de la duración deseada («Hacer que el guion dure»).'
-    ] },
-  { title: 'Desplazamiento por voz',
-    intro: 'Con {k:voice} (o el botón **Voz**) el texto sigue a quien lee en lugar de avanzar a velocidad fija. En Ajustes › Estudio se elige entre dos modos.',
-    items: [
-      '**Sigue las palabras que leo**: pulsa la barra espaciadora y empieza a leer. El texto avanza de forma continua a tu ritmo, frena y se detiene si callas o improvisas, y continúa cuando vuelves al texto. La «rapidez» regula lo de cerca que te sigue: cuanto más baja, más suave.',
-      '**Avanza mientras hablo**: el texto va a la velocidad fijada mientras oye la voz y se detiene en el silencio. No reconoce las palabras, así que no te espera si improvisas, pero funciona sin Internet y el audio no sale del PC. La sensibilidad del micrófono se ajusta en la misma pestaña.',
-      'Las palabras ya leídas se atenúan, para encontrar el punto después de levantar la vista; la opción se puede desactivar.',
-      'Si mueves el texto a mano, la escucha vuelve a empezar desde la línea que está en el indicador.',
-      'El idioma de lectura se elige en Ajustes › Estudio.',
-      'Para seguir las palabras hacen falta Edge o Chrome, un micrófono y conexión a Internet: el audio lo interpreta el servicio de voz del navegador, no el PC. En el primer uso el navegador pide permiso para el micrófono.',
-      'Los números y las siglas se entienden se escriban como se escriban (en italiano e inglés).',
-      'Funciona mejor con un micrófono cercano y un ambiente silencioso. Las palabras extranjeras y los nombres propios poco comunes pueden no reconocerse: el texto frena y continúa en las palabras siguientes.'
-    ] },
-  { title: 'Varias voces',
-    items: [
-      'Empieza cada intervención con el nombre en mayúsculas seguido de dos puntos, por ejemplo **ANA:** o **INVITADO 1:**. Cada voz recibe un color; los párrafos sin nombre pertenecen a la voz anterior.',
-      'En **Ajustes › Estudio** se eligen los colores, si se colorea solo el nombre o toda la intervención, y cuál es tu propia voz: las demás se atenúan.'
-    ] },
-  { title: 'Segunda pantalla',
-    items: [
-      '{k:output} (o el botón **Pantalla 2**) abre una ventana solo con el texto. Arrástrala al otro monitor y pulsa F, o haz doble clic, para la pantalla completa.',
-      'Los controles se quedan en la ventana principal; las teclas funcionan desde las dos.',
-      'El espejo de la segunda pantalla se ajusta aparte (Ajustes › Estudio): así quien controla lee al derecho y el cristal recibe el texto invertido.',
-      'Si el navegador pide permiso para gestionar ventanas en varias pantallas, al concederlo la ventana se abre directamente en el segundo monitor.'
-    ] },
-  { title: 'Ventana flotante',
-    items: [
-      '{k:pip} (o el botón **Flotante**) abre una ventanita que se queda siempre por encima de las demás aplicaciones: ponla junto a la webcam o sobre el programa con el que grabas.',
-      'Se redimensiona arrastrando sus bordes; el tamaño del texto en su interior se ajusta en Ajustes › Estudio.',
-      'Mientras está abierta, el texto sigue avanzando aunque la ventana principal quede tapada. Necesita Edge o Chrome.'
-    ] },
-  { title: 'Grabación',
-    items: [
-      '{k:record} (o el botón **Grab.**) inicia y detiene la grabación; un indicador rojo arriba a la derecha muestra la duración.',
-      'En Ajustes › Estudio se elige si grabar solo el audio o también el vídeo de la webcam, qué micrófono usar y si dejar el audio natural (recomendado para la voz) o aplicar los filtros de videollamada.',
-      'Al terminar, el archivo se guarda en la carpeta Descargas con el título del guion, la fecha y la hora. El audio es un WAV sin comprimir de 16 bits, adecuado para el montaje y la masterización (unos 6 MB por minuto en mono); como alternativa se puede elegir un archivo comprimido, más pequeño. El vídeo es MP4 o WebM según el navegador, con audio comprimido.'
-    ] },
-  { title: 'Sincronización con OneDrive, Dropbox y Google Drive',
-    items: [
-      'Pulsa **Sincronización** y elige una carpeta del PC que esté dentro de OneDrive, Dropbox o Google Drive. El programa de ese servicio debe estar instalado en el ordenador: es el que lleva los archivos a la nube.',
-      'Cada guion se guarda allí como archivo .html (también se abre con Word y con el navegador); cada carpeta de la aplicación se convierte en una subcarpeta.',
-      'Los documentos que pongas en esa carpeta desde cualquier dispositivo (.docx, .txt, .md y los demás formatos) aparecen en Gobbo. Nunca se modifican ni se borran: si cambias el guion en Gobbo, al lado aparece un .html con la versión nueva.',
-      'Si el mismo guion se modifica en dos ordenadores antes de que se pongan al día, Gobbo conserva las dos versiones y marca una como «copia en conflicto».',
-      'La sincronización se hace al abrir, después de cada cambio y cada cinco minutos; nunca durante la lectura. Al volver a abrir, el navegador puede pedir que confirmes el acceso a la carpeta.',
-      'Para ponerlo todo a salvo en un solo archivo sigue estando **Copia de seguridad**.'
-    ] },
-  { title: 'Aspecto y perfiles',
-    items: [
-      'En **Ajustes › Aspecto** ({k:settings} durante la lectura) se regulan fuente, tamaño, grosor, interlineado, alineación, colores, márgenes, indicador de lectura y espejo. Cada valor se puede arrastrar o escribir en su casilla.',
-      '**Perfiles de formato**: guarda el aspecto actual con un nombre y recupéralo con un clic, por ejemplo uno para el pódcast y otro para el vídeo con el cristal.',
-      'Desde el teclado: {k:fontUp} y {k:fontDown} para el tamaño del texto, {k:marginUp} y {k:marginDown} para los márgenes, {k:cueUp} y {k:cueDown} para la altura del indicador, {k:mirror} para el espejo.'
-    ] },
-  { title: 'Mando',
-    items: [
-      'En **Ajustes › Mando** activa el enlace y escanea el código con el teléfono: se abre la página de control. Hace falta Internet en los dos dispositivos; el enlace es directo y cifrado, sin servidor intermedio.',
-      'Desde el teléfono se inicia y se detiene, se regulan la velocidad y el tamaño del texto, se salta entre secciones y se activan el desplazamiento por voz y la grabación. El texto que avanza se ve también en el teléfono: arrástralo para moverlo a mano. La segunda pantalla y la ventana flotante solo se abren desde el PC, porque el navegador únicamente lo permite tras un gesto hecho allí.',
-      'Desde la misma pestaña se abre un panel de control en otra ventana de este PC, sin Internet.'
-    ] },
-  { title: 'Pedales, mandos de juego y mandos de presentación',
-    items: [
-      'Un pedal o un mando conectado por USB o Bluetooth se reconoce la primera vez que pulsas uno de sus botones. Por defecto el primer botón inicia y detiene, la cruceta regula velocidad y desplazamientos, y los botones superiores saltan entre secciones; la palanca izquierda mueve el texto a mano.',
-      'Cada botón se asigna como una tecla: en Ajustes › Teclas pulsa + junto a la acción y luego el botón del pedal o del mando.',
-      'Muchos pedales se presentan al ordenador como un teclado: en ese caso basta con asignar la tecla que envían.',
-      'Los mandos de presentación funcionan como un teclado: suelen enviar Re Pág y Av Pág, que puedes asignar a la acción que prefieras.'
-    ] },
-  { title: 'Todas las teclas',
-    intro: 'Cada tecla se puede cambiar en Ajustes › Teclas: pulsa + junto a la acción y luego la tecla que quieras.',
-    keys: true },
-  { title: 'Idioma, instalación, actualizaciones y datos',
-    items: [
-      'El idioma de la interfaz se elige abajo a la izquierda en la biblioteca: italiano, inglés, francés, español, alemán, o automático según el navegador. El idioma en que lees en voz alta es un ajuste aparte (Ajustes › Estudio).',
-      'Para tener Gobbo como programa de Windows: en Edge o Chrome usa el icono de instalación de la barra de direcciones, o el menú del navegador (en Edge: Aplicaciones › Instalar Gobbo). La aplicación instalada funciona también sin conexión.',
-      'Las actualizaciones llegan solas: al abrirse, la aplicación comprueba si hay una versión nueva y se recarga; si la estás usando aparece un aviso, nunca durante la lectura. La versión se ve en «Acerca de Gobbo».',
-      'Los guiones y los ajustes se quedan en el navegador de este PC. Borrar los datos de navegación del sitio los elimina: usa la sincronización o la copia de seguridad para no perderlos.'
-    ],
-    reseed: true }
+ {
+  "title": "Para empezar",
+  "intro": "Gobbo tiene dos pantallas. La **biblioteca** reúne los guiones, ordenados en carpetas, y permite escribirlos y corregirlos. El **prompter** los hace avanzar a pantalla completa para la lectura.",
+  "items": [
+   "Selecciona un guion y pulsa **Iniciar prompter** (o Ctrl + Intro, o doble clic en el guion).",
+   "Pulsa {k:toggle} para iniciar y detener el desplazamiento.",
+   "Pulsa {k:exit} para volver a la biblioteca. Si regresas antes de diez minutos, el texto continúa donde estabas.",
+   "{k:fullscreen} activa y desactiva la pantalla completa; en Ajustes › Desplazamiento se elige si el prompter se abre directamente a pantalla completa. {k:edit} vuelve al texto para corregirlo."
+  ]
+ },
+ {
+  "title": "Escribir, importar y exportar",
+  "items": [
+   "El texto se escribe o se pega en el editor y se guarda solo. Los botones encima del texto dan negrita, cursiva, subrayado y resaltado; **Sección** convierte la línea en un título; **Limpiar** quita el formato de los párrafos seleccionados.",
+   "**Importar archivos** acepta Word (.docx), texto (.txt), Markdown (.md), RTF, OpenDocument (.odt), PDF con texto seleccionable y HTML. El formato antiguo .doc debe guardarse antes como .docx. En los PDF los párrafos se reconstruyen y pueden resultar imprecisos.",
+   "**Importar carpeta** toma todos los archivos de una carpeta del PC; las subcarpetas se convierten en carpetas de la aplicación. También se pueden arrastrar archivos y carpetas a la ventana.",
+   "Un guion cambia de carpeta arrastrándolo sobre ella o desde el menú **Carpeta** encima del texto. **Duplicar** y **Eliminar** están en la misma fila.",
+   "**Exportar** guarda el guion en Word (.docx), con títulos, negritas, cursivas y resaltados, o como texto sin formato (.txt).",
+   "Los **títulos de sección** son puntos de salto durante la lectura. El texto entre **[corchetes]** es una nota de dirección: aparece en otro color y el desplazamiento por voz no la espera.",
+   "La casilla **Buscar** filtra los guiones por título y contenido; al lado se elige el orden, por fecha o por título. Al pasar el ratón por una carpeta aparecen los botones para cambiarle el nombre y eliminarla: al eliminarla puedes elegir si conservas sus guiones."
+  ]
+ },
+ {
+  "title": "Duraciones y objetivo",
+  "items": [
+   "Debajo del texto aparecen el número de palabras y la duración estimada; junto a cada título de sección, la duración de esa sección. Las notas de dirección y los nombres de las voces no se cuentan.",
+   "La estimación usa el ritmo indicado en Ajustes › Desplazamiento («Ritmo de lectura para las estimaciones»), en palabras por minuto.",
+   "En el campo **Objetivo** se escribe la duración que el guion no debe superar, por ejemplo 3:30 o 3,5 (minutos). Si la estimación la supera, ves por cuánto y a qué ritmo habría que leer.",
+   "Durante la lectura el objetivo está junto al cronómetro: el tiempo se pone ámbar cuando a esa velocidad terminarás tarde, y rojo cuando lo has superado."
+  ]
+ },
+ {
+  "title": "Durante la lectura",
+  "items": [
+   "Velocidad: {k:faster} y {k:slower}; a pasos grandes con {k:fasterBig} y {k:slowerBig}. También puedes hacer clic en el número de la barra de control y escribirlo.",
+   "Desplazamientos: {k:back} y {k:forward} para saltos pequeños, {k:prevSection} y {k:nextSection} para las secciones, {k:top} y {k:end} para el principio y el final.",
+   "Con el ratón: la rueda mueve el texto, un clic inicia o detiene, arrastrar lo desplaza a mano; un clic en la barra fina de arriba lleva a ese punto del guion.",
+   "La barra de control de abajo desaparece durante la lectura y vuelve al mover el ratón; {k:hud} la oculta o la muestra del todo.",
+   "Cronómetro, tiempo restante y palabras por minuto están en la barra; {k:resetTimer} pone el cronómetro a cero.",
+   "En **Ajustes › Desplazamiento** se regulan el paso de las teclas, la cuenta atrás inicial y la repetición en bucle, y se puede calcular la velocidad a partir de la duración deseada («Hacer que el guion dure»).",
+   "En Ajustes › Desplazamiento también se puede ocultar el puntero durante la lectura, desactivar el clic que inicia y detiene, quitar el cronómetro y la barra de progreso, e impedir que la pantalla se apague."
+  ]
+ },
+ {
+  "title": "Desplazamiento por voz",
+  "intro": "Con {k:voice} (o el botón **Voz**) el texto sigue a quien lee en lugar de avanzar a velocidad fija. En Ajustes › Estudio se elige entre dos modos.",
+  "items": [
+   "**Sigue las palabras que leo**: pulsa la barra espaciadora y empieza a leer. El texto avanza de forma continua a tu ritmo, frena y se detiene si callas o improvisas, y continúa cuando vuelves al texto. La «rapidez» regula lo de cerca que te sigue: cuanto más baja, más suave.",
+   "**Avanza mientras hablo**: el texto va a la velocidad fijada mientras oye la voz y se detiene en el silencio. No reconoce las palabras, así que no te espera si improvisas, pero funciona sin Internet y el audio no sale del PC. La sensibilidad del micrófono se ajusta en la misma pestaña.",
+   "Las palabras ya leídas se atenúan, para encontrar el punto después de levantar la vista; la opción se puede desactivar.",
+   "Si mueves el texto a mano, la escucha vuelve a empezar desde la línea que está en el indicador.",
+   "El idioma de lectura se elige en Ajustes › Estudio.",
+   "Para seguir las palabras hacen falta Edge o Chrome, un micrófono y conexión a Internet: el audio lo interpreta el servicio de voz del navegador, no el PC. En el primer uso el navegador pide permiso para el micrófono.",
+   "Los números y las siglas se entienden se escriban como se escriban (en italiano e inglés).",
+   "Funciona mejor con un micrófono cercano y un ambiente silencioso. Las palabras extranjeras y los nombres propios poco comunes pueden no reconocerse: el texto frena y continúa en las palabras siguientes."
+  ]
+ },
+ {
+  "title": "Varias voces",
+  "items": [
+   "Empieza cada intervención con el nombre en mayúsculas seguido de dos puntos, por ejemplo **ANA:** o **INVITADO 1:**. Cada voz recibe un color; los párrafos sin nombre pertenecen a la voz anterior.",
+   "En **Ajustes › Estudio** se eligen los colores, si se colorea solo el nombre o toda la intervención, y cuál es tu propia voz: las demás se atenúan."
+  ]
+ },
+ {
+  "title": "Segunda pantalla",
+  "items": [
+   "{k:output} (o el botón **Pantalla 2**) abre una ventana solo con el texto. Arrástrala al otro monitor y pulsa F, o haz doble clic, para la pantalla completa.",
+   "Los controles se quedan en la ventana principal; las teclas funcionan desde las dos.",
+   "El espejo de la segunda pantalla se ajusta aparte (Ajustes › Estudio): así quien controla lee al derecho y el cristal recibe el texto invertido.",
+   "Si el navegador pide permiso para gestionar ventanas en varias pantallas, al concederlo la ventana se abre directamente en el segundo monitor."
+  ]
+ },
+ {
+  "title": "Ventana flotante",
+  "items": [
+   "{k:pip} (o el botón **Flotante**) abre una ventanita que se queda siempre por encima de las demás aplicaciones: ponla junto a la webcam o sobre el programa con el que grabas.",
+   "Se redimensiona arrastrando sus bordes; el tamaño del texto en su interior se ajusta en Ajustes › Estudio.",
+   "Mientras está abierta, el texto sigue avanzando aunque la ventana principal quede tapada. Necesita Edge o Chrome."
+  ]
+ },
+ {
+  "title": "Grabación",
+  "items": [
+   "{k:record} (o el botón **Grab.**) inicia y detiene la grabación; un indicador rojo arriba a la derecha muestra la duración.",
+   "En Ajustes › Estudio se elige si grabar solo el audio o también el vídeo de la webcam, qué micrófono usar y si dejar el audio natural (recomendado para la voz) o aplicar los filtros de videollamada.",
+   "Al terminar, el archivo se guarda en la carpeta Descargas con el título del guion, la fecha y la hora. El audio es un WAV sin comprimir de 16 bits, adecuado para el montaje y la masterización (unos 6 MB por minuto en mono); como alternativa se puede elegir un archivo comprimido, más pequeño. El vídeo es MP4 o WebM según el navegador, con audio comprimido.",
+   "Se puede grabar en estéreo, si el micrófono lo permite."
+  ]
+ },
+ {
+  "title": "Sincronización con OneDrive, Dropbox y Google Drive",
+  "items": [
+   "Pulsa **Sincronización** y elige una carpeta del PC que esté dentro de OneDrive, Dropbox o Google Drive. El programa de ese servicio debe estar instalado en el ordenador: es el que lleva los archivos a la nube.",
+   "Cada guion se guarda allí como archivo .html (también se abre con Word y con el navegador); cada carpeta de la aplicación se convierte en una subcarpeta.",
+   "Los documentos que pongas en esa carpeta desde cualquier dispositivo (.docx, .txt, .md y los demás formatos) aparecen en Gobbo. Nunca se modifican ni se borran: si cambias el guion en Gobbo, al lado aparece un .html con la versión nueva.",
+   "Si el mismo guion se modifica en dos ordenadores antes de que se pongan al día, Gobbo conserva las dos versiones y marca una como «copia en conflicto».",
+   "La sincronización se hace al abrir, después de cada cambio y cada cinco minutos; nunca durante la lectura. Al volver a abrir, el navegador puede pedir que confirmes el acceso a la carpeta.",
+   "Para ponerlo todo a salvo en un solo archivo sigue estando **Copia de seguridad**."
+  ]
+ },
+ {
+  "title": "Aspecto y perfiles",
+  "items": [
+   "En **Ajustes › Aspecto** ({k:settings} durante la lectura) se regulan fuente, tamaño, grosor, interlineado, alineación, colores, márgenes, indicador de lectura y espejo. Cada valor se puede arrastrar o escribir en su casilla.",
+   "**Perfiles de formato**: guarda el aspecto actual con un nombre y recupéralo con un clic, por ejemplo uno para el pódcast y otro para el vídeo con el cristal.",
+   "Desde el teclado: {k:fontUp} y {k:fontDown} para el tamaño del texto, {k:marginUp} y {k:marginDown} para los márgenes, {k:cueUp} y {k:cueDown} para la altura del indicador, {k:mirror} para el espejo.",
+   "Más opciones de aspecto: combinaciones de colores ya preparadas (blanco sobre negro, amarillo sobre negro y otras), todo en mayúsculas, la lista de fuentes instaladas en el PC, la forma del indicador de lectura (flecha, línea, ambas o ninguna) y la atenuación del texto lejos del indicador, con la anchura de la franja de lectura. El espejo puede ser horizontal, para el cristal, o vertical."
+  ]
+ },
+ {
+  "title": "Mando",
+  "items": [
+   "En **Ajustes › Mando** activa el enlace y escanea el código con el teléfono: se abre la página de control. Hace falta Internet en los dos dispositivos; el enlace es directo y cifrado, sin servidor intermedio.",
+   "Desde el teléfono se inicia y se detiene, se regulan la velocidad y el tamaño del texto, se salta entre secciones y se activan el desplazamiento por voz y la grabación. El texto que avanza se ve también en el teléfono: arrástralo para moverlo a mano. La segunda pantalla y la ventana flotante solo se abren desde el PC, porque el navegador únicamente lo permite tras un gesto hecho allí.",
+   "Desde la misma pestaña se abre un panel de control en otra ventana de este PC, sin Internet."
+  ]
+ },
+ {
+  "title": "Pedales, mandos de juego y mandos de presentación",
+  "items": [
+   "Un pedal o un mando conectado por USB o Bluetooth se reconoce la primera vez que pulsas uno de sus botones. Por defecto el primer botón inicia y detiene, la cruceta regula velocidad y desplazamientos, y los botones superiores saltan entre secciones; la palanca izquierda mueve el texto a mano.",
+   "Cada botón se asigna como una tecla: en Ajustes › Teclas pulsa + junto a la acción y luego el botón del pedal o del mando.",
+   "Muchos pedales se presentan al ordenador como un teclado: en ese caso basta con asignar la tecla que envían.",
+   "Los mandos de presentación funcionan como un teclado: suelen enviar Re Pág y Av Pág, que puedes asignar a la acción que prefieras."
+  ]
+ },
+ {
+  "title": "Todas las teclas",
+  "intro": "Cada tecla se puede cambiar en Ajustes › Teclas: pulsa + junto a la acción y luego la tecla que quieras.",
+  "keys": true
+ },
+ {
+  "title": "Idioma, instalación, actualizaciones y datos",
+  "items": [
+   "El idioma de la interfaz se elige abajo a la izquierda en la biblioteca: italiano, inglés, francés, español, alemán, o automático según el navegador. El idioma en que lees en voz alta es un ajuste aparte (Ajustes › Estudio).",
+   "Para tener Gobbo como programa de Windows: en Edge o Chrome usa el icono de instalación de la barra de direcciones, o el menú del navegador (en Edge: Aplicaciones › Instalar Gobbo). La aplicación instalada funciona también sin conexión.",
+   "Las actualizaciones llegan solas: al abrirse, la aplicación comprueba si hay una versión nueva y se recarga; si la estás usando aparece un aviso, nunca durante la lectura. La versión se ve en «Acerca de Gobbo».",
+   "Los guiones y los ajustes se quedan en el navegador de este PC. Borrar los datos de navegación del sitio los elimina: usa la sincronización o la copia de seguridad para no perderlos."
+  ],
+  "reseed": true
+ }
 ];
