@@ -125,45 +125,32 @@ export class Recorder {
 
   get elapsed() { return this.active ? (performance.now() - this.started) / 1000 : 0; }
 
-  async start({ mode = 'audio', deviceId = '', raw = true, format = 'wav', stereo = false, cam = '', res = '1080', fps = 30, sideWav = true } = {}) {
+  // Registra l'uscita del mixer: file compresso (con o senza video) e, a richiesta, WAV non compresso.
+  async start({ mode = 'audio', format = 'wav', sideWav = true, mixer } = {}) {
     if (this.active) return;
-    const opened = await openMedia({ mic: deviceId, raw, stereo, video: mode === 'video', cam, res, fps });
-    this.stream = opened.stream;
-    this.fellBack = opened.micFell;
-    this.camFell = opened.camFell;
-    this.micLabel = this.stream.getAudioTracks()[0]?.label || '';
-    const vt = this.stream.getVideoTracks()[0];
-    this.camLabel = vt?.label || '';
-    this.videoInfo = vt ? vt.getSettings() : null;
+    this.mixer = mixer;
+    this.videoInfo = mode === 'video' ? mixer.videoInfo : null;
+    this.stream = new MediaStream([...mixer.out.getAudioTracks(), ...(mode === 'video' && mixer.videoTrack ? [mixer.videoTrack] : [])]);
     this.mode = mode;
+    this.alignMs = null;
     // solo audio: WAV oppure compresso. Video: filmato con audio compresso e, a richiesta, WAV separato.
     this.wav = wavSupported && (mode === 'audio' ? format === 'wav' : sideWav);
     this.encoded = mode === 'video' || !this.wav;
     this.armed = !this.encoded; // con il video, il WAV comincia nello stesso istante del filmato
-    try {
-      if (this.wav) await this._startWav(stereo, this.encoded ? 1024 : 4096);
-      if (this.encoded) this._startEncoded();
-    } catch (err) {
-      this.stream.getTracks().forEach(t => t.stop());
-      this.ctx?.close().catch(() => {});
-      throw err;
-    }
+    if (this.wav) await this._startWav(this.encoded ? 1024 : 4096);
+    if (this.encoded) this._startEncoded();
     this.started = performance.now();
     this.active = true;
   }
 
-  async _startWav(stereo, blockSize) {
-    const ctx = this.ctx = new AudioContext({ latencyHint: 'playback' });
-    await ctx.audioWorklet.addModule(new URL('./pcm-worklet.js', import.meta.url).href);
-    const channels = this.channels = stereo && (this.stream.getAudioTracks()[0].getSettings().channelCount || 1) >= 2 ? 2 : 1;
-    this.rate = ctx.sampleRate;
+  async _startWav(blockSize) {
+    const channels = this.channels = this.mixer.channels;
+    this.rate = this.mixer.ctx.sampleRate;
     this.parts = [];      // blocchi già consolidati (il browser li può tenere su disco)
     this.pending = [];    // blocchi recenti, ancora in memoria
     this.pendingBytes = 0;
     this.bytes = 0;
-    const node = this.node = new AudioWorkletNode(ctx, 'pcm-tap', {
-      numberOfInputs: 1, numberOfOutputs: 1, channelCount: channels, channelCountMode: 'explicit', processorOptions: { size: blockSize }
-    });
+    const node = this.node = await this.mixer.tap(blockSize);
     node.port.onmessage = e => {
       if (!this.armed) return;
       const bufs = e.data, n = bufs[0].length;
@@ -179,9 +166,6 @@ export class Recorder {
       this.pendingBytes += pcm.byteLength;
       if (this.pendingBytes > 1e6) { this.parts.push(new Blob(this.pending)); this.pending = []; this.pendingBytes = 0; }
     };
-    const mute = ctx.createGain();
-    mute.gain.value = 0; // il nodo deve essere collegato a un'uscita per lavorare, ma non si deve sentire nulla
-    ctx.createMediaStreamSource(this.stream).connect(node).connect(mute).connect(ctx.destination);
   }
 
   _startEncoded() {
@@ -217,11 +201,10 @@ export class Recorder {
       files.push({ blob: new Blob(this.chunks, { type }), ext, kind: this.mode });
     }
     if (this.wav) {
-      if (!this.encoded) { this.node.disconnect(); await new Promise(r => setTimeout(r, 60)); } // lascia arrivare l'ultimo blocco
+      if (!this.encoded) { try { this.mixer.bus.disconnect(this.node); } catch { /* già staccato */ } await new Promise(r => setTimeout(r, 60)); } // lascia arrivare l'ultimo blocco
       this.node.port.onmessage = null;
+      try { this.mixer.bus.disconnect(this.node); } catch { /* già staccato */ }
       this.node.disconnect();
-      await this.ctx.close().catch(() => {});
-      this.ctx = null;
       let pcm = new Blob([...this.parts, ...this.pending]);
       if (this.encoded) {
         // allinea il WAV all'audio del filmato: toglie o aggiunge i pochi millisecondi di scarto all'inizio
@@ -234,8 +217,7 @@ export class Recorder {
       this.parts = this.pending = null;
     }
     this.chunks = null;
-    this.stream.getTracks().forEach(t => t.stop());
-    this.stream = null;
+    this.stream = null; // i dispositivi restano al mixer, che li chiude quando nessuno li usa più
     return { files, mode: this.mode, alignMs: this.alignMs };
   }
 

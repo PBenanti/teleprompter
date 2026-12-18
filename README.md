@@ -16,6 +16,9 @@ Teleprompter per il browser, pensato per leggere script di podcast e video da un
 - **Secondo schermo** (`O`): finestra con il solo testo per un altro monitor o per il vetro, con specchio indipendente.
 - **Finestra flottante** (`P`): finestrella sempre in primo piano, da tenere accanto alla webcam.
 - **Registrazione** (`R`) dell'audio in WAV non compresso (o compresso), oppure di audio e video, salvata nei Download. Microfono e telecamera (interna o esterna) si scelgono in un'unica finestra, con misuratore di livello e anteprima dal vivo; un dispositivo collegato in corsa viene segnalato.
+- **Mixer** (`X`): pannello con livello, guadagno e muto per ogni microfono, ascolto in cuffia, secondo microfono su canale separato o mescolato, telecamera con anteprima. Un configuratore sceglie quali funzioni mostrare.
+- **Pannelli flottanti**: impostazioni e mixer si spostano, si ridimensionano e restano aperti insieme sopra il testo.
+- **Disposizioni**: un configuratore propone la sistemazione per sola lettura, registrazione audio o audio e video, su uno o due schermi; le disposizioni si salvano con un nome e si condividono come file.
 - **Video**: risoluzione (720p, 1080p o il massimo della telecamera) e fotogrammi al secondo regolabili, con l'indicazione di ciò che la telecamera fornisce davvero; WAV separato allineato al filmato per il montaggio; anteprima spostabile, ridimensionabile e nascondibile (`C`) durante la lettura.
 - **Aspetto configurabile**: carattere, dimensione, spessore, interlinea, allineamento, colori (predefinito: bianco su nero), margini, indicatore di lettura; ogni valore si può trascinare o scrivere. **Profili di formato** salvabili e richiamabili con un clic.
 - **Durate e obiettivo**: nell'editor, durata stimata di ogni sezione accanto al titolo e tempo-obiettivo dello script, con avviso se lo si supera. La stima conta le sillabe e usa l'andatura della lingua in cui lo script è scritto (riconosciuta in automatico), e si tara da sola sulle letture complete.
@@ -47,6 +50,7 @@ La guida completa è nell'app, alla voce *Guida e scorciatoie*.
 | Scorrimento a voce | `V` |
 | Registrazione | `R` |
 | Anteprima della telecamera | `C` |
+| Mixer | `X` |
 | Secondo schermo | `O` |
 | Finestra flottante | `P` |
 | Azzera il cronometro | `T` |

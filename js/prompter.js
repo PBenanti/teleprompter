@@ -5,12 +5,13 @@ import { tr } from './i18n.js';
 import { decorate } from './render.js';
 import { View, openOutputWindow, openPipWindow } from './view.js';
 import { VoiceFollower, VoiceGate, voiceSupported } from './voice.js';
-import { Recorder, recorderSupported, Meter, meterPos } from './recorder.js';
+import { Recorder, recorderSupported, meterPos } from './recorder.js';
+import { mixConfig } from './mixer.js';
 
 const REPEATABLE = new Set(['faster', 'slower', 'fasterBig', 'slowerBig', 'back', 'forward',
   'fontUp', 'fontDown', 'marginUp', 'marginDown', 'cueUp', 'cueDown']);
 const LAYOUT_KEYS = ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'paraSpacing',
-  'align', 'uppercase', 'marginLeft', 'marginRight', 'cuePos'];
+  'align', 'uppercase', 'marginLeft', 'marginRight', 'cuePos', 'reserveRight'];
 const RENDER_KEYS = ['markNotes', 'speakerColors', 'myVoice', 'voiceFollow', 'voiceMode', 'voiceLang', 'dimRead'];
 
 export class Prompter {
@@ -47,6 +48,7 @@ export class Prompter {
     this.output = null;
     this.pip = null;
     this.recorder = new Recorder();
+    this.mixer = hooks.mixer;
     this.voice = new VoiceFollower({
       onAdvance: pos => this._voiceTo(pos),
       onStatus: (st, detail) => this._voiceStatus(st, detail)
@@ -86,6 +88,9 @@ export class Prompter {
     this.views.forEach(v => { v.render(script.html); this._loop(v.win); });
     this._emit();
     this.hooks.onScript?.();
+    this.root.dataset.mode = S.get().workMode;
+    // disposizione a due schermi: il testo va subito sul secondo
+    if (S.get().autoOutput && !this.output) this.toggleOutput();
   }
 
   close() {
@@ -494,39 +499,52 @@ export class Prompter {
   async toggleRecording() {
     if (!recorderSupported) { this.hooks.onNotice?.('Questo browser non consente la registrazione.', 'err'); return; }
     if (this.recorder.active) return this.stopRecording();
-    const s = S.get(), rec = this.recorder;
+    if (this._recStarting) return;
+    this._recStarting = true;
+    const s = S.get(), rec = this.recorder, mixer = this.mixer;
+    const mode = mixConfig(s).video ? 'video' : 'audio';
     try {
-      await rec.start({ mode: s.recMode, deviceId: s.recDevice, raw: s.recRaw, format: s.recFormat, stereo: s.recStereo,
-        cam: s.camDevice, res: s.camRes, fps: s.camFps, sideWav: s.camWav });
+      await mixer.use('rec', mixConfig(s));
+      mixer.locked = true; // durante la registrazione i dispositivi non si cambiano
+      mixer.apply(s);
+      await rec.start({ mode, format: s.recFormat, sideWav: s.camWav, mixer });
     } catch (err) {
+      mixer.locked = false;
+      mixer.release('rec');
+      this._recStarting = false;
       this.hooks.onNotice?.(err.name === 'NotAllowedError' ? 'Microfono o webcam non autorizzati: consenti l’accesso dal lucchetto nella barra dell’indirizzo.'
         : tr('Impossibile avviare la registrazione: {e}', { e: err.message || err.name }), 'err');
       return;
     }
+    this._recStarting = false;
     this.root.classList.add('recording');
     this.ui.rec.hidden = false;
-    this.meter = new Meter(rec.stream);
+    this.meter = mixer;
     this._clipAt = -1e9;
-    const mic = rec.micLabel || tr('Microfono predefinito');
-    if (rec.fellBack) this.hooks.onNotice?.(tr('Il microfono scelto non è collegato: registro con quello predefinito ({m}).', { m: mic }), 'err');
+    const mic = mixer.micLabel || tr('Microfono predefinito');
+    if (mixer.inputs[0]?.fell) this.hooks.onNotice?.(tr('Il microfono scelto non è collegato: registro con quello predefinito ({m}).', { m: mixer.inputs[0].label }), 'err');
+    if (mixer.noSecond) this.hooks.onNotice?.('Secondo microfono non trovato: registro con uno solo.', 'err');
     let what = mic;
-    if (s.recMode === 'video') {
-      const v = rec.videoInfo || {}, cam = rec.camLabel || tr('Telecamera predefinita');
-      if (rec.camFell) this.hooks.onNotice?.(tr('La telecamera scelta non è collegata: registro con quella predefinita ({m}).', { m: cam }), 'err');
-      this.ui.cam.srcObject = rec.stream;
+    if (mode === 'video') {
+      const v = rec.videoInfo || {}, cam = mixer.camLabel || tr('Telecamera predefinita');
+      if (mixer.camFell) this.hooks.onNotice?.(tr('La telecamera scelta non è collegata: registro con quella predefinita ({m}).', { m: cam }), 'err');
+      this.ui.cam.srcObject = mixer.camStream;
       this.ui.cam.play().catch(() => {});
       this.ui.cambox.style.aspectRatio = v.width && v.height ? `${v.width} / ${v.height}` : '16 / 9';
       what += ` · ${cam} (${v.width || '?'}×${v.height || '?'}, ${Math.round(v.frameRate || 0)} fps)`;
     }
     this._placeCam();
-    this._toast(tr(s.recMode === 'video' ? 'Registrazione video avviata' : 'Registrazione audio avviata') + ' · ' + what);
+    this._toast(tr(mode === 'video' ? 'Registrazione video avviata' : 'Registrazione audio avviata') + ' · ' + what);
     this._drawUi();
+    this.hooks.onRec?.(true);
   }
 
   async stopRecording() {
     const res = await this.recorder.stop();
-    this.meter?.close();
     this.meter = null;
+    this.mixer.locked = false;
+    this.mixer.release('rec');
+    this.hooks.onRec?.(false);
     this.root.classList.remove('recording');
     this.ui.rec.hidden = true;
     this.ui.cam.srcObject = null;
@@ -655,7 +673,8 @@ export class Prompter {
       case 'resetTimer': this.elapsed = 0; this._toast('Cronometro azzerato'); break;
       case 'voice': this.toggleVoice(); break;
       case 'record': this.toggleRecording(); break;
-      case 'mic': this.hooks.onMic?.(); break;
+      case 'mic': case 'mixer': this.hooks.onMic?.(); break;
+      case 'layout': this.hooks.onLayout?.(); break;
       case 'cam': this.toggleCam(); break;
       case 'output': this.toggleOutput(); break;
       case 'pip': this.togglePip(); break;
@@ -709,7 +728,7 @@ export class Prompter {
   }
 
   _hideHud() {
-    if (!this.hudForcedOff && (!this.playing || this.overlayOpen || this.hud.matches(':hover') || document.activeElement === this.ui.speed)) return;
+    if (!this.hudForcedOff && (!this.playing || this.hud.matches(':hover') || document.activeElement === this.ui.speed)) return;
     this.root.classList.add('hud-off');
   }
 
@@ -780,6 +799,8 @@ export class Prompter {
 
   _onSettings(patch) {
     this.views.forEach(v => v.applySettings());
+    this.mixer.apply(S.get());
+    this.root.dataset.mode = S.get().workMode;
     if ('camShow' in patch || 'camBox' in patch || 'camMirror' in patch) this._placeCam();
     if (!this.active) return;
     if (RENDER_KEYS.some(k => k in patch) && this.script) {

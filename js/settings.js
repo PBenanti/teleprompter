@@ -41,6 +41,14 @@ export const DEFAULTS = {
   // telecamera
   camDevice: '', camDeviceLabel: '', camRes: '1080', camFps: 30, camWav: true, camShow: true, camMirror: true,
   camBox: { x: 0.83, y: 0.66, w: 0.15 },
+  // mixer
+  gain1: 0, gain2: 0, mute1: false, mute2: false, monitor: false, monitorVol: 0.7,
+  mic2On: false, mic2Device: '', mic2DeviceLabel: '', micSplit: true,
+  mixFeatures: { meter: true, devices: true, gain: true, mute: true, monitor: false, second: false, camera: true },
+  // disposizione: che cosa si fa, su quanti schermi, dove stanno i pannelli
+  workMode: 'audio', screens: 1, autoOutput: false, reserveRight: 0,
+  panels: { settings: { x: 0.70, y: 0.03, w: 0.29, h: 0.86, open: false }, mixer: { x: 0.42, y: 0.03, w: 0.27, h: 0.6, open: false } },
+  layouts: [], layoutName: '',
   // profili di formato salvati
   presets: [],
   keys: {}
@@ -71,6 +79,7 @@ export const ACTIONS = [
   ['voice', 'Scorrimento a voce sì / no', ['KeyV']],
   ['record', 'Avvia / ferma la registrazione', ['KeyR']],
   ['cam', 'Mostra / nascondi l’anteprima della telecamera', ['KeyC']],
+  ['mixer', 'Apri / chiudi il mixer', ['KeyX']],
   ['output', 'Apri / chiudi il secondo schermo', ['KeyO']],
   ['pip', 'Apri / chiudi la finestra flottante', ['KeyP']],
   ['hud', 'Mostra / nascondi i comandi', ['KeyH']],
@@ -146,6 +155,7 @@ export function applyVars(s, doc = document, root = doc.querySelector('#prompter
   r.setProperty('--tp-note', s.notesColor);
   r.setProperty('--tp-ml', s.marginLeft + '%');
   r.setProperty('--tp-mr', s.marginRight + '%');
+  r.setProperty('--tp-reserve', (doc === document ? s.reserveRight || 0 : 0) + '%'); // solo la finestra principale fa posto ai pannelli
   r.setProperty('--tp-cue', s.cuePos + '%');
   r.setProperty('--tp-cue-color', s.cueColor);
   r.setProperty('--tp-dim', s.focusDim + '%');

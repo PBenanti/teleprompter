@@ -23,6 +23,8 @@
     <button class="btn ghost" id="newFolderBtn">+ Nuova cartella</button>
     <div class="side-foot">
       <button class="btn ghost" id="settingsBtn">Impostazioni</button>
+      <button class="btn ghost" id="mixerBtn">Mixer</button>
+      <button class="btn ghost" id="layoutBtn">Disposizioni</button>
       <button class="btn ghost" id="remoteBtn">Telecomando <i class="dot" id="remoteDot"></i></button>
       <button class="btn ghost" id="syncBtn">Sincronizzazione <i class="dot" id="syncDot"></i></button>
       <button class="btn ghost" id="backupBtn">Backup e ripristino</button>
@@ -120,13 +122,14 @@
     <div class="tp-group">
       <button data-act="voice" title="Il testo segue la voce (V)">Voce</button>
       <button data-act="record" title="Registra (R)"><i class="rec-dot"></i>Rec</button>
-      <button data-act="mic" title="Scegli e prova microfono e telecamera">Mic · Cam</button>
+      <button data-act="mic" title="Mixer: microfoni, livelli e telecamera (X)">Mixer</button>
       <button data-act="output" title="Secondo schermo (O)">Schermo 2</button>
       <button data-act="pip" title="Finestra flottante sempre in primo piano (P)">Flottante</button>
     </div>
     <div class="tp-group">
       <button data-act="mirror" title="Specchia (M)">⇋</button>
       <button data-act="remote" title="Telecomando">Telecom.</button>
+      <button data-act="layout" title="Disposizioni: che cosa registri, schermi e pannelli">Dispos.</button>
       <button data-act="settings" title="Impostazioni (S)">Impost.</button>
       <button data-act="fullscreen" title="Schermo intero">⛶</button>
       <button data-act="exit" title="Esci">✕</button>
@@ -136,6 +139,7 @@
 
 <!-- Impostazioni -->
 <aside id="drawer" hidden aria-label="Impostazioni">
+  <div class="fp-bar" id="drawerBar"><strong>Impostazioni</strong><button class="btn ghost" id="drawerClose" title="Chiudi">✕</button></div>
   <header>
     <nav class="tabs" id="drawerTabs">
       <button data-tab="look" class="on">Aspetto</button>
@@ -144,10 +148,22 @@
       <button data-tab="keys">Tasti</button>
       <button data-tab="remote">Telecomando</button>
     </nav>
-    <button class="btn ghost" id="drawerClose" title="Chiudi">✕</button>
   </header>
   <div class="preview" id="preview"><div class="preview-text"><h2>Titolo di sezione</h2><p>Nel mezzo del cammin di nostra vita mi ritrovai per una selva oscura, <span class="tp-note">[pausa]</span> ché la diritta via era smarrita.</p></div></div>
   <div id="drawerBody"></div>
+</aside>
+
+<!-- Mixer -->
+<aside id="mixerPanel" hidden aria-label="Mixer">
+  <header>
+    <strong>Mixer</strong>
+    <span class="fp-tools">
+      <button class="btn ghost" id="mixerLayout" title="Disposizioni">Disposizioni</button>
+      <button class="btn ghost" id="mixerCfg" title="Scegli le funzioni del mixer">Configura</button>
+      <button class="btn ghost" id="mixerClose" title="Chiudi">✕</button>
+    </span>
+  </header>
+  <div id="mixerBody"></div>
 </aside>
 
 <dialog id="dlg"></dialog>
@@ -156,6 +172,7 @@
 <input type="file" id="fileInput" multiple hidden>
 <input type="file" id="dirInput" webkitdirectory multiple hidden>
 <input type="file" id="backupInput" accept=".json,application/json" hidden>
+<input type="file" id="layoutInput" accept=".json,application/json" hidden>
 
 <script src="vendor/qrcode.js"></script>
 <script type="module" src="js/app.js"></script>

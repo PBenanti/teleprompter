@@ -27,7 +27,9 @@ export const welcome = `
 <p>Il tasto <strong>O</strong> apre una finestra con il solo testo, da portare su un altro monitor o sul vetro: i comandi restano qui e lo specchio si regola a parte. Il tasto <strong>P</strong> apre invece una finestrella sempre in primo piano, da tenere accanto alla webcam o sopra il programma con cui registri.</p>
 <h2>Registrazione</h2>
 <p>Il tasto <strong>R</strong> avvia e ferma la registrazione della voce, in WAV non compresso, o di voce e webcam se lo scegli nelle impostazioni. Al termine il file arriva nella cartella Download.</p>
-<p>Il pulsante <strong>Mic · Cam</strong> apre la finestra in cui scegli e provi microfono e telecamera, interna o esterna, con l’anteprima dal vivo, la risoluzione e i fotogrammi al secondo. Con il video puoi salvare anche un WAV separato, allineato al filmato e con lo stesso nome. Mentre registri il video, l’anteprima si sposta trascinandola, si ridimensiona dall’angolo e si nasconde con il tasto <strong>C</strong>.</p>
+<p>Il pulsante <strong>Mixer</strong> (tasto <strong>X</strong>) apre un pannello che resta aperto mentre leggi: microfoni con livello, guadagno e muto, ascolto in cuffia, un secondo microfono su un canale separato, telecamera con anteprima, risoluzione e fotogrammi al secondo. Con <strong>Configura</strong> scegli quali di queste funzioni vedere. Con il video puoi salvare anche un WAV separato, allineato al filmato e con lo stesso nome; l’anteprima della telecamera si nasconde con il tasto <strong>C</strong>.</p>
+<h2>Pannelli e disposizioni</h2>
+<p>Impostazioni e mixer sono pannelli: si spostano dalla barra del titolo, si ridimensionano dall’angolo e restano aperti insieme sopra il testo. In <strong>Disposizioni</strong> dici che cosa fai (solo lettura, registro l’audio, registro audio e video) e su quanti schermi: Gobbo propone dove mettere tutto. La disposizione si salva con un nome, per esempio «Studio di casa», e si condivide come file.</p>
 <h2>Telecomando</h2>
 <p>In Impostazioni, alla voce Telecomando, compare un codice da inquadrare con il telefono: da lì avvii, fermi, cambi velocità, attivi voce e registrazione e vedi il testo che scorre.</p>
 <h2>Aspetto e lingua</h2>
@@ -128,9 +130,31 @@ export const help = [
    "Si può registrare in stereo, se il microfono lo consente.",
    "Il pulsante **Mic** (o «Scegli e prova il microfono» in Impostazioni › Studio) apre l’elenco dei microfoni collegati, con un misuratore di livello: scegli quello da usare e parla per controllare che i picchi restino nella zona gialla, senza toccare il rosso. La scelta vale per la registrazione e per la modalità «Scorre mentre parlo».",
    "Un microfono collegato mentre l’app è aperta viene segnalato e si può adottare con un clic; se quello scelto viene scollegato, l’app avvisa e usa quello predefinito. Durante la registrazione una barretta accanto all’indicatore rosso mostra il livello e diventa rossa se il segnale distorce. Lo scorrimento che segue le parole usa sempre il microfono predefinito del sistema.",
-   "**Video**: nella finestra «Microfono e telecamera» (pulsante **Mic · Cam**) attiva «Registra anche il video», scegli la telecamera, interna o esterna, e guardane l’anteprima. Risoluzione e fotogrammi al secondo si scelgono lì; sotto l’anteprima compare ciò che la telecamera fornisce davvero, che può essere meno di quanto richiesto. Una telecamera collegata mentre l’app è aperta viene segnalata.",
+   "**Video**: nel **Mixer** attiva «Registra anche il video», scegli la telecamera, interna o esterna, e guardane l’anteprima. Risoluzione e fotogrammi al secondo si scelgono lì; sotto l’anteprima compare ciò che la telecamera fornisce davvero, che può essere meno di quanto richiesto. Una telecamera collegata mentre l’app è aperta viene segnalata.",
    "Con il video si può salvare anche un **WAV separato**: viene allineato all’audio del filmato e porta lo stesso nome, così in montaggio hai le immagini e la traccia audio pulita. Il filmato contiene comunque l’audio compresso, utile per allineare le due tracce.",
    "Durante la registrazione video compare l’anteprima della telecamera: si sposta trascinandola, si ridimensiona dall’angolo in basso a destra e si nasconde con la × o con {k:cam}. La registrazione continua anche con l’anteprima nascosta. L’anteprima è a specchio, il filmato no."
+  ]
+ },
+ {
+  "title": "Mixer",
+  "items": [
+   "{k:mixer} (o il pulsante **Mixer**) apre il pannello del mixer, che resta aperto mentre leggi e registri. Si apre anche dalla libreria, per provare i dispositivi prima di cominciare.",
+   "Ogni microfono ha il suo misuratore di livello, il **guadagno** (da −24 a +24 dB, doppio clic per tornare a 0) e il **muto**. Guadagno e muto agiscono subito, anche durante la registrazione, e valgono per ciò che finisce nel file. Il livello ideale ha i picchi tra −12 e −6 dB.",
+   "**Secondo microfono**: i due microfoni si registrano insieme. Con le tracce «separate» il primo va sul canale sinistro e il secondo sul destro dello stesso file, così in montaggio si lavorano una per una; con «mescolate» finiscono in una traccia sola.",
+   "**Ascolto in cuffia**: fa sentire ciò che viene registrato. Va usato con le cuffie, perché con le casse il microfono riprende il proprio suono.",
+   "Microfoni, telecamera e qualità del video non si cambiano mentre la registrazione è in corso: i menu si bloccano e tornano attivi alla fine.",
+   "**Configura** apre il configuratore del mixer: scegli quali funzioni ti servono e il pannello mostra solo quelle. Una funzione esclusa non agisce."
+  ]
+ },
+ {
+  "title": "Pannelli e disposizioni",
+  "items": [
+   "Impostazioni e mixer sono **pannelli flottanti**: si spostano trascinando la barra del titolo, si ridimensionano dall’angolo in basso a destra e restano aperti insieme, sopra la libreria e sopra il prompter. {k:exit} chiude prima il pannello in primo piano, poi il prompter.",
+   "I pannelli aperti quando esci dal prompter si riaprono al prossimo avvio, nello stesso posto.",
+   "**Disposizioni** (nella barra laterale, nel prompter e nel mixer) è il configuratore: scegli che cosa fai, tra solo lettura, registrazione audio e registrazione audio e video, e se usi uno o due schermi. Gobbo mostra un disegno della proposta e la applica.",
+   "Con **uno schermo** il testo si stringe a sinistra per lasciare posto al mixer. Con **due schermi** il testo si apre da solo sul secondo schermo e il primo diventa il banco dei comandi. In **solo lettura** i comandi di registrazione spariscono dal prompter.",
+   "Dopo aver sistemato pannelli e opzioni, **Salva la disposizione attuale** le dà un nome, per esempio «Studio di casa» o «Lavoro». Puoi includere anche carattere, colori e margini. Una disposizione salvata si riapplica con un clic e si aggiorna con «Aggiorna».",
+   "**Condividi** scarica la disposizione come file; su un altro PC si apre con «Importa da file». I microfoni e la telecamera vengono ritrovati per nome: se non sono collegati restano quelli in uso e Gobbo lo dice."
   ]
  },
  {

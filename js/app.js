@@ -7,13 +7,15 @@ import { importFile, isSupported, ACCEPT } from './importers.js';
 import { Prompter } from './prompter.js';
 import { RemoteHost } from './remote-host.js';
 import { FolderSync, syncSupported } from './sync.js';
-import { listMics, listCams, ensureMicAccess, ensureCamAccess, openMic, openCam, Meter, meterPos } from './recorder.js';
+import { listMics, listCams, meterPos } from './recorder.js';
+import { Mixer, mixConfig, FEATURES, FEATURE_DEFAULTS, has as mixHas } from './mixer.js';
+import { Panel, topPanel } from './panels.js';
 import { Pads } from './gamepad.js';
 import { toDocx } from './docx-export.js';
 import { PACE_LANGS, paceKey, countSyllables, detectLang, spokenText } from './pace.js';
 import { tr, trKnown, lang, initLang, translateDom, LANGS, chosenLang, setLang, missing, help as helpContent, welcome, welcomeTitle } from './i18n.js';
 
-export const APP_VERSION = '1.8.0';
+export const APP_VERSION = '1.9.0';
 const CONTACT = 'info@paolobenanti.com';
 const state = { folders: [], scripts: [], folder: 'all', scriptId: null, search: '', sort: 'recent' };
 const resume = new Map(); // id script → { ratio, at }
@@ -48,8 +50,14 @@ async function init() {
     onNotice: (msg, kind) => toast(msg, kind, 6500),
     onScript: () => remote?.broadcastScript(),
     onFinished: calibratePace,
-    onMic: micDialog,
+    mixer,
+    onMic: () => mixerPanel.toggle(),
+    onLayout: () => layoutDialog(),
+    onRec: () => { if (mixerPanel.isOpen) drawMixer(); },
     onClose: (script, ratio) => {
+      // i pannelli aperti adesso si riapriranno al prossimo avvio del prompter
+      S.set({ panels: { settings: { ...panelStore('settings').get(), open: settingsPanel.isOpen }, mixer: { ...panelStore('mixer').get(), open: mixerPanel.isOpen } } });
+      mixerPanel.close();
       if (updateReady) setTimeout(offerUpdate, 400);
       renderStats();
       if (script && ratio > 0.01 && ratio < 0.99) resume.set(script.id, { ratio, at: Date.now() });
@@ -58,7 +66,7 @@ async function init() {
       $('#editor').focus({ preventScroll: true });
     }
   });
-  window.__gobbo = { prompter, state, S, lang, missing, get sync() { return sync; } }; // utile per la diagnosi dalla console
+  window.__gobbo = { prompter, state, S, lang, missing, mixer, get sync() { return sync; } }; // utile per la diagnosi dalla console
 
   remote = new RemoteHost({
     getState: () => prompter.getState(),
@@ -69,6 +77,7 @@ async function init() {
   sync = new FolderSync({ state, ensureFolder, folderName, changed: onSyncChanged });
   if (S.get().remoteEnabled) remote.start();
 
+  buildPanels();
   buildDrawer();
   bindLibrary();
   bindEditor();
@@ -93,7 +102,7 @@ async function init() {
 }
 
 /* ================= Script di benvenuto ================= */
-const SEED_VERSION = 4;
+const SEED_VERSION = 5;
 
 // Lo script di benvenuto è il manuale nella lingua dell'interfaccia (il testo sta in js/lang/).
 async function seed(force = false) {
@@ -313,6 +322,9 @@ function bindLibrary() {
   });
   $('#settingsBtn').onclick = () => toggleDrawer('look');
   $('#remoteBtn').onclick = () => toggleDrawer('remote');
+  $('#mixerBtn').onclick = () => mixerPanel.toggle();
+  $('#layoutBtn').onclick = () => layoutDialog();
+  $('#layoutInput').addEventListener('change', e => { if (e.target.files[0]) importLayout(e.target.files[0]); e.target.value = ''; });
   $('#backupBtn').onclick = backupDialog;
   $('#helpBtn').onclick = () => helpDialog();
   $('#syncBtn').onclick = syncDialog;
@@ -636,6 +648,7 @@ function openPrompter(opts = {}) {
   const ratio = r && Date.now() - r.at < 10 * 60 * 1000 ? r.ratio : null;
   document.activeElement?.blur();
   prompter.open(s, { ...opts, resume: ratio });
+  showLayoutPanels();
   if (ratio != null) toast('Ripreso dal punto in cui eri. Premi Home per tornare all’inizio.');
   return true;
 }
@@ -671,7 +684,7 @@ function bindKeys() {
     const typing = t.isContentEditable || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' ||
       (t.tagName === 'INPUT' && !['range', 'checkbox', 'color', 'radio', 'button'].includes(t.type));
     if (!prompter.active) {
-      if (e.key === 'Escape' && !$('#drawer').hidden) { closeDrawer(); return; }
+      if (e.key === 'Escape' && topPanel()) { topPanel().close(); return; }
       if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); openPrompter(); }
       return;
     }
@@ -679,7 +692,7 @@ function bindKeys() {
     const action = S.actionFor(e);
     if (!action) return;
     e.preventDefault();
-    if (action === 'exit' && !$('#drawer').hidden) { closeDrawer(); return; }
+    if (action === 'exit' && topPanel()) { topPanel().close(); return; }
     prompter.action(action, { repeat: e.repeat });
   }, true);
   // la barra spaziatrice non deve «premere» il pulsante che ha il fuoco
@@ -705,146 +718,208 @@ function assignKey(id) {
   if (stolen) toast(tr('«{k}» era assegnato a «{a}»: ora vale per «{b}».', { k: S.keyLabel(id), a: actionLabel(stolen), b: actionLabel(was) }));
 }
 
-/* ================= Microfono e telecamera ================= */
+/* ================= Mixer ================= */
 const RES_OPTIONS = [['720', '720p (HD)'], ['1080', '1080p (Full HD)'], ['max', 'Il massimo che la telecamera offre']];
 const FPS_OPTIONS = [24, 25, 30, 60];
+// impostazioni che cambiano la struttura del pannello o i dispositivi aperti
+const MIX_STRUCT = ['recDevice', 'mic2On', 'mic2Device', 'recRaw', 'recStereo', 'micSplit', 'recMode', 'workMode', 'camDevice', 'camRes', 'camFps', 'mixFeatures', 'camMirror', 'camWav'];
+const mixer = new Mixer();
+let settingsPanel, mixerPanel, mixUi = null, mixRaf = 0, mixSeq = 0, mixErr = '';
 
-// Finestra per scegliere e provare microfono e telecamera prima di registrare.
-async function micDialog() {
-  const micList = el('div', { class: 'mic-list' }), camList = el('div', { class: 'mic-list' });
-  const bar = el('i'), hold = el('b');
-  const verdict = el('p', { class: 'mic-verdict' });
-  const details = el('p', { class: 'note' });
-  const preview = el('video', { class: 'cam-preview', muted: true, playsinline: true });
-  preview.muted = true;
-  const camInfo = el('p', { class: 'note' });
-  const camPane = el('div', {});
-  let meter = null, micStream = null, camStream = null, alive = true, peakHold = -100, heldAt = 0, loud = -100, loudAt = 0;
+const panelStore = id => ({
+  get: () => ({ ...S.DEFAULTS.panels[id], ...(S.get().panels?.[id] || {}) }),
+  set: (g, silent) => S.set({ panels: { ...S.get().panels, [id]: g } }, { silent })
+});
 
-  /* --- microfono --- */
-  const stopMic = () => { meter?.close(); meter = null; micStream?.getTracks().forEach(t => t.stop()); micStream = null; };
-  const listenMic = async () => {
-    stopMic();
-    const st = S.get();
-    try {
-      const opened = await openMic(st.recDevice, st.recRaw, st.recStereo);
-      if (!alive) { opened.stream.getTracks().forEach(t => t.stop()); return; }
-      micStream = opened.stream;
-      meter = new Meter(micStream);
-      const cfg = micStream.getAudioTracks()[0].getSettings();
-      details.textContent = (opened.fellBack ? tr('Il microfono scelto non è collegato: sto ascoltando quello predefinito.') + ' ' : '') +
-        [cfg.sampleRate && `${cfg.sampleRate} Hz`, cfg.channelCount && tr(cfg.channelCount > 1 ? 'stereo' : 'mono')].filter(Boolean).join(' · ');
-    } catch { verdict.className = 'mic-verdict hot'; verdict.textContent = tr('Microfono non autorizzato: consenti l’accesso dal lucchetto nella barra dell’indirizzo.'); }
-  };
-  const rowOf = (name, cur) => (id, label, sub) => el('label', { class: 'mic-row' + (cur === id ? ' on' : '') },
-    el('input', { type: 'radio', name, value: id, ...(cur === id ? { checked: true } : {}) }), el('span', { raw: label }), sub && el('small', { raw: sub }));
-  const drawMics = async () => {
-    const mics = await listMics(), cur = S.get().recDevice, row = rowOf('mic', cur);
-    const rows = [row('', tr('Microfono predefinito del sistema')), ...mics.map((m, i) => row(m.deviceId, m.label || tr('Microfono {n}', { n: i + 1 })))];
-    if (cur && !mics.some(m => m.deviceId === cur)) rows.push(row(cur, S.get().recDeviceLabel || tr('Microfono scelto'), tr('non collegato')));
-    micList.replaceChildren(...rows);
-  };
-  micList.addEventListener('change', e => {
-    const id = e.target.value;
-    S.set({ recDevice: id, recDeviceLabel: id ? e.target.closest('.mic-row').querySelector('span').textContent : '' });
-    drawMics(); listenMic();
+function buildPanels() {
+  settingsPanel = new Panel($('#drawer'), {
+    id: 'settings', handle: $('#drawerBar'), min: [340, 260], ...panelStore('settings'),
+    onClose: () => { recording = null; document.activeElement?.blur?.(); }
   });
-
-  /* --- telecamera --- */
-  const stopCam = () => { camStream?.getTracks().forEach(t => t.stop()); camStream = null; preview.srcObject = null; };
-  const showCam = async () => {
-    stopCam();
-    const st = S.get();
-    camPane.hidden = st.recMode !== 'video';
-    if (st.recMode !== 'video') return;
-    if (!(await ensureCamAccess())) { camInfo.textContent = tr('Telecamera non autorizzata: consenti l’accesso dal lucchetto nella barra dell’indirizzo.'); return; }
-    await drawCams();
-    try {
-      const opened = await openCam(st.camDevice, st.camRes, st.camFps);
-      if (!alive || S.get().recMode !== 'video') { opened.stream.getTracks().forEach(t => t.stop()); return; }
-      camStream = opened.stream;
-      preview.srcObject = camStream;
-      preview.classList.toggle('mirror', !!st.camMirror);
-      preview.play().catch(() => {});
-      const v = camStream.getVideoTracks()[0].getSettings();
-      camInfo.textContent = (opened.fellBack ? tr('La telecamera scelta non è collegata: sto usando quella predefinita.') + ' ' : '') +
-        tr('La telecamera fornisce {w} × {h} a {f} fotogrammi al secondo.', { w: v.width || '?', h: v.height || '?', f: Math.round(v.frameRate || 0) });
-    } catch (err) { camInfo.textContent = tr('Telecamera non disponibile: {e}', { e: err.message || err.name }); }
-  };
-  const drawCams = async () => {
-    const cams = await listCams(), cur = S.get().camDevice, row = rowOf('cam', cur);
-    const rows = [row('', tr('Telecamera predefinita')), ...cams.map((c, i) => row(c.deviceId, c.label || tr('Telecamera {n}', { n: i + 1 })))];
-    if (cur && !cams.some(c => c.deviceId === cur)) rows.push(row(cur, S.get().camDeviceLabel || tr('Telecamera scelta'), tr('non collegata')));
-    camList.replaceChildren(...rows);
-  };
-  camList.addEventListener('change', e => {
-    const id = e.target.value;
-    S.set({ camDevice: id, camDeviceLabel: id ? e.target.closest('.mic-row').querySelector('span').textContent : '' });
-    showCam();
+  mixerPanel = new Panel($('#mixerPanel'), {
+    id: 'mixer', handle: $('#mixerPanel > header'), min: [300, 200], ...panelStore('mixer'),
+    onOpen: () => { connectMixer(); drawMixer(); cancelAnimationFrame(mixRaf); mixRaf = requestAnimationFrame(mixTick); },
+    onClose: () => { cancelAnimationFrame(mixRaf); mixer.release('panel'); mixUi = null; document.activeElement?.blur?.(); }
   });
-  const pick = (key, options, num) => {
-    const sel = el('select', {}, options.map(o => (Array.isArray(o) ? el('option', { value: o[0], text: o[1] }) : el('option', { value: o, raw: String(o) }))));
-    sel.value = S.get()[key];
-    sel.addEventListener('change', () => { S.set({ [key]: num ? Number(sel.value) : sel.value }); showCam(); });
-    return sel;
-  };
-  const check = (key, label, after) => {
-    const input = el('input', { type: 'checkbox', ...(S.get()[key] === true || S.get()[key] === 'video' ? { checked: true } : {}) });
-    input.addEventListener('change', () => after(input.checked));
+  $('#mixerClose').onclick = () => mixerPanel.close();
+  $('#mixerCfg').onclick = mixerConfigDialog;
+  $('#mixerLayout').onclick = () => layoutDialog();
+  mixer.onChange = () => { if (mixerPanel.isOpen) drawMixer(); };
+  S.onChange((s, patch) => {
+    if (!mixerPanel.isOpen) return;
+    if (MIX_STRUCT.some(k => k in patch)) { connectMixer(); drawMixer(); } else syncMixer();
+  });
+  navigator.mediaDevices?.addEventListener?.('devicechange', () => { if (mixerPanel.isOpen) drawMixer(); });
+  // dopo una scelta da un menu il fuoco torna al prompter, così i tasti continuano a comandarlo
+  $('#mixerBody').addEventListener('change', e => { if (prompter.active && e.target.tagName === 'SELECT') e.target.blur(); });
+}
+
+function openMixer() { mixerPanel.open(); }
+
+function connectMixer() {
+  mixErr = '';
+  mixer.use('panel', mixConfig(S.get())).then(() => mixer.apply(S.get()), err => {
+    mixErr = err.name === 'NotAllowedError' ? tr('Microfono o webcam non autorizzati: consenti l’accesso dal lucchetto nella barra dell’indirizzo.')
+      : tr('Dispositivi non disponibili: {e}', { e: err.message || err.name });
+    if (mixerPanel.isOpen) drawMixer();
+  });
+}
+
+const fmtDb = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v) + ' dB';
+
+async function drawMixer() {
+  const seq = ++mixSeq;
+  const [mics, cams] = await Promise.all([listMics(), listCams()]);
+  if (seq !== mixSeq || !mixerPanel.isOpen) return;
+  const s = S.get(), f = k => mixHas(s, k), recOn = prompter.recorder.active, body = $('#mixerBody');
+  const ui = { strips: [], sync: [] };
+  const lock = recOn ? { disabled: true, title: tr('Non si cambia durante la registrazione') } : {};
+  const check = (on, label, change, attrs = {}) => {
+    const input = el('input', { type: 'checkbox', ...(on ? { checked: true } : {}), ...attrs });
+    input.addEventListener('change', () => change(input.checked));
     return el('label', { class: 'fld check' }, input, el('span', { text: label }));
   };
-  camPane.append(camList, preview,
-    el('div', { class: 'cam-opts' },
-      el('label', {}, tr('Risoluzione'), pick('camRes', RES_OPTIONS)),
-      el('label', {}, tr('Fotogrammi al secondo'), pick('camFps', FPS_OPTIONS, true))),
-    camInfo,
-    check('camWav', 'Salva anche l’audio in un file WAV separato', v => S.set({ camWav: v })),
-    el('p', { class: 'note', text: 'Il WAV viene allineato all’audio del filmato e porta lo stesso nome. A 1080p il filmato occupa circa 60 MB al minuto.' }));
-
-  const onDevices = () => { drawMics(); if (S.get().recMode === 'video') drawCams(); };
-  navigator.mediaDevices?.addEventListener('devicechange', onDevices);
-  const tick = () => {
-    if (!alive) return;
-    if (meter) {
-      const now = performance.now(), m = meter.read();
-      if (m.peak > peakHold || now - heldAt > 1200) { peakHold = m.peak; heldAt = now; }
-      if (m.peak > loud || now - loudAt > 2500) { loud = m.peak; loudAt = now; }
-      bar.style.clipPath = `inset(0 ${(100 - meterPos(m.rms + 6) * 100).toFixed(1)}% 0 0)`;
-      hold.style.left = (meterPos(peakHold) * 100).toFixed(1) + '%';
-      const kind = loud > -2 ? 'hot' : loud < -28 ? 'low' : 'good';
-      verdict.className = 'mic-verdict ' + kind;
-      verdict.textContent = tr(kind === 'hot' ? 'Troppo forte: il segnale distorce. Allontanati o abbassa il guadagno del microfono.'
-        : kind === 'low' ? 'Livello basso: parla, oppure avvicinati o alza il guadagno del microfono.' : 'Livello buono.');
-    }
-    requestAnimationFrame(tick);
+  const select = (value, options, change, attrs = {}) => {
+    const sel = el('select', attrs, options.map(([v, l, raw]) => el('option', { value: v, ...(raw ? { raw: l } : { text: l }) })));
+    sel.value = value;
+    if (sel.value !== String(value)) sel.value = options[0][0];
+    sel.addEventListener('change', () => change(sel.value));
+    return sel;
   };
+  const strip = i => {
+    const n = i + 1, inp = mixer.inputs[i], st = { i };
+    const devKey = i ? 'mic2Device' : 'recDevice', labKey = devKey + 'Label';
+    const opts = [['', i ? 'Il primo altro microfono collegato' : 'Microfono predefinito del sistema'], ...mics.map((m, k) => [m.deviceId, m.label || tr('Microfono {n}', { n: k + 1 }), true])];
+    if (s[devKey] && !mics.some(m => m.deviceId === s[devKey])) opts.push([s[devKey], (s[labKey] || tr('Microfono scelto')) + ' · ' + tr('non collegato'), true]);
+    const node = el('section', { class: 'strip' },
+      el('h3', {}, el('span', { text: i ? 'Microfono 2' : 'Microfono 1' }), inp && el('small', { raw: inp.label + (mixer.split ? ' · ' + tr(i ? 'canale destro' : 'canale sinistro') : '') })),
+      f('devices') && select(s[devKey], opts, v => S.set({ [devKey]: v, [labKey]: mics.find(m => m.deviceId === v)?.label || '' }), { class: 'wide', ...lock }),
+      f('meter') && el('div', { class: 'meter' }, st.bar = el('i'), st.hold = el('b')),
+      (f('gain') || f('mute')) && el('div', { class: 'strip-row' },
+        f('gain') && (st.gain = el('input', { type: 'range', min: -24, max: 24, step: 1, 'aria-label': tr('Guadagno'), title: tr('Guadagno: doppio clic per tornare a 0 dB') })),
+        f('gain') && (st.gainVal = el('b', { class: 'gain-val' })),
+        f('mute') && (st.mute = el('button', { class: 'btn small mute', type: 'button', text: 'Muto' }))));
+    if (st.gain) {
+      st.gain.addEventListener('input', () => S.set({ ['gain' + n]: Number(st.gain.value) }));
+      st.gain.addEventListener('dblclick', () => S.set({ ['gain' + n]: 0 }));
+    }
+    if (st.mute) st.mute.onclick = () => { S.set({ ['mute' + n]: !S.get()['mute' + n] }); st.mute.blur(); };
+    Object.assign(st, { peak: -100, heldAt: 0 });
+    ui.strips.push(st);
+    return node;
+  };
+  const parts = [];
+  if (mixErr) parts.push(el('p', { class: 'mic-verdict hot', raw: mixErr }));
+  if (s.workMode === 'read') {
+    parts.push(el('p', { class: 'note', text: 'La disposizione attuale è «solo lettura»: i comandi di registrazione sono nascosti nel prompter.' }),
+      el('button', { class: 'btn small', type: 'button', text: 'Attiva la registrazione audio', onclick: () => S.set({ workMode: 'audio', recMode: 'audio' }) }));
+  }
+  parts.push(strip(0));
+  const two = f('second') && s.mic2On;
+  if (two && (mixer.inputs.length > 1 || !mixer.open)) parts.push(strip(1));
+  if (f('meter')) parts.push(el('div', { class: 'meter-scale' }, ['−60', '−48', '−36', '−24', '−12', '0 dB'].map(t => el('span', { raw: t }))), ui.verdict = el('p', { class: 'mic-verdict' }));
+  if (f('second')) {
+    parts.push(check(s.mic2On, 'Usa un secondo microfono', v => S.set({ mic2On: v }), lock));
+    if (two && mixer.open && mixer.noSecond) parts.push(el('p', { class: 'mic-verdict low', text: 'Non trovo un secondo microfono collegato.' }));
+    if (two) parts.push(el('label', { class: 'fld' }, el('span', { text: 'Tracce' }),
+      select(s.micSplit ? 'split' : 'mix', [['split', 'Separate: 1 a sinistra, 2 a destra'], ['mix', 'Mescolate in una sola']], v => S.set({ micSplit: v === 'split' }), lock)));
+  }
+  if (f('monitor')) {
+    const vol = el('input', { type: 'range', min: 0, max: 1, step: 0.05, 'aria-label': tr('Volume dell’ascolto') });
+    vol.addEventListener('input', () => S.set({ monitorVol: Number(vol.value) }));
+    ui.sync.push(st => { vol.value = st.monitorVol; vol.disabled = !st.monitor; });
+    parts.push(el('section', { class: 'strip' }, check(s.monitor, 'Ascolto in cuffia', v => S.set({ monitor: v })), vol,
+      el('p', { class: 'note', text: 'Usa le cuffie: con le casse il microfono riprende il proprio suono e fischia.' })));
+  }
+  if (f('camera') && s.workMode !== 'read') {
+    const video = s.recMode === 'video';
+    const cam = [check(video, 'Registra anche il video', v => S.set({ recMode: v ? 'video' : 'audio', workMode: v ? 'video' : 'audio' }), lock)];
+    if (video) {
+      const opts = [['', 'Telecamera predefinita'], ...cams.map((c, k) => [c.deviceId, c.label || tr('Telecamera {n}', { n: k + 1 }), true])];
+      if (s.camDevice && !cams.some(c => c.deviceId === s.camDevice)) opts.push([s.camDevice, (s.camDeviceLabel || tr('Telecamera scelta')) + ' · ' + tr('non collegata'), true]);
+      const preview = el('video', { class: 'cam-preview' + (s.camMirror ? ' mirror' : ''), muted: true, playsinline: true });
+      preview.muted = true;
+      if (mixer.camStream) { preview.srcObject = mixer.camStream; preview.play().catch(() => {}); }
+      const v = mixer.videoInfo;
+      cam.push(select(s.camDevice, opts, id => S.set({ camDevice: id, camDeviceLabel: cams.find(c => c.deviceId === id)?.label || '' }), { class: 'wide', ...lock }),
+        preview,
+        el('div', { class: 'cam-opts' },
+          el('label', {}, tr('Risoluzione'), select(s.camRes, RES_OPTIONS, r => S.set({ camRes: r }), lock)),
+          el('label', {}, tr('Fotogrammi al secondo'), select(s.camFps, FPS_OPTIONS.map(x => [x, String(x), true]), r => S.set({ camFps: Number(r) }), lock))),
+        v && el('p', { class: 'note', raw: (mixer.camFell ? tr('La telecamera scelta non è collegata: sto usando quella predefinita.') + ' ' : '') +
+          tr('La telecamera fornisce {w} × {h} a {f} fotogrammi al secondo.', { w: v.width || '?', h: v.height || '?', f: Math.round(v.frameRate || 0) }) }),
+        check(s.camWav, 'Salva anche l’audio in un file WAV separato', x => S.set({ camWav: x }), lock));
+    }
+    parts.push(el('section', { class: 'strip' }, el('h3', {}, el('span', { text: 'Telecamera' })), cam));
+  }
+  ui.info = el('small', { class: 'mix-info' });
+  ui.rec = prompter.active && s.workMode !== 'read' ? el('button', { class: 'btn small rec-btn', type: 'button', onclick: e => { e.target.blur(); prompter.toggleRecording(); } }) : null;
+  parts.push(el('div', { class: 'mix-foot' }, ui.info, ui.rec));
+  const scroll = body.scrollTop;
+  body.replaceChildren(...parts.filter(Boolean));
+  body.scrollTop = scroll;
+  mixUi = ui;
+  syncMixer();
+}
 
-  const granted = await ensureMicAccess();
-  await drawMics();
-  if (granted) listenMic();
-  else { verdict.className = 'mic-verdict hot'; verdict.textContent = tr('Microfono non autorizzato: consenti l’accesso dal lucchetto nella barra dell’indirizzo.'); }
-  showCam();
-  requestAnimationFrame(tick);
-  await dialog({
-    title: 'Microfono e telecamera', wide: true, huge: true,
-    body: el('div', { class: 'devices' },
-      el('div', {},
-        el('h3', { text: 'Microfono' }),
-        el('p', { class: 'note', text: 'Vale per la registrazione e per la modalità «Scorre mentre parlo». Parla come farai in registrazione per controllare il livello.' }),
-        micList,
-        el('div', { class: 'meter' }, bar, hold),
-        el('div', { class: 'meter-scale' }, ['−60', '−48', '−36', '−24', '−12', '0 dB'].map(t => el('span', { raw: t }))),
-        verdict, details,
-        el('p', { class: 'note', text: 'Il livello ideale ha i picchi nella zona gialla, tra −12 e −6 dB, senza toccare il rosso. Lo scorrimento che segue le parole usa invece il microfono predefinito del sistema: per cambiarlo, scegli il dispositivo di ingresso predefinito nelle impostazioni audio di Windows.' })),
-      el('div', {},
-        el('h3', { text: 'Telecamera' }),
-        check('recMode', 'Registra anche il video', v => { S.set({ recMode: v ? 'video' : 'audio' }); showCam(); }),
-        camPane)),
-    buttons: [{ label: 'Chiudi', value: true, kind: 'primary' }]
+// valori che cambiano senza ridisegnare il pannello
+function syncMixer() {
+  if (!mixUi) return;
+  const s = S.get();
+  for (const st of mixUi.strips) {
+    const n = st.i + 1;
+    if (st.gain) { st.gain.value = s['gain' + n] || 0; st.gainVal.textContent = fmtDb(s['gain' + n] || 0); }
+    if (st.mute) st.mute.classList.toggle('on', !!s['mute' + n]);
+  }
+  mixUi.sync.forEach(fn => fn(s));
+}
+
+function mixTick() {
+  if (!mixerPanel.isOpen) return;
+  mixRaf = requestAnimationFrame(mixTick);
+  const ui = mixUi;
+  if (!ui) return;
+  const now = performance.now();
+  let loud = -100, live = false;
+  for (const st of ui.strips) {
+    if (!st.bar || !mixer.inputs[st.i]) continue;
+    const m = mixer.level(st.i);
+    if (m.peak > st.peak || now - st.heldAt > 1200) { st.peak = m.peak; st.heldAt = now; }
+    st.bar.style.clipPath = `inset(0 ${(100 - meterPos(m.rms + 6) * 100).toFixed(1)}% 0 0)`;
+    st.hold.style.left = (meterPos(st.peak) * 100).toFixed(1) + '%';
+    st.bar.parentElement.classList.toggle('muted', !!m.muted);
+    if (!m.muted) { loud = Math.max(loud, st.peak); live = true; }
+  }
+  if (ui.verdict) {
+    if (now - (ui.loudAt || 0) > 2500 || loud > (ui.loud ?? -100)) { ui.loud = loud; ui.loudAt = now; }
+    const kind = !mixer.open ? '' : !live ? 'low' : ui.loud > -2 ? 'hot' : ui.loud < -28 ? 'low' : 'good';
+    const text = !mixer.open ? '' : !live ? tr('Microfoni in muto: non si registra alcun suono.') : tr(kind === 'hot' ? 'Troppo forte: il segnale distorce. Allontanati o abbassa il guadagno del microfono.'
+      : kind === 'low' ? 'Livello basso: parla, oppure avvicinati o alza il guadagno del microfono.' : 'Livello buono.');
+    if (ui.verdict.textContent !== text) { ui.verdict.className = 'mic-verdict ' + kind; ui.verdict.textContent = text; }
+  }
+  const info = mixer.open ? `${mixer.ctx.sampleRate} Hz · ${tr(mixer.split ? 'due canali separati' : mixer.channels > 1 ? 'stereo' : 'mono')}` : '';
+  if (ui.info.textContent !== info) ui.info.textContent = info;
+  if (ui.rec) {
+    const on = prompter.recorder.active;
+    const label = on ? '■ ' + tr('Ferma') + ' · ' + fmtTime(prompter.recorder.elapsed) : '● ' + tr('Registra');
+    if (ui.rec.textContent !== label) { ui.rec.textContent = label; ui.rec.classList.toggle('on', on); }
+  }
+}
+
+// Configuratore del mixer: quali funzioni servono. Quelle escluse spariscono dal pannello e non agiscono.
+async function mixerConfigDialog() {
+  const cur = { ...FEATURE_DEFAULTS, ...(S.get().mixFeatures || {}) };
+  const rows = FEATURES.map(([id, name, desc]) => {
+    const input = el('input', { type: 'checkbox', ...(cur[id] ? { checked: true } : {}) });
+    input.addEventListener('change', () => { cur[id] = input.checked; });
+    return el('label', { class: 'feat' }, input, el('span', {}, el('b', { text: name }), el('small', { text: desc })));
   });
-  alive = false;
-  navigator.mediaDevices?.removeEventListener('devicechange', onDevices);
-  stopMic(); stopCam();
+  const ok = await dialog({
+    title: 'Configura il mixer', wide: true,
+    body: el('div', {}, el('p', { text: 'Scegli le funzioni che ti servono: il pannello mostra solo quelle. Una funzione esclusa non agisce (guadagno a 0 dB, nessun muto, niente ascolto, un solo microfono).' }), el('div', { class: 'feats' }, rows)),
+    buttons: [{ label: 'Annulla', value: null }, { label: 'Applica', value: true, kind: 'primary' }]
+  });
+  if (ok) S.set({ mixFeatures: cur });
 }
 
 // Un microfono o una telecamera collegati o scollegati mentre l'app è aperta vengono segnalati.
@@ -864,14 +939,14 @@ function watchDevices() {
         const added = devs.filter(d => !k.known.has(d.deviceId) && d.label);
         const chosen = S.get()[k.key];
         if (chosen && k.known.has(chosen) && !now.has(chosen)) toast(tr(k.gone), 'err', 7000);
-        else if (added.length && !$('#dlg').open) {
+        else if (added.length && !$('#dlg').open && !prompter.recorder.active) {
           const d = added[0], id = 'devToast-' + k.key;
           const adopt = () => S.set({ [k.key]: d.deviceId, [k.label]: d.label });
           $('#' + id)?.remove();
           $('#toasts').append(el('div', { class: 'toast action', id },
             el('span', { raw: tr(k.fresh, { n: d.label }) }),
             el('button', { class: 'btn small primary', text: k.use, onclick: e => { adopt(); e.target.closest('.toast').remove(); toast(tr(k.used, { n: d.label })); } }),
-            el('button', { class: 'btn small', text: 'Prova…', onclick: e => { e.target.closest('.toast').remove(); adopt(); micDialog(); } }),
+            el('button', { class: 'btn small', text: 'Prova…', onclick: e => { e.target.closest('.toast').remove(); adopt(); openMixer(); } }),
             el('button', { class: 'btn small', text: 'No', onclick: e => e.target.closest('.toast').remove() })));
           setTimeout(() => $('#' + id)?.remove(), 15000);
         }
@@ -879,6 +954,210 @@ function watchDevices() {
       k.known = now;
     }
   });
+}
+
+/* ================= Disposizioni ================= */
+// Una disposizione dice che cosa si fa (leggere, registrare audio, registrare audio e video), su quanti schermi,
+// quali pannelli si aprono con il prompter e dove stanno. Si salva con un nome e si condivide come file.
+const LAYOUT_KEYS = ['workMode', 'recMode', 'screens', 'autoOutput', 'autoFullscreen', 'reserveRight', 'panels', 'camShow', 'camBox', 'camMirror',
+  'mixFeatures', 'mic2On', 'micSplit', 'monitor', 'recFormat', 'camWav', 'camRes', 'camFps'];
+const LAYOUT_DEVICES = [['recDevice', 'recDeviceLabel', listMics], ['mic2Device', 'mic2DeviceLabel', listMics], ['camDevice', 'camDeviceLabel', listCams]];
+const WORK_MODES = [['read', 'Solo lettura'], ['audio', 'Registro l’audio'], ['video', 'Registro audio e video']];
+
+function suggestLayout(mode, screens) {
+  const two = screens === 2, rec = mode !== 'read', s = S.get();
+  const w = two ? 0.38 : 0.27, x = 1 - w - 0.01;
+  return {
+    workMode: mode, recMode: mode === 'video' ? 'video' : 'audio', screens, autoOutput: two, autoFullscreen: !two,
+    reserveRight: rec ? Math.round((w + 0.02) * 100) : 0,
+    panels: {
+      settings: { x: 0.01, y: 0.03, w: two ? 0.3 : 0.27, h: 0.84, open: false },
+      mixer: { x, y: 0.03, w, h: mode === 'video' ? 0.84 : 0.52, open: rec }
+    },
+    camShow: false, camBox: s.camBox, camMirror: s.camMirror,
+    mixFeatures: { ...FEATURE_DEFAULTS, ...(s.mixFeatures || {}), camera: mode === 'video' },
+    mic2On: s.mic2On, micSplit: s.micSplit, monitor: s.monitor, recFormat: s.recFormat, camWav: s.camWav, camRes: s.camRes, camFps: s.camFps
+  };
+}
+
+function describeLayout(d) {
+  const out = [];
+  out.push(d.workMode === 'read' ? 'Nel prompter restano solo i comandi di lettura: registrazione e mixer sono nascosti.'
+    : d.workMode === 'video' ? 'Il tasto R registra audio e video; nel mixer ci sono telecamera e anteprima.' : 'Il tasto R registra l’audio; nel mixer ci sono livello, guadagno e muto.');
+  if (d.autoOutput) out.push('All’avvio il testo si apre sul secondo schermo, a tutto schermo; questo schermo diventa il banco dei comandi.');
+  else out.push(d.autoFullscreen ? 'Il prompter si apre a schermo intero su questo schermo.' : 'Il prompter si apre in finestra su questo schermo.');
+  const open = ['mixer', 'settings'].filter(k => d.panels?.[k]?.open);
+  if (open.length) out.push(open.length === 2 ? 'Mixer e impostazioni si aprono insieme al prompter, nelle posizioni del disegno.' : open[0] === 'mixer' ? 'Il mixer si apre insieme al prompter, nella posizione del disegno.' : 'Le impostazioni si aprono insieme al prompter, nella posizione del disegno.');
+  if (d.reserveRight) out.push(tr('Il testo lascia libero il {n}% a destra, così i pannelli non lo coprono.', { n: d.reserveRight }));
+  if (d.workMode === 'video' && d.camShow) out.push('Durante la registrazione compare l’anteprima della telecamera.');
+  return out.map(t => el('li', { raw: tr(t) }));
+}
+
+// disegno in piccolo della disposizione
+function layoutSketch(d) {
+  const s = S.get(), box = (cls, g, label) => el('div', { class: 'lay-box ' + cls, style: `left:${g.x * 100}%;top:${g.y * 100}%;width:${g.w * 100}%;height:${g.h * 100}%` }, label && el('span', { text: label }));
+  const text = right => el('div', { class: 'lay-text', style: `left:${s.marginLeft}%;right:${right}%` });
+  const main = el('div', { class: 'lay-screen' }, text(s.marginRight + (d.reserveRight || 0)), el('div', { class: 'lay-hud' }));
+  if (d.workMode === 'video' && d.camShow) main.append(box('cam', { ...d.camBox, h: (d.camBox.w || 0.15) * 1.0 }, 'Telecamera'));
+  if (d.panels?.settings?.open) main.append(box('panel', d.panels.settings, 'Impostazioni'));
+  if (d.panels?.mixer?.open) main.append(box('panel mix', d.panels.mixer, 'Mixer'));
+  const screens = [el('figure', {}, main, el('figcaption', { text: d.autoOutput ? 'Schermo 1: comandi' : 'Schermo' }))];
+  if (d.autoOutput) screens.push(el('figure', {}, el('div', { class: 'lay-screen' }, text(s.marginRight)), el('figcaption', { text: 'Schermo 2: solo testo' })));
+  return el('div', { class: 'lay-sketch' }, screens);
+}
+
+function captureLayout(withLook) {
+  const s = S.get(), data = {};
+  for (const k of LAYOUT_KEYS) data[k] = structuredClone(s[k]);
+  // i pannelli aperti adesso sono quelli che si riapriranno
+  if (prompter.active) for (const [id, p] of [['settings', settingsPanel], ['mixer', mixerPanel]]) data.panels[id] = { ...panelStore(id).get(), open: p.isOpen };
+  data.devices = Object.fromEntries(LAYOUT_DEVICES.map(([k, l]) => [k, s[k] ? s[l] : '']));
+  if (withLook) data.look = Object.fromEntries(S.LOOK_KEYS.map(k => [k, s[k]]));
+  return data;
+}
+
+// Accetta solo le voci previste e del tipo giusto: un file ricevuto da altri non deve poter scrivere altro.
+function cleanLayout(data) {
+  if (!data || typeof data !== 'object') return null;
+  const D = S.DEFAULTS, out = {};
+  const same = (a, b) => typeof a === typeof b && Array.isArray(a) === Array.isArray(b);
+  for (const k of LAYOUT_KEYS) if (k in data && same(data[k], D[k])) out[k] = data[k];
+  if (!['read', 'audio', 'video'].includes(out.workMode)) return null;
+  const num = (v, lo, hi, def) => (typeof v === 'number' && isFinite(v) ? clamp(v, lo, hi) : def);
+  if (out.panels) {
+    out.panels = Object.fromEntries(['settings', 'mixer'].map(id => {
+      const g = out.panels[id] || {}, d = D.panels[id];
+      return [id, { x: num(g.x, 0, 1, d.x), y: num(g.y, 0, 1, d.y), w: num(g.w, 0.1, 1, d.w), h: num(g.h, 0.1, 1, d.h), open: !!g.open }];
+    }));
+  }
+  if (out.camBox) out.camBox = { x: num(out.camBox.x, 0, 1, 0.83), y: num(out.camBox.y, 0, 1, 0.66), w: num(out.camBox.w, 0.08, 0.7, 0.15) };
+  if (out.mixFeatures) out.mixFeatures = Object.fromEntries(FEATURES.map(([id]) => [id, out.mixFeatures[id] !== false && (out.mixFeatures[id] === true || FEATURE_DEFAULTS[id])]));
+  if ('reserveRight' in out) out.reserveRight = num(out.reserveRight, 0, 60, 0);
+  out.screens = out.screens === 2 ? 2 : 1;
+  if (data.devices && typeof data.devices === 'object') out.devices = Object.fromEntries(LAYOUT_DEVICES.map(([k]) => [k, String(data.devices[k] || '').slice(0, 200)]));
+  if (data.look && typeof data.look === 'object') {
+    out.look = {};
+    for (const k of S.LOOK_KEYS) if (k in data.look && same(data.look[k], D[k])) out.look[k] = data.look[k];
+  }
+  return out;
+}
+
+async function applyLayout(data, name = '') {
+  const patch = { layoutName: name };
+  for (const k of LAYOUT_KEYS) if (k in data) patch[k] = structuredClone(data[k]);
+  if (data.look) Object.assign(patch, data.look);
+  // i dispositivi si ritrovano per nome: su un altro PC, o se non sono collegati, restano quelli attuali
+  const missingDev = [];
+  for (const [k, l, list] of LAYOUT_DEVICES) {
+    const want = data.devices?.[k];
+    if (!want) continue;
+    const found = (await list()).find(d => d.label === want);
+    if (found) { patch[k] = found.deviceId; patch[l] = found.label; } else missingDev.push(want);
+  }
+  S.set(patch);
+  if (prompter.active) {
+    showLayoutPanels();
+    if (patch.autoOutput && !prompter.output) prompter.toggleOutput();
+  }
+  toast(name ? tr('Disposizione «{n}» applicata.', { n: name }) : tr('Disposizione applicata.'));
+  if (missingDev.length) toast(tr('Dispositivi non collegati, lasciati quelli attuali: {n}', { n: missingDev.join(', ') }), 'err', 8000);
+}
+
+// apre o chiude i pannelli come dice la disposizione in uso
+function showLayoutPanels() {
+  for (const [id, p] of [['settings', settingsPanel], ['mixer', mixerPanel]]) {
+    const g = panelStore(id).get();
+    if (g.open && !(id === 'mixer' && S.get().workMode === 'read')) { if (p.isOpen) p.place(); else if (id === 'settings') toggleDrawer(); else p.open(); } else p.close();
+  }
+}
+
+async function layoutDialog() {
+  const s = S.get();
+  const extended = !!window.screen?.isExtended;
+  const pick = { mode: s.workMode, screens: extended ? 2 : s.screens || 1 };
+  const sketch = el('div'), notes = el('ul', { class: 'lay-notes' });
+  const close = v => { $('#dlg').close(); return v; };
+  const redraw = () => { const d = suggestLayout(pick.mode, pick.screens); sketch.replaceChildren(layoutSketch(d)); notes.replaceChildren(...describeLayout(d)); };
+  const radios = (name, options, key) => el('div', { class: 'seg' }, options.map(([v, label]) => {
+    const input = el('input', { type: 'radio', name, value: v, ...(pick[key] === v ? { checked: true } : {}) });
+    input.addEventListener('change', () => { pick[key] = v; redraw(); });
+    return el('label', {}, input, el('span', { text: label }));
+  }));
+  let after = null;
+  const saved = s.layouts || [];
+  const list = saved.length ? saved.map((l, i) => el('div', { class: 'lay-row' + (l.name === s.layoutName ? ' on' : '') },
+    el('b', { raw: l.name }),
+    el('small', { raw: tr(WORK_MODES.find(m => m[0] === l.data.workMode)?.[1] || '') + ' · ' + tr(l.data.screens === 2 ? 'due schermi' : 'uno schermo') }),
+    el('button', { class: 'btn small primary', type: 'button', text: 'Applica', onclick: () => { after = () => applyLayout(l.data, l.name); close(); } }),
+    el('button', { class: 'btn small', type: 'button', text: 'Aggiorna', title: 'Sostituisci con la disposizione attuale', onclick: () => { after = () => saveLayout(l.name, !!l.data.look); close(); } }),
+    el('button', { class: 'btn small', type: 'button', text: 'Condividi', title: 'Scarica il file da passare a un altro PC o a un’altra persona', onclick: () => shareLayout(l) }),
+    el('button', { class: 'btn small', type: 'button', text: 'Elimina', onclick: () => { after = async () => { S.set({ layouts: S.get().layouts.filter((_, k) => k !== i) }); layoutDialog(); }; close(); } })))
+    : [el('p', { class: 'note', text: 'Nessuna disposizione salvata. Sistema pannelli e opzioni come preferisci, poi salva con un nome: per esempio «Studio di casa» o «Lavoro».' })];
+  redraw();
+  const dlgDone = dialog({
+    title: 'Disposizioni', wide: true, huge: true,
+    body: el('div', { class: 'layouts' },
+      el('div', {},
+        el('h3', { text: 'Suggeriscimi una disposizione' }),
+        el('p', { class: 'note', text: 'Di’ che cosa fai e su quanti schermi: Gobbo propone dove mettere testo, mixer e pannelli. Poi puoi spostare tutto e salvare.' }),
+        el('label', { class: 'lay-q', text: 'Che cosa fai' }), radios('laymode', WORK_MODES, 'mode'),
+        el('label', { class: 'lay-q', text: 'Schermi' }), radios('layscr', [[1, 'Uno schermo'], [2, 'Due schermi']], 'screens'),
+        extended && el('p', { class: 'note', text: 'È collegato un secondo schermo.' }),
+        sketch, notes,
+        el('button', { class: 'btn primary', type: 'button', text: 'Applica questa disposizione', onclick: () => { after = () => applyLayout(suggestLayout(pick.mode, pick.screens)); close(); } })),
+      el('div', {},
+        el('h3', { text: 'Le mie disposizioni' }),
+        el('div', { class: 'lay-list' }, list),
+        el('div', { class: 'lay-actions' },
+          el('button', { class: 'btn small', type: 'button', text: 'Salva la disposizione attuale…', onclick: () => { after = () => saveLayout(); close(); } }),
+          el('button', { class: 'btn small', type: 'button', text: 'Importa da file…', onclick: () => { close(); $('#layoutInput').click(); } })),
+        el('p', { class: 'note', text: 'Una disposizione ricorda: che cosa registri, quanti schermi, quali pannelli si aprono e dove, l’anteprima della telecamera, le funzioni del mixer e i nomi di microfoni e telecamera. Gli script e i tasti non ne fanno parte.' }))),
+    buttons: [{ label: 'Chiudi', value: null }]
+  });
+  await dlgDone;
+  if (after) await after();
+}
+
+async function saveLayout(fixedName, look) {
+  let name = fixedName, withLook = !!look;
+  if (!name) {
+    const input = el('input', { type: 'checkbox' });
+    const field = el('input', { type: 'text', value: S.get().layoutName || '', placeholder: tr('es. Studio di casa') });
+    const ok = await dialog({
+      title: 'Salva la disposizione',
+      body: el('div', {}, el('p', { text: 'Dalle un nome che riconoscerai: per esempio «Teleprompter 1», «Studio di casa», «Lavoro».' }), field,
+        el('label', { class: 'fld check' }, input, el('span', { text: 'Includi anche carattere, colori e margini' }))),
+      buttons: [{ label: 'Annulla', value: null }, { label: 'Salva', value: true, kind: 'primary' }]
+    });
+    name = ok ? field.value.trim().slice(0, 60) : '';
+    withLook = input.checked;
+    if (!name) { if (ok) toast('Serve un nome per salvare la disposizione.', 'err'); return layoutDialog(); }
+  }
+  const layouts = (S.get().layouts || []).filter(l => l.name !== name);
+  layouts.push({ name, data: captureLayout(withLook) });
+  layouts.sort((a, b) => a.name.localeCompare(b.name));
+  S.set({ layouts, layoutName: name });
+  toast(tr('Disposizione «{n}» salvata.', { n: name }));
+  layoutDialog();
+}
+
+function shareLayout(l) {
+  download(`${safeFilename(l.name)}.gobbo-disposizione.json`, JSON.stringify({ app: 'gobbo', kind: 'layout', version: 1, name: l.name, data: l.data }, null, 1), 'application/json');
+  toast('File della disposizione scaricato: chi lo riceve lo apre da Disposizioni › Importa da file.', '', 7000);
+}
+
+async function importLayout(file) {
+  let obj = null;
+  try { obj = JSON.parse(await file.text()); } catch { /* non è JSON */ }
+  const data = obj && obj.app === 'gobbo' && obj.kind === 'layout' ? cleanLayout(obj.data) : null;
+  if (!data) { toast('Il file non è una disposizione di Gobbo.', 'err'); return; }
+  let name = String(obj.name || file.name.replace(/\.gobbo-disposizione\.json$|\.json$/i, '')).trim().slice(0, 60) || tr('Disposizione importata');
+  const names = new Set((S.get().layouts || []).map(l => l.name));
+  if (names.has(name)) { let n = 2; while (names.has(`${name} (${n})`)) n++; name = `${name} (${n})`; }
+  const layouts = [...(S.get().layouts || []), { name, data }].sort((a, b) => a.name.localeCompare(b.name));
+  S.set({ layouts });
+  toast(tr('Disposizione «{n}» importata: la trovi in «Le mie disposizioni».', { n: name }), '', 6000);
+  layoutDialog();
 }
 
 /* ================= Pedali e controller ================= */
@@ -891,7 +1170,7 @@ function initPads() {
       const action = S.padAction(i);
       if (!action) return;
       if (!prompter.active) { if (!repeat && action === 'toggle') openPrompter({ fullscreen: false }); return; }
-      if (action === 'exit' && !$('#drawer').hidden) { closeDrawer(); return; }
+      if (action === 'exit' && topPanel()) { topPanel().close(); return; }
       prompter.action(action, { repeat });
     },
     onAxis: (v, dt) => { if (prompter.active) prompter.moveBy(v * 900 * dt, false); }
@@ -977,7 +1256,8 @@ const SCHEMA = {
     { k: 'recStereo', t: 'check', label: 'Registra in stereo (se il microfono lo consente)' },
     { k: 'recDevice', t: 'mic', label: 'Microfono' },
     { k: 'camDevice', t: 'mic', kind: 'cam', label: 'Telecamera' },
-    { t: 'button', label: 'Scegli e prova microfono e telecamera…', run: () => micDialog() },
+    { t: 'button', label: 'Apri il mixer: microfoni, livelli e telecamera (tasto X)', run: () => openMixer() },
+    { t: 'button', label: 'Disposizioni: che cosa registri, schermi e pannelli…', run: () => layoutDialog() },
     { k: 'camRes', t: 'select', label: 'Risoluzione del video', options: RES_OPTIONS },
     { k: 'camFps', t: 'select', label: 'Fotogrammi al secondo', num: true, options: FPS_OPTIONS.map(f => [f, String(f)]) },
     { k: 'camWav', t: 'check', label: 'Con il video, salva anche l’audio in un file WAV separato' },
@@ -1201,22 +1481,13 @@ function showTab(name) {
 }
 
 function toggleDrawer(tab) {
-  const d = $('#drawer');
   const cur = $('#drawerTabs .on')?.dataset.tab;
-  if (!d.hidden && (!tab || tab === cur)) return closeDrawer();
-  d.hidden = false;
-  document.body.classList.add('drawer-open');
-  if (prompter) prompter.overlayOpen = true;
+  if (settingsPanel.isOpen && (!tab || tab === cur)) return closeDrawer();
+  settingsPanel.open();
   showTab(tab || cur || 'look');
 }
 
-function closeDrawer() {
-  $('#drawer').hidden = true;
-  document.body.classList.remove('drawer-open');
-  recording = null;
-  if (prompter) prompter.overlayOpen = false;
-  document.activeElement?.blur?.();
-}
+function closeDrawer() { settingsPanel.close(); }
 
 /* ================= Telecomando ================= */
 let remoteUi = {};
