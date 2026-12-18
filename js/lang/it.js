@@ -124,7 +124,9 @@ export const help = [
    "{k:record} (o il pulsante **Rec**) avvia e ferma la registrazione; un indicatore rosso in alto a destra mostra la durata.",
    "In Impostazioni › Studio si sceglie se registrare solo l’audio o anche il video della webcam, quale microfono usare e se lasciare l’audio al naturale (consigliato per la voce) o applicare i filtri da videochiamata.",
    "Al termine il file viene salvato nella cartella Download con il titolo dello script, la data e l’ora. L’audio è un WAV non compresso a 16 bit, adatto al montaggio e alla masterizzazione (circa 6 MB al minuto in mono); in alternativa si può scegliere un file compresso, più piccolo. Il video è MP4 o WebM secondo il browser, con audio compresso.",
-   "Si può registrare in stereo, se il microfono lo consente."
+   "Si può registrare in stereo, se il microfono lo consente.",
+   "Il pulsante **Mic** (o «Scegli e prova il microfono» in Impostazioni › Studio) apre l’elenco dei microfoni collegati, con un misuratore di livello: scegli quello da usare e parla per controllare che i picchi restino nella zona gialla, senza toccare il rosso. La scelta vale per la registrazione e per la modalità «Scorre mentre parlo».",
+   "Un microfono collegato mentre l’app è aperta viene segnalato e si può adottare con un clic; se quello scelto viene scollegato, l’app avvisa e usa quello predefinito. Durante la registrazione una barretta accanto all’indicatore rosso mostra il livello e diventa rossa se il segnale distorce. Lo scorrimento che segue le parole usa sempre il microfono predefinito del sistema."
   ]
  },
  {

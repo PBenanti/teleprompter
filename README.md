@@ -15,7 +15,7 @@ Teleprompter per il browser, pensato per leggere script di podcast e video da un
 - **Più voci**: i paragrafi che cominciano con `NOME:` in maiuscolo prendono un colore per ciascuna voce; la propria si può mettere in risalto.
 - **Secondo schermo** (`O`): finestra con il solo testo per un altro monitor o per il vetro, con specchio indipendente.
 - **Finestra flottante** (`P`): finestrella sempre in primo piano, da tenere accanto alla webcam.
-- **Registrazione** (`R`) dell'audio in WAV non compresso (o compresso), oppure di audio e video dalla webcam, salvata nei Download.
+- **Registrazione** (`R`) dell'audio in WAV non compresso (o compresso), oppure di audio e video dalla webcam, salvata nei Download. Il microfono si sceglie da un elenco con misuratore di livello; un microfono collegato in corsa viene segnalato.
 - **Aspetto configurabile**: carattere, dimensione, spessore, interlinea, allineamento, colori (predefinito: bianco su nero), margini, indicatore di lettura; ogni valore si può trascinare o scrivere. **Profili di formato** salvabili e richiamabili con un clic.
 - **Durate e obiettivo**: nell'editor, durata stimata di ogni sezione accanto al titolo e tempo-obiettivo dello script, con avviso se lo si supera. La stima conta le sillabe e usa l'andatura della lingua in cui lo script è scritto (riconosciuta in automatico), e si tara da sola sulle letture complete.
 - **Esportazione** in Word (`.docx`, Garamond, A4, giustificato) o testo semplice.

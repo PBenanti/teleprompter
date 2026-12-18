@@ -297,3 +297,20 @@ kbd { background: var(--panel-2); border: 1px solid var(--line); border-bottom-w
 .voice-mode .tp-content .w.read { opacity: .36; }
 .lang-pick { display: flex; align-items: center; gap: 8px; padding: 6px 12px; color: var(--muted); font-size: 13px; }
 .lang-pick select { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; flex: 1; min-width: 0; }
+
+/* microfono: livello durante la registrazione e finestra di scelta */
+.tp-level { width: 70px; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .18); overflow: hidden; }
+.tp-level i { display: block; width: 100%; height: 100%; background: var(--ok); transform-origin: left; transform: scaleX(0); animation: none; border-radius: 0; }
+.tp-rec.clip .tp-level i { background: #ff3b30; }
+.mic-list { display: flex; flex-direction: column; gap: 2px; margin: 10px 0 14px; max-height: 34vh; overflow-y: auto; }
+.mic-row { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid transparent; border-radius: 8px; cursor: pointer; }
+.mic-row:hover { background: var(--panel-2); }
+.mic-row.on { border-color: var(--accent); background: #2a2413; }
+.mic-row input { accent-color: var(--accent); }
+.mic-row small { color: var(--muted); margin-left: auto; }
+.meter { position: relative; height: 14px; border-radius: 7px; background: linear-gradient(90deg, #1f3a2c 0 80%, #3a3a1c 80% 95%, #4a1f1c 95%); overflow: hidden; }
+.meter i { position: absolute; inset: 0; clip-path: inset(0 100% 0 0); background: linear-gradient(90deg, #4cd08a 0 80%, #ffd35c 80% 95%, #ff5a4d 95%); }
+.meter b { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -2px; background: #fff; left: 0; }
+.meter-scale { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; margin-top: 3px; font-variant-numeric: tabular-nums; }
+.mic-verdict { margin: 10px 0 0; font-weight: 600; min-height: 1.5em; }
+.mic-verdict.low { color: var(--accent); } .mic-verdict.good { color: var(--ok); } .mic-verdict.hot { color: var(--danger); }

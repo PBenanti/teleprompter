@@ -454,7 +454,28 @@ export const ui = {
  "Inglese": "English",
  "Aggiorna l’andatura dalle mie letture complete": "Update the pace from my complete read-throughs",
  "Ripristina le andature predefinite": "Restore default paces",
- "Andatura ({lang}) aggiornata a {n} sillabe al minuto, dalla lettura appena conclusa in {t}.": "Pace ({lang}) updated to {n} syllables per minute, from the read-through you just finished in {t}."
+ "Andatura ({lang}) aggiornata a {n} sillabe al minuto, dalla lettura appena conclusa in {t}.": "Pace ({lang}) updated to {n} syllables per minute, from the read-through you just finished in {t}.",
+ "Scegli e prova il microfono…": "Choose and test the microphone…",
+ "Scegli e prova il microfono": "Choose and test the microphone",
+ "Mic": "Mic",
+ "Microfono predefinito del sistema": "System default microphone",
+ "Microfono scelto": "Chosen microphone",
+ "non collegato": "not connected",
+ "stereo": "stereo",
+ "mono": "mono",
+ "Il microfono scelto non è collegato: sto ascoltando quello predefinito.": "The chosen microphone is not connected: listening to the default one.",
+ "Il microfono scelto non è collegato: registro con quello predefinito ({m}).": "The chosen microphone is not connected: recording with the default one ({m}).",
+ "Troppo forte: il segnale distorce. Allontanati o abbassa il guadagno del microfono.": "Too loud: the signal is distorting. Move back or lower the microphone gain.",
+ "Livello basso: parla, oppure avvicinati o alza il guadagno del microfono.": "Low level: speak, or move closer or raise the microphone gain.",
+ "Livello buono.": "Good level.",
+ "Scegli il microfono da usare per la registrazione e per la modalità «Scorre mentre parlo», poi parla come farai in registrazione per controllare il livello.": "Choose the microphone to use for recording and for the “Scrolls while I speak” mode, then speak as you will when recording to check the level.",
+ "Il livello ideale ha i picchi nella zona gialla, tra −12 e −6 dB, senza toccare il rosso. Lo scorrimento che segue le parole usa invece il microfono predefinito del sistema: per cambiarlo, scegli il dispositivo di ingresso predefinito nelle impostazioni audio di Windows.": "The ideal level has its peaks in the yellow zone, between −12 and −6 dB, without touching the red. Word-following scrolling uses the system default microphone instead: to change it, choose the default input device in the Windows sound settings.",
+ "Il microfono scelto è stato scollegato: finché non torna si userà quello predefinito.": "The chosen microphone was disconnected: until it is back, the default one will be used.",
+ "Nuovo microfono: {n}": "New microphone: {n}",
+ "Usalo": "Use it",
+ "Prova…": "Test…",
+ "No": "No",
+ "Microfono per la registrazione: {n}": "Recording microphone: {n}"
 };
 
 export const welcomeTitle = "Welcome to Gobbo";
@@ -579,7 +600,9 @@ export const help = [
    "{k:record} (or the **Rec** button) starts and stops recording; a red indicator at the top right shows the duration.",
    "In Settings › Studio you choose whether to record audio only or webcam video as well, which microphone to use, and whether to leave the audio natural (recommended for voice) or apply video-call filters.",
    "When you stop, the file is saved in the Downloads folder with the script title, date and time. Audio is an uncompressed 16-bit WAV, suitable for editing and mastering (about 6 MB per minute in mono); you can choose a smaller compressed file instead. Video is MP4 or WebM depending on the browser, with compressed audio.",
-   "You can record in stereo, if the microphone allows it."
+   "You can record in stereo, if the microphone allows it.",
+   "The **Mic** button (or “Choose and test the microphone” in Settings › Studio) opens the list of connected microphones, with a level meter: choose the one to use and speak to check that the peaks stay in the yellow zone, without touching the red. The choice applies to recording and to the “Scrolls while I speak” mode.",
+   "A microphone plugged in while the app is open is announced and can be adopted with one click; if the chosen one is unplugged, the app warns you and uses the default. While recording, a small bar next to the red indicator shows the level and turns red if the signal distorts. Word-following scrolling always uses the system default microphone."
   ]
  },
  {

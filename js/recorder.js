@@ -5,12 +5,64 @@ const pick = list => list.find(t => globalThis.MediaRecorder?.isTypeSupported(t)
 export const recorderSupported = !!(globalThis.MediaRecorder && navigator.mediaDevices?.getUserMedia);
 export const wavSupported = !!(globalThis.AudioWorkletNode && globalThis.AudioContext);
 
+// Microfoni collegati. «default» e «communications» sono doppioni che Chrome aggiunge all'elenco.
 export async function listMics() {
   try {
     const devices = await navigator.mediaDevices.enumerateDevices();
-    return devices.filter(d => d.kind === 'audioinput' && d.deviceId);
+    return devices.filter(d => d.kind === 'audioinput' && d.deviceId && !['default', 'communications'].includes(d.deviceId));
   } catch { return []; }
 }
+
+// I nomi dei microfoni sono visibili solo dopo aver concesso il permesso: lo si chiede una volta.
+export async function ensureMicAccess() {
+  const mics = await listMics();
+  if (mics.length && mics.every(m => m.label)) return true;
+  try {
+    const s = await navigator.mediaDevices.getUserMedia({ audio: true });
+    s.getTracks().forEach(t => t.stop());
+    return true;
+  } catch { return false; }
+}
+
+export const micConstraints = (deviceId, raw, stereo) => ({
+  deviceId: deviceId ? { exact: deviceId } : undefined,
+  channelCount: { ideal: stereo ? 2 : 1 },
+  // per una voce da podcast si lascia il segnale com'è, senza i filtri da videochiamata
+  echoCancellation: !raw, noiseSuppression: !raw, autoGainControl: !raw
+});
+
+// Apre il microfono scelto; se non è più collegato ripiega su quello predefinito e lo segnala.
+export async function openMic(deviceId, raw, stereo, video = false) {
+  try {
+    return { stream: await navigator.mediaDevices.getUserMedia({ audio: micConstraints(deviceId, raw, stereo), video }), fellBack: false };
+  } catch (err) {
+    if (!deviceId || !['OverconstrainedError', 'NotFoundError', 'NotReadableError'].includes(err.name)) throw err;
+    return { stream: await navigator.mediaDevices.getUserMedia({ audio: micConstraints('', raw, stereo), video }), fellBack: true };
+  }
+}
+
+// Misuratore di livello: valore efficace e picco, in decibel rispetto al massimo (0 dB = distorsione).
+export class Meter {
+  constructor(stream) {
+    this.ctx = new AudioContext();
+    this.analyser = this.ctx.createAnalyser();
+    this.analyser.fftSize = 2048;
+    this.ctx.createMediaStreamSource(stream).connect(this.analyser);
+    this.buf = new Float32Array(this.analyser.fftSize);
+  }
+
+  read() {
+    this.analyser.getFloatTimeDomainData(this.buf);
+    let sum = 0, peak = 0;
+    for (let i = 0; i < this.buf.length; i++) { const v = Math.abs(this.buf[i]); sum += v * v; if (v > peak) peak = v; }
+    const db = v => (v > 0.00001 ? 20 * Math.log10(v) : -100);
+    return { rms: db(Math.sqrt(sum / this.buf.length)), peak: db(peak) };
+  }
+
+  close() { this.ctx.close().catch(() => {}); }
+}
+// posizione sulla barra: da −60 dB (vuota) a 0 dB (piena)
+export const meterPos = db => Math.max(0, Math.min(1, (db + 60) / 60));
 
 function wavHeader(dataBytes, sampleRate, channels) {
   const v = new DataView(new ArrayBuffer(44));
@@ -30,14 +82,11 @@ export class Recorder {
 
   async start({ mode = 'audio', deviceId = '', raw = true, format = 'wav', stereo = false } = {}) {
     if (this.active) return;
-    const audio = {
-      deviceId: deviceId ? { ideal: deviceId } : undefined,
-      channelCount: { ideal: stereo ? 2 : 1 },
-      // per una voce da podcast si lascia il segnale com'è, senza i filtri da videochiamata
-      echoCancellation: !raw, noiseSuppression: !raw, autoGainControl: !raw
-    };
     const video = mode === 'video' ? { width: { ideal: 1920 }, height: { ideal: 1080 }, frameRate: { ideal: 30 } } : false;
-    this.stream = await navigator.mediaDevices.getUserMedia({ audio, video });
+    const opened = await openMic(deviceId, raw, stereo, video);
+    this.stream = opened.stream;
+    this.fellBack = opened.fellBack;
+    this.micLabel = this.stream.getAudioTracks()[0]?.label || '';
     this.mode = mode;
     this.wav = mode === 'audio' && format === 'wav' && wavSupported;
     try {

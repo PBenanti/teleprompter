@@ -454,7 +454,28 @@ export const ui = {
  "Inglese": "Anglais",
  "Aggiorna l’andatura dalle mie letture complete": "Mettre à jour le rythme d’après mes lectures complètes",
  "Ripristina le andature predefinite": "Rétablir les rythmes par défaut",
- "Andatura ({lang}) aggiornata a {n} sillabe al minuto, dalla lettura appena conclusa in {t}.": "Rythme ({lang}) mis à jour à {n} syllabes par minute, d’après la lecture que vous venez de terminer en {t}."
+ "Andatura ({lang}) aggiornata a {n} sillabe al minuto, dalla lettura appena conclusa in {t}.": "Rythme ({lang}) mis à jour à {n} syllabes par minute, d’après la lecture que vous venez de terminer en {t}.",
+ "Scegli e prova il microfono…": "Choisir et tester le micro…",
+ "Scegli e prova il microfono": "Choisir et tester le micro",
+ "Mic": "Micro",
+ "Microfono predefinito del sistema": "Micro par défaut du système",
+ "Microfono scelto": "Micro choisi",
+ "non collegato": "non connecté",
+ "stereo": "stéréo",
+ "mono": "mono",
+ "Il microfono scelto non è collegato: sto ascoltando quello predefinito.": "Le micro choisi n’est pas connecté : écoute du micro par défaut.",
+ "Il microfono scelto non è collegato: registro con quello predefinito ({m}).": "Le micro choisi n’est pas connecté : enregistrement avec le micro par défaut ({m}).",
+ "Troppo forte: il segnale distorce. Allontanati o abbassa il guadagno del microfono.": "Trop fort : le signal sature. Éloignez-vous ou baissez le gain du micro.",
+ "Livello basso: parla, oppure avvicinati o alza il guadagno del microfono.": "Niveau faible : parlez, ou rapprochez-vous ou augmentez le gain du micro.",
+ "Livello buono.": "Bon niveau.",
+ "Scegli il microfono da usare per la registrazione e per la modalità «Scorre mentre parlo», poi parla come farai in registrazione per controllare il livello.": "Choisissez le micro à utiliser pour l’enregistrement et pour le mode « Défile quand je parle », puis parlez comme vous le ferez à l’enregistrement pour vérifier le niveau.",
+ "Il livello ideale ha i picchi nella zona gialla, tra −12 e −6 dB, senza toccare il rosso. Lo scorrimento che segue le parole usa invece il microfono predefinito del sistema: per cambiarlo, scegli il dispositivo di ingresso predefinito nelle impostazioni audio di Windows.": "Le niveau idéal a ses crêtes dans la zone jaune, entre −12 et −6 dB, sans toucher le rouge. Le défilement qui suit les mots utilise, lui, le micro par défaut du système : pour le changer, choisissez le périphérique d’entrée par défaut dans les paramètres audio de Windows.",
+ "Il microfono scelto è stato scollegato: finché non torna si userà quello predefinito.": "Le micro choisi a été débranché : en attendant son retour, le micro par défaut sera utilisé.",
+ "Nuovo microfono: {n}": "Nouveau micro : {n}",
+ "Usalo": "L’utiliser",
+ "Prova…": "Tester…",
+ "No": "Non",
+ "Microfono per la registrazione: {n}": "Micro d’enregistrement : {n}"
 };
 
 export const welcomeTitle = "Bienvenue dans Gobbo";
@@ -579,7 +600,9 @@ export const help = [
    "{k:record} (ou le bouton **Enr.**) démarre et arrête l’enregistrement ; un indicateur rouge en haut à droite en affiche la durée.",
    "Dans Réglages › Studio, on choisit d’enregistrer l’audio seul ou aussi la vidéo de la webcam, quel micro utiliser, et de laisser l’audio naturel (conseillé pour la voix) ou d’appliquer les filtres de visioconférence.",
    "À la fin, le fichier est enregistré dans le dossier Téléchargements avec le titre du script, la date et l’heure. L’audio est un WAV non compressé en 16 bits, adapté au montage et au mastering (environ 6 Mo par minute en mono) ; on peut choisir à la place un fichier compressé, plus petit. La vidéo est en MP4 ou WebM selon le navigateur, avec audio compressé.",
-   "On peut enregistrer en stéréo, si le micro le permet."
+   "On peut enregistrer en stéréo, si le micro le permet.",
+   "Le bouton **Micro** (ou « Choisir et tester le micro » dans Réglages › Studio) ouvre la liste des micros connectés, avec un indicateur de niveau : choisissez celui à utiliser et parlez pour vérifier que les crêtes restent dans la zone jaune, sans toucher le rouge. Le choix vaut pour l’enregistrement et pour le mode « Défile quand je parle ».",
+   "Un micro branché pendant que l’application est ouverte est signalé et peut être adopté d’un clic ; si le micro choisi est débranché, l’application vous prévient et utilise celui par défaut. Pendant l’enregistrement, une petite barre à côté de l’indicateur rouge affiche le niveau et passe au rouge si le signal sature. Le défilement qui suit les mots utilise toujours le micro par défaut du système."
   ]
  },
  {

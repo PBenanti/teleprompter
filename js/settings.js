@@ -37,7 +37,7 @@ export const DEFAULTS = {
   // secondo schermo e finestra flottante
   outMirrorH: false, outMirrorV: false, pipScale: 0.45,
   // registrazione
-  recMode: 'audio', recFormat: 'wav', recStereo: false, recDevice: '', recRaw: true,
+  recMode: 'audio', recFormat: 'wav', recStereo: false, recDevice: '', recDeviceLabel: '', recRaw: true,
   // profili di formato salvati
   presets: [],
   keys: {}

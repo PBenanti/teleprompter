@@ -5,7 +5,7 @@ import { tr } from './i18n.js';
 import { decorate } from './render.js';
 import { View, openOutputWindow, openPipWindow } from './view.js';
 import { VoiceFollower, VoiceGate, voiceSupported } from './voice.js';
-import { Recorder, recorderSupported } from './recorder.js';
+import { Recorder, recorderSupported, Meter, meterPos } from './recorder.js';
 
 const REPEATABLE = new Set(['faster', 'slower', 'fasterBig', 'slowerBig', 'back', 'forward',
   'fontUp', 'fontDown', 'marginUp', 'marginDown', 'cueUp', 'cueDown']);
@@ -25,7 +25,7 @@ export class Prompter {
       play: $('[data-act="toggle"]', root), speed: $('.tp-speed-val', root), elapsed: $('.tp-elapsed', root),
       remaining: $('.tp-remaining', root), wpm: $('.tp-wpm', root), bar: $('.tp-progress i', root),
       count: $('.tp-countdown', root), toast: $('.tp-toast', root), title: $('.tp-title', root),
-      target: $('.tp-target', root), rec: $('.tp-rec', root), recTime: $('.tp-rec b', root), cam: $('.tp-cam', root),
+      target: $('.tp-target', root), rec: $('.tp-rec', root), level: $('.tp-level i', root), recTime: $('.tp-rec b', root), cam: $('.tp-cam', root),
       heard: $('.tp-heard', root), voiceBtn: $('[data-act="voice"]', root), recBtn: $('[data-act="record"]', root),
       outBtn: $('[data-act="output"]', root), pipBtn: $('[data-act="pip"]', root)
     };
@@ -230,6 +230,13 @@ export class Prompter {
     if (moved) {
       this.y = clamp(this.y, 0, this.maxY);
       this._draw();
+    }
+    if (this.meter) {
+      // livello del microfono accanto all'indicatore di registrazione; rosso se il segnale satura
+      const m = this.meter.read();
+      if (m.peak > -1) this._clipAt = now;
+      this.ui.level.style.transform = `scaleX(${meterPos(m.peak).toFixed(3)})`;
+      this.ui.rec.classList.toggle('clip', now - this._clipAt < 1500);
     }
     if (this.views.length) {
       this.views = this.views.filter(v => !v.closed || (this._viewClosed(v), false));
@@ -496,13 +503,19 @@ export class Prompter {
     }
     this.root.classList.add('recording');
     this.ui.rec.hidden = false;
+    this.meter = new Meter(this.recorder.stream);
+    this._clipAt = -1e9;
+    const mic = this.recorder.micLabel || tr('Microfono predefinito');
+    if (this.recorder.fellBack) this.hooks.onNotice?.(tr('Il microfono scelto non è collegato: registro con quello predefinito ({m}).', { m: mic }), 'err');
     if (s.recMode === 'video') { this.ui.cam.srcObject = this.recorder.stream; this.ui.cam.hidden = false; this.ui.cam.play().catch(() => {}); }
-    this._toast(s.recMode === 'video' ? 'Registrazione video avviata' : 'Registrazione audio avviata');
+    this._toast(tr(s.recMode === 'video' ? 'Registrazione video avviata' : 'Registrazione audio avviata') + ' · ' + mic);
     this._drawUi();
   }
 
   async stopRecording() {
     const res = await this.recorder.stop();
+    this.meter?.close();
+    this.meter = null;
     this.root.classList.remove('recording');
     this.ui.rec.hidden = true;
     this.ui.cam.hidden = true;
@@ -583,6 +596,7 @@ export class Prompter {
       case 'resetTimer': this.elapsed = 0; this._toast('Cronometro azzerato'); break;
       case 'voice': this.toggleVoice(); break;
       case 'record': this.toggleRecording(); break;
+      case 'mic': this.hooks.onMic?.(); break;
       case 'output': this.toggleOutput(); break;
       case 'pip': this.togglePip(); break;
       case 'hud': this.hudForcedOff = !this.hudForcedOff; this.hudForcedOff ? this._hideHud() : this._showHud(); break;

@@ -454,7 +454,28 @@ export const ui = {
  "Inglese": "Englisch",
  "Aggiorna l’andatura dalle mie letture complete": "Tempo anhand meiner vollständigen Lesungen anpassen",
  "Ripristina le andature predefinite": "Standardtempi wiederherstellen",
- "Andatura ({lang}) aggiornata a {n} sillabe al minuto, dalla lettura appena conclusa in {t}.": "Tempo ({lang}) auf {n} Silben pro Minute angepasst, nach der Lesung, die du eben in {t} beendet hast."
+ "Andatura ({lang}) aggiornata a {n} sillabe al minuto, dalla lettura appena conclusa in {t}.": "Tempo ({lang}) auf {n} Silben pro Minute angepasst, nach der Lesung, die du eben in {t} beendet hast.",
+ "Scegli e prova il microfono…": "Mikrofon wählen und testen…",
+ "Scegli e prova il microfono": "Mikrofon wählen und testen",
+ "Mic": "Mikro",
+ "Microfono predefinito del sistema": "Standardmikrofon des Systems",
+ "Microfono scelto": "Gewähltes Mikrofon",
+ "non collegato": "nicht angeschlossen",
+ "stereo": "Stereo",
+ "mono": "Mono",
+ "Il microfono scelto non è collegato: sto ascoltando quello predefinito.": "Das gewählte Mikrofon ist nicht angeschlossen: Es wird das Standardmikrofon abgehört.",
+ "Il microfono scelto non è collegato: registro con quello predefinito ({m}).": "Das gewählte Mikrofon ist nicht angeschlossen: Aufnahme mit dem Standardmikrofon ({m}).",
+ "Troppo forte: il segnale distorce. Allontanati o abbassa il guadagno del microfono.": "Zu laut: Das Signal verzerrt. Geh weiter weg oder senke die Mikrofonverstärkung.",
+ "Livello basso: parla, oppure avvicinati o alza il guadagno del microfono.": "Niedriger Pegel: Sprich, oder geh näher heran oder erhöhe die Mikrofonverstärkung.",
+ "Livello buono.": "Guter Pegel.",
+ "Scegli il microfono da usare per la registrazione e per la modalità «Scorre mentre parlo», poi parla come farai in registrazione per controllare il livello.": "Wähle das Mikrofon für die Aufnahme und für den Modus „Läuft, solange ich spreche“ und sprich dann so wie bei der Aufnahme, um den Pegel zu prüfen.",
+ "Il livello ideale ha i picchi nella zona gialla, tra −12 e −6 dB, senza toccare il rosso. Lo scorrimento che segue le parole usa invece il microfono predefinito del sistema: per cambiarlo, scegli il dispositivo di ingresso predefinito nelle impostazioni audio di Windows.": "Beim idealen Pegel liegen die Spitzen im gelben Bereich, zwischen −12 und −6 dB, ohne den roten zu berühren. Das Scrollen, das den Wörtern folgt, verwendet dagegen das Standardmikrofon des Systems: Um es zu ändern, wähle das Standard-Eingabegerät in den Windows-Soundeinstellungen.",
+ "Il microfono scelto è stato scollegato: finché non torna si userà quello predefinito.": "Das gewählte Mikrofon wurde getrennt: Bis es zurück ist, wird das Standardmikrofon verwendet.",
+ "Nuovo microfono: {n}": "Neues Mikrofon: {n}",
+ "Usalo": "Verwenden",
+ "Prova…": "Testen…",
+ "No": "Nein",
+ "Microfono per la registrazione: {n}": "Mikrofon für die Aufnahme: {n}"
 };
 
 export const welcomeTitle = "Willkommen bei Gobbo";
@@ -579,7 +600,9 @@ export const help = [
    "{k:record} (oder die Schaltfläche **Aufn.**) startet und stoppt die Aufnahme; eine rote Anzeige oben rechts zeigt die Dauer.",
    "Unter Einstellungen › Studio wählst du, ob nur Ton oder auch das Webcam-Video aufgenommen wird, welches Mikrofon verwendet wird und ob der Ton natürlich bleibt (für die Stimme empfohlen) oder die Videocall-Filter angewendet werden.",
    "Am Ende wird die Datei im Ordner Downloads mit dem Titel des Skripts, Datum und Uhrzeit gespeichert. Der Ton ist ein unkomprimiertes WAV mit 16 Bit, geeignet für Schnitt und Mastering (etwa 6 MB pro Minute in Mono); stattdessen kannst du eine kleinere komprimierte Datei wählen. Das Video ist je nach Browser MP4 oder WebM, mit komprimiertem Ton.",
-   "Du kannst in Stereo aufnehmen, wenn das Mikrofon es erlaubt."
+   "Du kannst in Stereo aufnehmen, wenn das Mikrofon es erlaubt.",
+   "Die Schaltfläche **Mikro** (oder „Mikrofon wählen und testen“ unter Einstellungen › Studio) öffnet die Liste der angeschlossenen Mikrofone mit einer Pegelanzeige: Wähle das gewünschte und sprich, um zu prüfen, dass die Spitzen im gelben Bereich bleiben, ohne den roten zu berühren. Die Wahl gilt für die Aufnahme und für den Modus „Läuft, solange ich spreche“.",
+   "Ein Mikrofon, das bei geöffneter App angeschlossen wird, wird gemeldet und lässt sich mit einem Klick übernehmen; wird das gewählte getrennt, warnt die App und verwendet das Standardmikrofon. Während der Aufnahme zeigt ein kleiner Balken neben der roten Anzeige den Pegel und wird rot, wenn das Signal verzerrt. Das Scrollen, das den Wörtern folgt, verwendet immer das Standardmikrofon des Systems."
   ]
  },
  {

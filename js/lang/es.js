@@ -454,7 +454,28 @@ export const ui = {
  "Inglese": "Inglés",
  "Aggiorna l’andatura dalle mie letture complete": "Actualizar el ritmo con mis lecturas completas",
  "Ripristina le andature predefinite": "Restablecer los ritmos predeterminados",
- "Andatura ({lang}) aggiornata a {n} sillabe al minuto, dalla lettura appena conclusa in {t}.": "Ritmo ({lang}) actualizado a {n} sílabas por minuto, a partir de la lectura que acabas de terminar en {t}."
+ "Andatura ({lang}) aggiornata a {n} sillabe al minuto, dalla lettura appena conclusa in {t}.": "Ritmo ({lang}) actualizado a {n} sílabas por minuto, a partir de la lectura que acabas de terminar en {t}.",
+ "Scegli e prova il microfono…": "Elegir y probar el micrófono…",
+ "Scegli e prova il microfono": "Elegir y probar el micrófono",
+ "Mic": "Micro",
+ "Microfono predefinito del sistema": "Micrófono predeterminado del sistema",
+ "Microfono scelto": "Micrófono elegido",
+ "non collegato": "no conectado",
+ "stereo": "estéreo",
+ "mono": "mono",
+ "Il microfono scelto non è collegato: sto ascoltando quello predefinito.": "El micrófono elegido no está conectado: estoy escuchando el predeterminado.",
+ "Il microfono scelto non è collegato: registro con quello predefinito ({m}).": "El micrófono elegido no está conectado: grabo con el predeterminado ({m}).",
+ "Troppo forte: il segnale distorce. Allontanati o abbassa il guadagno del microfono.": "Demasiado fuerte: la señal se distorsiona. Aléjate o baja la ganancia del micrófono.",
+ "Livello basso: parla, oppure avvicinati o alza il guadagno del microfono.": "Nivel bajo: habla, o acércate o sube la ganancia del micrófono.",
+ "Livello buono.": "Buen nivel.",
+ "Scegli il microfono da usare per la registrazione e per la modalità «Scorre mentre parlo», poi parla come farai in registrazione per controllare il livello.": "Elige el micrófono que se usará para la grabación y para el modo «Avanza mientras hablo», y luego habla como lo harás al grabar para comprobar el nivel.",
+ "Il livello ideale ha i picchi nella zona gialla, tra −12 e −6 dB, senza toccare il rosso. Lo scorrimento che segue le parole usa invece il microfono predefinito del sistema: per cambiarlo, scegli il dispositivo di ingresso predefinito nelle impostazioni audio di Windows.": "El nivel ideal tiene los picos en la zona amarilla, entre −12 y −6 dB, sin tocar el rojo. El desplazamiento que sigue las palabras usa en cambio el micrófono predeterminado del sistema: para cambiarlo, elige el dispositivo de entrada predeterminado en la configuración de sonido de Windows.",
+ "Il microfono scelto è stato scollegato: finché non torna si userà quello predefinito.": "El micrófono elegido se ha desconectado: hasta que vuelva se usará el predeterminado.",
+ "Nuovo microfono: {n}": "Micrófono nuevo: {n}",
+ "Usalo": "Usarlo",
+ "Prova…": "Probar…",
+ "No": "No",
+ "Microfono per la registrazione: {n}": "Micrófono para grabar: {n}"
 };
 
 export const welcomeTitle = "Bienvenido a Gobbo";
@@ -579,7 +600,9 @@ export const help = [
    "{k:record} (o el botón **Grab.**) inicia y detiene la grabación; un indicador rojo arriba a la derecha muestra la duración.",
    "En Ajustes › Estudio se elige si grabar solo el audio o también el vídeo de la webcam, qué micrófono usar y si dejar el audio natural (recomendado para la voz) o aplicar los filtros de videollamada.",
    "Al terminar, el archivo se guarda en la carpeta Descargas con el título del guion, la fecha y la hora. El audio es un WAV sin comprimir de 16 bits, adecuado para el montaje y la masterización (unos 6 MB por minuto en mono); como alternativa se puede elegir un archivo comprimido, más pequeño. El vídeo es MP4 o WebM según el navegador, con audio comprimido.",
-   "Se puede grabar en estéreo, si el micrófono lo permite."
+   "Se puede grabar en estéreo, si el micrófono lo permite.",
+   "El botón **Micro** (o «Elegir y probar el micrófono» en Ajustes › Estudio) abre la lista de micrófonos conectados, con un medidor de nivel: elige el que vas a usar y habla para comprobar que los picos se quedan en la zona amarilla, sin tocar el rojo. La elección vale para la grabación y para el modo «Avanza mientras hablo».",
+   "Un micrófono conectado mientras la aplicación está abierta se avisa y se puede adoptar con un clic; si el elegido se desconecta, la aplicación avisa y usa el predeterminado. Durante la grabación, una barrita junto al indicador rojo muestra el nivel y se pone roja si la señal se distorsiona. El desplazamiento que sigue las palabras usa siempre el micrófono predeterminado del sistema."
   ]
  },
  {
