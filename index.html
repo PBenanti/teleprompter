@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gobbo · Teleprompter</title>
+<meta name="description" content="Teleprompter per il browser: schermo intero, velocità da tastiera, importazione di DOCX e altri formati in cartelle, telecomando dal telefono.">
+<meta name="theme-color" content="#0b0c0e">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+
+<div id="app">
+  <aside id="sidebar">
+    <div class="brand">
+      <img src="icons/icon.svg" alt="" width="30" height="30">
+      <div><strong>Gobbo</strong><span>teleprompter</span></div>
+    </div>
+    <nav id="folderList" aria-label="Cartelle"></nav>
+    <button class="btn ghost" id="newFolderBtn">+ Nuova cartella</button>
+    <div class="side-foot">
+      <button class="btn ghost" id="settingsBtn">Impostazioni</button>
+      <button class="btn ghost" id="remoteBtn">Telecomando <i class="dot" id="remoteDot"></i></button>
+      <button class="btn ghost" id="backupBtn">Backup e ripristino</button>
+      <button class="btn ghost" id="helpBtn">Guida e scorciatoie</button>
+    </div>
+  </aside>
+
+  <section id="listPane">
+    <header>
+      <h1 id="folderTitle">Tutti gli script</h1>
+      <div class="list-actions">
+        <button class="btn primary" id="newScriptBtn">Nuovo script</button>
+        <button class="btn" id="importBtn" title="DOCX, TXT, MD, RTF, ODT, PDF, HTML">Importa file</button>
+        <button class="btn" id="importDirBtn" title="Importa una cartella intera dal PC">Importa cartella</button>
+      </div>
+      <div class="list-filter">
+        <input type="search" id="search" placeholder="Cerca negli script…" aria-label="Cerca">
+        <select id="sortSel" aria-label="Ordina"><option value="recent">Più recenti</option><option value="title">Per titolo</option></select>
+      </div>
+    </header>
+    <ul id="scriptList"></ul>
+    <p class="hint" id="dropHint">Puoi anche trascinare qui file o cartelle intere.</p>
+  </section>
+
+  <main id="editorPane">
+    <div id="emptyState">
+      <h2>Nessuno script selezionato</h2>
+      <p>Crea uno script nuovo oppure importa un file Word, di testo o PDF.</p>
+    </div>
+    <div id="editorWrap" hidden>
+      <header class="ed-head">
+        <input id="titleInput" type="text" placeholder="Titolo dello script" aria-label="Titolo">
+        <button class="btn start" id="startBtn" title="Apre il prompter a schermo intero">▶ Avvia prompter</button>
+      </header>
+      <div class="ed-tools">
+        <button data-cmd="bold" title="Grassetto (Ctrl+B)"><b>G</b></button>
+        <button data-cmd="italic" title="Corsivo (Ctrl+I)"><i>C</i></button>
+        <button data-cmd="underline" title="Sottolineato (Ctrl+U)"><u>S</u></button>
+        <button data-cmd="mark" title="Evidenzia"><mark>Ev</mark></button>
+        <button data-cmd="heading" title="Titolo di sezione: punto di salto con Pag ↑ / Pag ↓">Sezione</button>
+        <button data-cmd="clear" title="Togli la formattazione dai paragrafi selezionati">Pulisci</button>
+        <span class="sep"></span>
+        <label>Cartella <select id="folderSelect"></select></label>
+        <span class="grow"></span>
+        <button id="dupBtn" title="Duplica lo script">Duplica</button>
+        <button id="exportBtn" title="Esporta come file di testo">Esporta .txt</button>
+        <button id="deleteBtn" class="danger" title="Elimina lo script">Elimina</button>
+      </div>
+      <div id="editor" contenteditable="true" spellcheck="true" aria-label="Testo dello script"></div>
+      <footer class="ed-foot"><span id="stats"></span><span id="saveState"></span></footer>
+    </div>
+  </main>
+</div>
+
+<!-- Prompter -->
+<div id="prompter" hidden>
+  <div class="tp-stage">
+    <div class="tp-viewport"><div class="tp-content"></div></div>
+    <div class="tp-dim"></div>
+    <div class="tp-cue-line"></div>
+    <div class="tp-cue-arrow"></div>
+  </div>
+  <div class="tp-progress"><i></i></div>
+  <div class="tp-countdown" hidden></div>
+  <div class="tp-toast"></div>
+  <div class="tp-hud">
+    <span class="tp-title"></span>
+    <div class="tp-group">
+      <button data-act="top" title="Torna all’inizio">⏮</button>
+      <button data-act="back" title="Indietro">◀◀</button>
+      <button data-act="toggle" class="tp-play" title="Avvia"><span class="ico-play">▶</span><span class="ico-pause">❚❚</span></button>
+      <button data-act="forward" title="Avanti">▶▶</button>
+    </div>
+    <div class="tp-group" title="Velocità di scorrimento">
+      <button data-act="slower">−</button>
+      <span class="tp-speed"><b class="tp-speed-val">40</b><small>velocità</small></span>
+      <button data-act="faster">+</button>
+    </div>
+    <div class="tp-group">
+      <button data-act="fontDown" title="Carattere più piccolo">A−</button>
+      <button data-act="fontUp" title="Carattere più grande">A+</button>
+    </div>
+    <div class="tp-group tp-timer">
+      <span class="tp-elapsed" title="Tempo trascorso">0:00</span>
+      <span class="tp-remaining" title="Tempo rimanente">−0:00</span>
+      <span class="tp-wpm"></span>
+    </div>
+    <span class="grow"></span>
+    <div class="tp-group">
+      <button data-act="mirror" title="Specchia">⇋</button>
+      <button data-act="remote" title="Telecomando">Telecomando</button>
+      <button data-act="settings" title="Impostazioni">Impostazioni</button>
+      <button data-act="fullscreen" title="Schermo intero">⛶</button>
+      <button data-act="exit" title="Esci">✕</button>
+    </div>
+  </div>
+</div>
+
+<!-- Impostazioni -->
+<aside id="drawer" hidden aria-label="Impostazioni">
+  <header>
+    <nav class="tabs" id="drawerTabs">
+      <button data-tab="look" class="on">Aspetto</button>
+      <button data-tab="scroll">Scorrimento</button>
+      <button data-tab="keys">Tasti</button>
+      <button data-tab="remote">Telecomando</button>
+    </nav>
+    <button class="btn ghost" id="drawerClose" title="Chiudi">✕</button>
+  </header>
+  <div class="preview" id="preview"><div class="preview-text"><h2>Titolo di sezione</h2><p>Nel mezzo del cammin di nostra vita mi ritrovai per una selva oscura, <span class="tp-note">[pausa]</span> ché la diritta via era smarrita.</p></div></div>
+  <div id="drawerBody"></div>
+</aside>
+
+<dialog id="dlg"></dialog>
+<div id="dropOverlay" hidden><div>Rilascia per importare</div></div>
+<div id="toasts" aria-live="polite"></div>
+<input type="file" id="fileInput" multiple hidden>
+<input type="file" id="dirInput" webkitdirectory multiple hidden>
+<input type="file" id="backupInput" accept=".json,application/json" hidden>
+
+<script src="vendor/qrcode.js"></script>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

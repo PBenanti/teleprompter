@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>Gobbo · Telecomando</title>
+<meta name="theme-color" content="#0b0c0e">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<style>
+  :root { --bg: #0b0c0e; --panel: #171a1f; --line: #2a2e37; --text: #eceae5; --muted: #8d93a0; --accent: #ffb000; --ok: #4cd08a; --danger: #ff6b5e; color-scheme: dark; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { height: 100%; margin: 0; }
+  body { background: var(--bg); color: var(--text); font: 16px/1.4 "Segoe UI", system-ui, -apple-system, sans-serif; display: flex; flex-direction: column;
+    padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); gap: 12px; max-width: 520px; margin: 0 auto; user-select: none; overscroll-behavior: none; }
+  header { display: flex; align-items: center; gap: 10px; }
+  header h1 { font-size: 15px; margin: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  #status { font-size: 12px; color: var(--muted); display: flex; align-items: center; gap: 6px; }
+  #status i { width: 9px; height: 9px; border-radius: 50%; background: #666; }
+  #status.on i { background: var(--ok); } #status.err i { background: var(--danger); }
+  .times { display: flex; justify-content: space-between; align-items: baseline; font-variant-numeric: tabular-nums; }
+  #elapsed { font-size: 44px; font-weight: 700; letter-spacing: -.01em; }
+  #remaining { color: var(--muted); font-size: 20px; }
+  #bar { height: 22px; display: flex; align-items: center; cursor: pointer; touch-action: none; }
+  #bar div { height: 6px; background: var(--line); border-radius: 3px; width: 100%; overflow: hidden; }
+  #bar i { display: block; height: 100%; width: 0; background: var(--accent); }
+  button { font: inherit; color: inherit; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; min-height: 58px; padding: 6px; touch-action: manipulation; }
+  button:active { background: #262a33; transform: scale(.98); }
+  #play { min-height: 120px; font-size: 26px; font-weight: 700; background: var(--accent); color: #1a1200; border-color: var(--accent); }
+  #play:active { background: #ffc233; }
+  #play.playing { background: #23272f; color: var(--accent); }
+  .grid { display: grid; gap: 10px; }
+  .g3 { grid-template-columns: 1fr 1fr 1fr; } .g2 { grid-template-columns: 1fr 1fr; } .g4 { grid-template-columns: repeat(4, 1fr); }
+  .speed { grid-template-columns: 76px 1fr 76px; align-items: center; }
+  .speed button { font-size: 30px; }
+  #speed { text-align: center; font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
+  #speed small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; text-transform: uppercase; letter-spacing: .12em; margin-top: 4px; }
+  #pad { flex: 1; min-height: 90px; border: 1px dashed var(--line); border-radius: 14px; display: grid; place-items: center; color: var(--muted); font-size: 13px; touch-action: none; text-align: center; padding: 8px; }
+  #pad.active { border-color: var(--accent); color: var(--accent); }
+  small.lbl { display: block; font-size: 11px; color: var(--muted); }
+  #gate { position: fixed; inset: 0; background: var(--bg); display: grid; place-items: center; padding: 24px; text-align: center; z-index: 5; }
+  #gate[hidden] { display: none; }
+  #gate p { color: var(--muted); max-width: 34ch; }
+  #gate input { font: inherit; background: var(--panel); border: 1px solid var(--line); color: var(--text); border-radius: 10px; padding: 12px; width: 100%; margin: 10px 0; text-align: center; }
+  body.off main { opacity: .45; pointer-events: none; }
+  main { display: flex; flex-direction: column; gap: 12px; flex: 1; min-height: 0; }
+</style>
+</head>
+<body class="off">
+<header>
+  <h1 id="title">Gobbo · Telecomando</h1>
+  <span id="status"><i></i><span id="statusText">Collegamento…</span></span>
+</header>
+<main>
+  <div class="times"><span id="elapsed">0:00</span><span id="remaining">−0:00</span></div>
+  <div id="bar"><div><i></i></div></div>
+  <button id="play" data-a="toggle">▶ Avvia</button>
+  <div class="grid speed">
+    <button data-a="slower" data-hold>−</button>
+    <div id="speed"><span id="speedVal">–</span><small>velocità</small></div>
+    <button data-a="faster" data-hold>+</button>
+  </div>
+  <div class="grid g4">
+    <button data-a="top">⏮<small class="lbl">inizio</small></button>
+    <button data-a="back" data-hold>◀◀<small class="lbl">indietro</small></button>
+    <button data-a="forward" data-hold>▶▶<small class="lbl">avanti</small></button>
+    <button data-a="mirror">⇋<small class="lbl">specchio</small></button>
+  </div>
+  <div class="grid g4">
+    <button data-a="prevSection">▲<small class="lbl">sezione</small></button>
+    <button data-a="nextSection">▼<small class="lbl">sezione</small></button>
+    <button data-a="fontDown" data-hold>A−<small class="lbl">carattere</small></button>
+    <button data-a="fontUp" data-hold>A+<small class="lbl">carattere</small></button>
+  </div>
+  <div id="pad">Trascina qui il dito per far scorrere il testo a mano</div>
+</main>
+<div id="gate" hidden>
+  <div>
+    <h2>Telecomando di Gobbo</h2>
+    <p>Apri Gobbo sul PC, vai in Impostazioni › Telecomando e inquadra il codice con la fotocamera. In alternativa incolla qui il codice che compare in fondo all’indirizzo.</p>
+    <form id="gateForm"><input id="code" placeholder="tp-…" autocapitalize="off" autocomplete="off"><button>Collega</button></form>
+  </div>
+</div>
+<script type="module" src="js/remote.js"></script>
+</body>
+</html>

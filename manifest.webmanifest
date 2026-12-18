@@ -1,0 +1,28 @@
+{
+  "name": "Gobbo · Teleprompter",
+  "short_name": "Gobbo",
+  "description": "Teleprompter per il browser: schermo intero, velocità da tastiera, importazione di DOCX e altri formati, telecomando dal telefono.",
+  "lang": "it",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0b0c0e",
+  "theme_color": "#0b0c0e",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" },
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+  ],
+  "file_handlers": [
+    {
+      "action": "./index.html",
+      "accept": {
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document": [".docx"],
+        "application/vnd.oasis.opendocument.text": [".odt"],
+        "application/rtf": [".rtf"],
+        "text/plain": [".txt"],
+        "text/markdown": [".md"]
+      }
+    }
+  ]
+}
