@@ -15,7 +15,8 @@ Teleprompter per il browser, pensato per leggere script di podcast e video da un
 - **Più voci**: i paragrafi che cominciano con `NOME:` in maiuscolo prendono un colore per ciascuna voce; la propria si può mettere in risalto.
 - **Secondo schermo** (`O`): finestra con il solo testo per un altro monitor o per il vetro, con specchio indipendente.
 - **Finestra flottante** (`P`): finestrella sempre in primo piano, da tenere accanto alla webcam.
-- **Registrazione** (`R`) dell'audio in WAV non compresso (o compresso), oppure di audio e video dalla webcam, salvata nei Download. Il microfono si sceglie da un elenco con misuratore di livello; un microfono collegato in corsa viene segnalato.
+- **Registrazione** (`R`) dell'audio in WAV non compresso (o compresso), oppure di audio e video, salvata nei Download. Microfono e telecamera (interna o esterna) si scelgono in un'unica finestra, con misuratore di livello e anteprima dal vivo; un dispositivo collegato in corsa viene segnalato.
+- **Video**: risoluzione (720p, 1080p o il massimo della telecamera) e fotogrammi al secondo regolabili, con l'indicazione di ciò che la telecamera fornisce davvero; WAV separato allineato al filmato per il montaggio; anteprima spostabile, ridimensionabile e nascondibile (`C`) durante la lettura.
 - **Aspetto configurabile**: carattere, dimensione, spessore, interlinea, allineamento, colori (predefinito: bianco su nero), margini, indicatore di lettura; ogni valore si può trascinare o scrivere. **Profili di formato** salvabili e richiamabili con un clic.
 - **Durate e obiettivo**: nell'editor, durata stimata di ogni sezione accanto al titolo e tempo-obiettivo dello script, con avviso se lo si supera. La stima conta le sillabe e usa l'andatura della lingua in cui lo script è scritto (riconosciuta in automatico), e si tara da sola sulle letture complete.
 - **Esportazione** in Word (`.docx`, Garamond, A4, giustificato) o testo semplice.
@@ -45,6 +46,7 @@ La guida completa è nell'app, alla voce *Guida e scorciatoie*.
 | Indicatore più in alto / più in basso | `Alt` + `↑` / `Alt` + `↓` |
 | Scorrimento a voce | `V` |
 | Registrazione | `R` |
+| Anteprima della telecamera | `C` |
 | Secondo schermo | `O` |
 | Finestra flottante | `P` |
 | Azzera il cronometro | `T` |

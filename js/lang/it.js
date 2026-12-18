@@ -27,6 +27,7 @@ export const welcome = `
 <p>Il tasto <strong>O</strong> apre una finestra con il solo testo, da portare su un altro monitor o sul vetro: i comandi restano qui e lo specchio si regola a parte. Il tasto <strong>P</strong> apre invece una finestrella sempre in primo piano, da tenere accanto alla webcam o sopra il programma con cui registri.</p>
 <h2>Registrazione</h2>
 <p>Il tasto <strong>R</strong> avvia e ferma la registrazione della voce, in WAV non compresso, o di voce e webcam se lo scegli nelle impostazioni. Al termine il file arriva nella cartella Download.</p>
+<p>Il pulsante <strong>Mic · Cam</strong> apre la finestra in cui scegli e provi microfono e telecamera, interna o esterna, con l’anteprima dal vivo, la risoluzione e i fotogrammi al secondo. Con il video puoi salvare anche un WAV separato, allineato al filmato e con lo stesso nome. Mentre registri il video, l’anteprima si sposta trascinandola, si ridimensiona dall’angolo e si nasconde con il tasto <strong>C</strong>.</p>
 <h2>Telecomando</h2>
 <p>In Impostazioni, alla voce Telecomando, compare un codice da inquadrare con il telefono: da lì avvii, fermi, cambi velocità, attivi voce e registrazione e vedi il testo che scorre.</p>
 <h2>Aspetto e lingua</h2>
@@ -126,7 +127,10 @@ export const help = [
    "Al termine il file viene salvato nella cartella Download con il titolo dello script, la data e l’ora. L’audio è un WAV non compresso a 16 bit, adatto al montaggio e alla masterizzazione (circa 6 MB al minuto in mono); in alternativa si può scegliere un file compresso, più piccolo. Il video è MP4 o WebM secondo il browser, con audio compresso.",
    "Si può registrare in stereo, se il microfono lo consente.",
    "Il pulsante **Mic** (o «Scegli e prova il microfono» in Impostazioni › Studio) apre l’elenco dei microfoni collegati, con un misuratore di livello: scegli quello da usare e parla per controllare che i picchi restino nella zona gialla, senza toccare il rosso. La scelta vale per la registrazione e per la modalità «Scorre mentre parlo».",
-   "Un microfono collegato mentre l’app è aperta viene segnalato e si può adottare con un clic; se quello scelto viene scollegato, l’app avvisa e usa quello predefinito. Durante la registrazione una barretta accanto all’indicatore rosso mostra il livello e diventa rossa se il segnale distorce. Lo scorrimento che segue le parole usa sempre il microfono predefinito del sistema."
+   "Un microfono collegato mentre l’app è aperta viene segnalato e si può adottare con un clic; se quello scelto viene scollegato, l’app avvisa e usa quello predefinito. Durante la registrazione una barretta accanto all’indicatore rosso mostra il livello e diventa rossa se il segnale distorce. Lo scorrimento che segue le parole usa sempre il microfono predefinito del sistema.",
+   "**Video**: nella finestra «Microfono e telecamera» (pulsante **Mic · Cam**) attiva «Registra anche il video», scegli la telecamera, interna o esterna, e guardane l’anteprima. Risoluzione e fotogrammi al secondo si scelgono lì; sotto l’anteprima compare ciò che la telecamera fornisce davvero, che può essere meno di quanto richiesto. Una telecamera collegata mentre l’app è aperta viene segnalata.",
+   "Con il video si può salvare anche un **WAV separato**: viene allineato all’audio del filmato e porta lo stesso nome, così in montaggio hai le immagini e la traccia audio pulita. Il filmato contiene comunque l’audio compresso, utile per allineare le due tracce.",
+   "Durante la registrazione video compare l’anteprima della telecamera: si sposta trascinandola, si ridimensiona dall’angolo in basso a destra e si nasconde con la × o con {k:cam}. La registrazione continua anche con l’anteprima nascosta. L’anteprima è a specchio, il filmato no."
   ]
  },
  {

@@ -475,7 +475,46 @@ export const ui = {
  "Usalo": "L’utiliser",
  "Prova…": "Tester…",
  "No": "Non",
- "Microfono per la registrazione: {n}": "Micro d’enregistrement : {n}"
+ "Microfono per la registrazione: {n}": "Micro d’enregistrement : {n}",
+ "Microfono e telecamera": "Micro et caméra",
+ "Scegli e prova microfono e telecamera…": "Choisir et tester le micro et la caméra…",
+ "Scegli e prova microfono e telecamera": "Choisir et tester le micro et la caméra",
+ "Mic · Cam": "Micro · Cam",
+ "Telecamera": "Caméra",
+ "Telecamera predefinita": "Caméra par défaut",
+ "Telecamera {n}": "Caméra {n}",
+ "Telecamera scelta": "Caméra choisie",
+ "non collegata": "non connectée",
+ "Registra anche il video": "Enregistrer aussi la vidéo",
+ "Risoluzione": "Résolution",
+ "Risoluzione del video": "Résolution de la vidéo",
+ "720p (HD)": "720p (HD)",
+ "1080p (Full HD)": "1080p (Full HD)",
+ "Il massimo che la telecamera offre": "Le maximum offert par la caméra",
+ "Fotogrammi al secondo": "Images par seconde",
+ "La telecamera fornisce {w} × {h} a {f} fotogrammi al secondo.": "La caméra fournit {w} × {h} à {f} images par seconde.",
+ "La telecamera scelta non è collegata: sto usando quella predefinita.": "La caméra choisie n’est pas connectée : utilisation de la caméra par défaut.",
+ "La telecamera scelta non è collegata: registro con quella predefinita ({m}).": "La caméra choisie n’est pas connectée : enregistrement avec la caméra par défaut ({m}).",
+ "Telecamera non autorizzata: consenti l’accesso dal lucchetto nella barra dell’indirizzo.": "Caméra non autorisée : autorisez l’accès depuis le cadenas dans la barre d’adresse.",
+ "Telecamera non disponibile: {e}": "Caméra indisponible : {e}",
+ "Salva anche l’audio in un file WAV separato": "Enregistrer aussi l’audio dans un fichier WAV séparé",
+ "Con il video, salva anche l’audio in un file WAV separato": "Avec la vidéo, enregistrer aussi l’audio dans un fichier WAV séparé",
+ "Il WAV viene allineato all’audio del filmato e porta lo stesso nome. A 1080p il filmato occupa circa 60 MB al minuto.": "Le WAV est aligné sur l’audio de la vidéo et porte le même nom. En 1080p, la vidéo occupe environ 60 Mo par minute.",
+ "Vale per la registrazione e per la modalità «Scorre mentre parlo». Parla come farai in registrazione per controllare il livello.": "Vaut pour l’enregistrement et pour le mode « Défile quand je parle ». Parlez comme vous le ferez à l’enregistrement pour vérifier le niveau.",
+ "Mostra l’anteprima della telecamera durante la registrazione (tasto C)": "Afficher l’aperçu de la caméra pendant l’enregistrement (touche C)",
+ "Anteprima a specchio (il filmato non viene specchiato)": "Aperçu en miroir (la vidéo elle-même n’est pas inversée)",
+ "Al termine i file vengono salvati nella cartella Download con il titolo dello script e l’ora. Il WAV è a 16 bit e occupa circa 6 MB al minuto in mono. Il filmato contiene audio compresso; con il WAV separato hai anche la traccia pulita per il montaggio.": "À la fin, les fichiers sont enregistrés dans le dossier Téléchargements avec le titre du script et l’heure. Le WAV est en 16 bits et occupe environ 6 Mo par minute en mono. La vidéo contient un audio compressé ; avec le WAV séparé, vous disposez aussi de la piste propre pour le montage.",
+ "Nuova telecamera: {n}": "Nouvelle caméra : {n}",
+ "Usala": "L’utiliser",
+ "Telecamera per la registrazione: {n}": "Caméra d’enregistrement : {n}",
+ "La telecamera scelta è stata scollegata: finché non torna si userà quella predefinita.": "La caméra choisie a été débranchée : en attendant son retour, la caméra par défaut sera utilisée.",
+ "File salvati nei Download: {a} e {b}": "Fichiers enregistrés dans Téléchargements : {a} et {b}",
+ "Nascondi l’anteprima (C)": "Masquer l’aperçu (C)",
+ "Trascina per ridimensionare": "Faites glisser pour redimensionner",
+ "Mostra / nascondi l’anteprima della telecamera": "Afficher / masquer l’aperçu de la caméra",
+ "Anteprima della telecamera visibile": "Aperçu de la caméra affiché",
+ "Anteprima della telecamera nascosta (la registrazione continua)": "Aperçu de la caméra masqué (l’enregistrement continue)",
+ "L’anteprima compare durante la registrazione video.": "L’aperçu apparaît pendant l’enregistrement vidéo."
 };
 
 export const welcomeTitle = "Bienvenue dans Gobbo";
@@ -503,6 +542,7 @@ export const welcome = `
 <p>La touche <strong>O</strong> ouvre une fenêtre avec le texte seul, à placer sur un autre moniteur ou sur la vitre : les commandes restent ici et le miroir se règle à part. La touche <strong>P</strong> ouvre une petite fenêtre toujours au premier plan, à garder près de la webcam ou au-dessus du logiciel d’enregistrement.</p>
 <h2>Enregistrement</h2>
 <p>La touche <strong>R</strong> démarre et arrête l’enregistrement de la voix, en WAV non compressé, ou de la voix et de la webcam si vous le choisissez dans les réglages. À la fin, le fichier arrive dans le dossier Téléchargements.</p>
+<p>Le bouton <strong>Micro · Cam</strong> ouvre la fenêtre où vous choisissez et testez le micro et la caméra, intégrée ou externe, avec l’aperçu en direct, la résolution et le nombre d’images par seconde. Avec la vidéo, vous pouvez aussi enregistrer un WAV séparé, aligné sur la vidéo et portant le même nom. Pendant l’enregistrement vidéo, l’aperçu se déplace en le faisant glisser, se redimensionne par son coin et se masque avec la touche <strong>C</strong>.</p>
 <h2>Télécommande</h2>
 <p>Dans Réglages, sous Télécommande, un code apparaît à scanner avec le téléphone : de là, vous démarrez, arrêtez, changez la vitesse, activez la voix et l’enregistrement, et voyez le texte défiler.</p>
 <h2>Apparence et langue</h2>
@@ -602,7 +642,10 @@ export const help = [
    "À la fin, le fichier est enregistré dans le dossier Téléchargements avec le titre du script, la date et l’heure. L’audio est un WAV non compressé en 16 bits, adapté au montage et au mastering (environ 6 Mo par minute en mono) ; on peut choisir à la place un fichier compressé, plus petit. La vidéo est en MP4 ou WebM selon le navigateur, avec audio compressé.",
    "On peut enregistrer en stéréo, si le micro le permet.",
    "Le bouton **Micro** (ou « Choisir et tester le micro » dans Réglages › Studio) ouvre la liste des micros connectés, avec un indicateur de niveau : choisissez celui à utiliser et parlez pour vérifier que les crêtes restent dans la zone jaune, sans toucher le rouge. Le choix vaut pour l’enregistrement et pour le mode « Défile quand je parle ».",
-   "Un micro branché pendant que l’application est ouverte est signalé et peut être adopté d’un clic ; si le micro choisi est débranché, l’application vous prévient et utilise celui par défaut. Pendant l’enregistrement, une petite barre à côté de l’indicateur rouge affiche le niveau et passe au rouge si le signal sature. Le défilement qui suit les mots utilise toujours le micro par défaut du système."
+   "Un micro branché pendant que l’application est ouverte est signalé et peut être adopté d’un clic ; si le micro choisi est débranché, l’application vous prévient et utilise celui par défaut. Pendant l’enregistrement, une petite barre à côté de l’indicateur rouge affiche le niveau et passe au rouge si le signal sature. Le défilement qui suit les mots utilise toujours le micro par défaut du système.",
+   "**Vidéo** : dans la fenêtre « Micro et caméra » (bouton **Micro · Cam**), activez « Enregistrer aussi la vidéo », choisissez la caméra, intégrée ou externe, et regardez son aperçu. La résolution et le nombre d’images par seconde se choisissent là ; sous l’aperçu figure ce que la caméra fournit réellement, qui peut être inférieur à ce qui est demandé. Une caméra branchée pendant que l’application est ouverte est signalée.",
+   "Avec la vidéo, on peut aussi enregistrer un **WAV séparé** : il est aligné sur l’audio de la vidéo et porte le même nom, de sorte qu’au montage vous avez l’image et la piste audio propre. La vidéo contient tout de même l’audio compressé, utile pour aligner les deux pistes.",
+   "Pendant l’enregistrement vidéo, l’aperçu de la caméra apparaît : il se déplace en le faisant glisser, se redimensionne par le coin inférieur droit et se masque avec la × ou avec {k:cam}. L’enregistrement continue même aperçu masqué. L’aperçu est en miroir, pas la vidéo."
   ]
  },
  {

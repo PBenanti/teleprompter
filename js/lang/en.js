@@ -475,7 +475,46 @@ export const ui = {
  "Usalo": "Use it",
  "Prova…": "Test…",
  "No": "No",
- "Microfono per la registrazione: {n}": "Recording microphone: {n}"
+ "Microfono per la registrazione: {n}": "Recording microphone: {n}",
+ "Microfono e telecamera": "Microphone and camera",
+ "Scegli e prova microfono e telecamera…": "Choose and test microphone and camera…",
+ "Scegli e prova microfono e telecamera": "Choose and test microphone and camera",
+ "Mic · Cam": "Mic · Cam",
+ "Telecamera": "Camera",
+ "Telecamera predefinita": "Default camera",
+ "Telecamera {n}": "Camera {n}",
+ "Telecamera scelta": "Chosen camera",
+ "non collegata": "not connected",
+ "Registra anche il video": "Record video as well",
+ "Risoluzione": "Resolution",
+ "Risoluzione del video": "Video resolution",
+ "720p (HD)": "720p (HD)",
+ "1080p (Full HD)": "1080p (Full HD)",
+ "Il massimo che la telecamera offre": "The most the camera offers",
+ "Fotogrammi al secondo": "Frames per second",
+ "La telecamera fornisce {w} × {h} a {f} fotogrammi al secondo.": "The camera is delivering {w} × {h} at {f} frames per second.",
+ "La telecamera scelta non è collegata: sto usando quella predefinita.": "The chosen camera is not connected: using the default one.",
+ "La telecamera scelta non è collegata: registro con quella predefinita ({m}).": "The chosen camera is not connected: recording with the default one ({m}).",
+ "Telecamera non autorizzata: consenti l’accesso dal lucchetto nella barra dell’indirizzo.": "Camera not allowed: grant access from the padlock in the address bar.",
+ "Telecamera non disponibile: {e}": "Camera not available: {e}",
+ "Salva anche l’audio in un file WAV separato": "Also save the audio in a separate WAV file",
+ "Con il video, salva anche l’audio in un file WAV separato": "With video, also save the audio in a separate WAV file",
+ "Il WAV viene allineato all’audio del filmato e porta lo stesso nome. A 1080p il filmato occupa circa 60 MB al minuto.": "The WAV is aligned with the video’s audio and has the same name. At 1080p the video takes about 60 MB per minute.",
+ "Vale per la registrazione e per la modalità «Scorre mentre parlo». Parla come farai in registrazione per controllare il livello.": "Used for recording and for the “Scrolls while I speak” mode. Speak as you will when recording to check the level.",
+ "Mostra l’anteprima della telecamera durante la registrazione (tasto C)": "Show the camera preview while recording (C key)",
+ "Anteprima a specchio (il filmato non viene specchiato)": "Mirrored preview (the video itself is not mirrored)",
+ "Al termine i file vengono salvati nella cartella Download con il titolo dello script e l’ora. Il WAV è a 16 bit e occupa circa 6 MB al minuto in mono. Il filmato contiene audio compresso; con il WAV separato hai anche la traccia pulita per il montaggio.": "When you stop, the files are saved in the Downloads folder with the script title and the time. WAV is 16-bit and takes about 6 MB per minute in mono. The video contains compressed audio; with the separate WAV you also have the clean track for editing.",
+ "Nuova telecamera: {n}": "New camera: {n}",
+ "Usala": "Use it",
+ "Telecamera per la registrazione: {n}": "Recording camera: {n}",
+ "La telecamera scelta è stata scollegata: finché non torna si userà quella predefinita.": "The chosen camera was disconnected: until it is back, the default one will be used.",
+ "File salvati nei Download: {a} e {b}": "Files saved in Downloads: {a} and {b}",
+ "Nascondi l’anteprima (C)": "Hide the preview (C)",
+ "Trascina per ridimensionare": "Drag to resize",
+ "Mostra / nascondi l’anteprima della telecamera": "Show / hide the camera preview",
+ "Anteprima della telecamera visibile": "Camera preview shown",
+ "Anteprima della telecamera nascosta (la registrazione continua)": "Camera preview hidden (recording continues)",
+ "L’anteprima compare durante la registrazione video.": "The preview appears while recording video."
 };
 
 export const welcomeTitle = "Welcome to Gobbo";
@@ -503,6 +542,7 @@ export const welcome = `
 <p>The <strong>O</strong> key opens a window with the text only, to move to another monitor or to the glass: the controls stay here and mirroring is set separately. The <strong>P</strong> key opens a small window that always stays on top, to keep next to the webcam or over the program you record with.</p>
 <h2>Recording</h2>
 <p>The <strong>R</strong> key starts and stops recording your voice, as uncompressed WAV, or voice and webcam if you choose so in the settings. When you stop, the file lands in the Downloads folder.</p>
+<p>The <strong>Mic · Cam</strong> button opens the window where you choose and test the microphone and the camera, built-in or external, with a live preview, the resolution and the frames per second. With video you can also save a separate WAV, aligned with the video and with the same name. While you record video, drag the preview to move it, resize it from its corner and hide it with the <strong>C</strong> key.</p>
 <h2>Remote</h2>
 <p>In Settings, under Remote, a code appears to scan with your phone: from there you start, stop, change speed, switch voice scrolling and recording on, and see the text as it scrolls.</p>
 <h2>Look and language</h2>
@@ -602,7 +642,10 @@ export const help = [
    "When you stop, the file is saved in the Downloads folder with the script title, date and time. Audio is an uncompressed 16-bit WAV, suitable for editing and mastering (about 6 MB per minute in mono); you can choose a smaller compressed file instead. Video is MP4 or WebM depending on the browser, with compressed audio.",
    "You can record in stereo, if the microphone allows it.",
    "The **Mic** button (or “Choose and test the microphone” in Settings › Studio) opens the list of connected microphones, with a level meter: choose the one to use and speak to check that the peaks stay in the yellow zone, without touching the red. The choice applies to recording and to the “Scrolls while I speak” mode.",
-   "A microphone plugged in while the app is open is announced and can be adopted with one click; if the chosen one is unplugged, the app warns you and uses the default. While recording, a small bar next to the red indicator shows the level and turns red if the signal distorts. Word-following scrolling always uses the system default microphone."
+   "A microphone plugged in while the app is open is announced and can be adopted with one click; if the chosen one is unplugged, the app warns you and uses the default. While recording, a small bar next to the red indicator shows the level and turns red if the signal distorts. Word-following scrolling always uses the system default microphone.",
+   "**Video**: in the “Microphone and camera” window (the **Mic · Cam** button) turn on “Record video as well”, choose the camera, built-in or external, and watch its preview. Resolution and frames per second are chosen there; below the preview you see what the camera is really delivering, which may be less than requested. A camera plugged in while the app is open is announced.",
+   "With video you can also save a **separate WAV**: it is aligned with the video’s audio and has the same name, so in editing you have the picture and the clean audio track. The video still contains compressed audio, useful for lining up the two tracks.",
+   "While recording video the camera preview appears: drag it to move it, resize it from the bottom-right corner, and hide it with the × or with {k:cam}. Recording continues with the preview hidden. The preview is mirrored, the video is not."
   ]
  },
  {

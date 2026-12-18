@@ -475,7 +475,46 @@ export const ui = {
  "Usalo": "Verwenden",
  "Prova…": "Testen…",
  "No": "Nein",
- "Microfono per la registrazione: {n}": "Mikrofon für die Aufnahme: {n}"
+ "Microfono per la registrazione: {n}": "Mikrofon für die Aufnahme: {n}",
+ "Microfono e telecamera": "Mikrofon und Kamera",
+ "Scegli e prova microfono e telecamera…": "Mikrofon und Kamera wählen und testen…",
+ "Scegli e prova microfono e telecamera": "Mikrofon und Kamera wählen und testen",
+ "Mic · Cam": "Mikro · Kam",
+ "Telecamera": "Kamera",
+ "Telecamera predefinita": "Standardkamera",
+ "Telecamera {n}": "Kamera {n}",
+ "Telecamera scelta": "Gewählte Kamera",
+ "non collegata": "nicht angeschlossen",
+ "Registra anche il video": "Auch Video aufnehmen",
+ "Risoluzione": "Auflösung",
+ "Risoluzione del video": "Videoauflösung",
+ "720p (HD)": "720p (HD)",
+ "1080p (Full HD)": "1080p (Full HD)",
+ "Il massimo che la telecamera offre": "Das Maximum der Kamera",
+ "Fotogrammi al secondo": "Bilder pro Sekunde",
+ "La telecamera fornisce {w} × {h} a {f} fotogrammi al secondo.": "Die Kamera liefert {w} × {h} mit {f} Bildern pro Sekunde.",
+ "La telecamera scelta non è collegata: sto usando quella predefinita.": "Die gewählte Kamera ist nicht angeschlossen: Es wird die Standardkamera verwendet.",
+ "La telecamera scelta non è collegata: registro con quella predefinita ({m}).": "Die gewählte Kamera ist nicht angeschlossen: Aufnahme mit der Standardkamera ({m}).",
+ "Telecamera non autorizzata: consenti l’accesso dal lucchetto nella barra dell’indirizzo.": "Kamera nicht erlaubt: Gib den Zugriff über das Schloss in der Adressleiste frei.",
+ "Telecamera non disponibile: {e}": "Kamera nicht verfügbar: {e}",
+ "Salva anche l’audio in un file WAV separato": "Ton zusätzlich in einer eigenen WAV-Datei speichern",
+ "Con il video, salva anche l’audio in un file WAV separato": "Bei Video den Ton zusätzlich in einer eigenen WAV-Datei speichern",
+ "Il WAV viene allineato all’audio del filmato e porta lo stesso nome. A 1080p il filmato occupa circa 60 MB al minuto.": "Die WAV-Datei wird am Ton des Videos ausgerichtet und trägt denselben Namen. Bei 1080p belegt das Video etwa 60 MB pro Minute.",
+ "Vale per la registrazione e per la modalità «Scorre mentre parlo». Parla come farai in registrazione per controllare il livello.": "Gilt für die Aufnahme und für den Modus „Läuft, solange ich spreche“. Sprich so wie bei der Aufnahme, um den Pegel zu prüfen.",
+ "Mostra l’anteprima della telecamera durante la registrazione (tasto C)": "Kameravorschau während der Aufnahme anzeigen (Taste C)",
+ "Anteprima a specchio (il filmato non viene specchiato)": "Gespiegelte Vorschau (das Video selbst wird nicht gespiegelt)",
+ "Al termine i file vengono salvati nella cartella Download con il titolo dello script e l’ora. Il WAV è a 16 bit e occupa circa 6 MB al minuto in mono. Il filmato contiene audio compresso; con il WAV separato hai anche la traccia pulita per il montaggio.": "Am Ende werden die Dateien im Ordner Downloads mit dem Titel des Skripts und der Uhrzeit gespeichert. WAV hat 16 Bit und belegt in Mono etwa 6 MB pro Minute. Das Video enthält komprimierten Ton; mit der eigenen WAV-Datei hast du zusätzlich die saubere Spur für den Schnitt.",
+ "Nuova telecamera: {n}": "Neue Kamera: {n}",
+ "Usala": "Verwenden",
+ "Telecamera per la registrazione: {n}": "Kamera für die Aufnahme: {n}",
+ "La telecamera scelta è stata scollegata: finché non torna si userà quella predefinita.": "Die gewählte Kamera wurde getrennt: Bis sie zurück ist, wird die Standardkamera verwendet.",
+ "File salvati nei Download: {a} e {b}": "Dateien in Downloads gespeichert: {a} und {b}",
+ "Nascondi l’anteprima (C)": "Vorschau ausblenden (C)",
+ "Trascina per ridimensionare": "Zum Ändern der Größe ziehen",
+ "Mostra / nascondi l’anteprima della telecamera": "Kameravorschau ein- / ausblenden",
+ "Anteprima della telecamera visibile": "Kameravorschau eingeblendet",
+ "Anteprima della telecamera nascosta (la registrazione continua)": "Kameravorschau ausgeblendet (die Aufnahme läuft weiter)",
+ "L’anteprima compare durante la registrazione video.": "Die Vorschau erscheint während der Videoaufnahme."
 };
 
 export const welcomeTitle = "Willkommen bei Gobbo";
@@ -503,6 +542,7 @@ export const welcome = `
 <p>Die Taste <strong>O</strong> öffnet ein Fenster nur mit dem Text, für einen anderen Monitor oder das Glas: Die Bedienung bleibt hier, und das Spiegeln wird getrennt eingestellt. Die Taste <strong>P</strong> öffnet ein kleines Fenster, das immer im Vordergrund bleibt, neben der Webcam oder über dem Aufnahmeprogramm.</p>
 <h2>Aufnahme</h2>
 <p>Die Taste <strong>R</strong> startet und stoppt die Aufnahme der Stimme als unkomprimiertes WAV, oder von Stimme und Webcam, wenn du das in den Einstellungen wählst. Am Ende landet die Datei im Ordner Downloads.</p>
+<p>Die Schaltfläche <strong>Mikro · Kam</strong> öffnet das Fenster, in dem du Mikrofon und Kamera, eingebaut oder extern, wählst und testest, mit Live-Vorschau, Auflösung und Bildern pro Sekunde. Bei Video kannst du zusätzlich eine eigene WAV-Datei speichern, am Video ausgerichtet und mit demselben Namen. Während der Videoaufnahme verschiebst du die Vorschau durch Ziehen, änderst ihre Größe an der Ecke und blendest sie mit der Taste <strong>C</strong> aus.</p>
 <h2>Fernbedienung</h2>
 <p>In den Einstellungen unter Fernbedienung erscheint ein Code zum Scannen mit dem Telefon: Von dort startest und stoppst du, änderst die Geschwindigkeit, schaltest Stimme und Aufnahme ein und siehst den laufenden Text.</p>
 <h2>Aussehen und Sprache</h2>
@@ -602,7 +642,10 @@ export const help = [
    "Am Ende wird die Datei im Ordner Downloads mit dem Titel des Skripts, Datum und Uhrzeit gespeichert. Der Ton ist ein unkomprimiertes WAV mit 16 Bit, geeignet für Schnitt und Mastering (etwa 6 MB pro Minute in Mono); stattdessen kannst du eine kleinere komprimierte Datei wählen. Das Video ist je nach Browser MP4 oder WebM, mit komprimiertem Ton.",
    "Du kannst in Stereo aufnehmen, wenn das Mikrofon es erlaubt.",
    "Die Schaltfläche **Mikro** (oder „Mikrofon wählen und testen“ unter Einstellungen › Studio) öffnet die Liste der angeschlossenen Mikrofone mit einer Pegelanzeige: Wähle das gewünschte und sprich, um zu prüfen, dass die Spitzen im gelben Bereich bleiben, ohne den roten zu berühren. Die Wahl gilt für die Aufnahme und für den Modus „Läuft, solange ich spreche“.",
-   "Ein Mikrofon, das bei geöffneter App angeschlossen wird, wird gemeldet und lässt sich mit einem Klick übernehmen; wird das gewählte getrennt, warnt die App und verwendet das Standardmikrofon. Während der Aufnahme zeigt ein kleiner Balken neben der roten Anzeige den Pegel und wird rot, wenn das Signal verzerrt. Das Scrollen, das den Wörtern folgt, verwendet immer das Standardmikrofon des Systems."
+   "Ein Mikrofon, das bei geöffneter App angeschlossen wird, wird gemeldet und lässt sich mit einem Klick übernehmen; wird das gewählte getrennt, warnt die App und verwendet das Standardmikrofon. Während der Aufnahme zeigt ein kleiner Balken neben der roten Anzeige den Pegel und wird rot, wenn das Signal verzerrt. Das Scrollen, das den Wörtern folgt, verwendet immer das Standardmikrofon des Systems.",
+   "**Video**: Schalte im Fenster „Mikrofon und Kamera“ (Schaltfläche **Mikro · Kam**) „Auch Video aufnehmen“ ein, wähle die Kamera, eingebaut oder extern, und sieh dir die Vorschau an. Auflösung und Bilder pro Sekunde wählst du dort; unter der Vorschau steht, was die Kamera tatsächlich liefert, und das kann weniger sein als verlangt. Eine Kamera, die bei geöffneter App angeschlossen wird, wird gemeldet.",
+   "Bei Video kannst du zusätzlich eine **eigene WAV-Datei** speichern: Sie wird am Ton des Videos ausgerichtet und trägt denselben Namen, sodass du im Schnitt das Bild und die saubere Tonspur hast. Das Video enthält trotzdem den komprimierten Ton, nützlich zum Angleichen der beiden Spuren.",
+   "Während der Videoaufnahme erscheint die Kameravorschau: Du verschiebst sie durch Ziehen, änderst die Größe an der Ecke unten rechts und blendest sie mit dem × oder mit {k:cam} aus. Die Aufnahme läuft auch bei ausgeblendeter Vorschau weiter. Die Vorschau ist gespiegelt, das Video nicht."
   ]
  },
  {

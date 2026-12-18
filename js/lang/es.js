@@ -475,7 +475,46 @@ export const ui = {
  "Usalo": "Usarlo",
  "Prova…": "Probar…",
  "No": "No",
- "Microfono per la registrazione: {n}": "Micrófono para grabar: {n}"
+ "Microfono per la registrazione: {n}": "Micrófono para grabar: {n}",
+ "Microfono e telecamera": "Micrófono y cámara",
+ "Scegli e prova microfono e telecamera…": "Elegir y probar micrófono y cámara…",
+ "Scegli e prova microfono e telecamera": "Elegir y probar micrófono y cámara",
+ "Mic · Cam": "Micro · Cám",
+ "Telecamera": "Cámara",
+ "Telecamera predefinita": "Cámara predeterminada",
+ "Telecamera {n}": "Cámara {n}",
+ "Telecamera scelta": "Cámara elegida",
+ "non collegata": "no conectada",
+ "Registra anche il video": "Grabar también el vídeo",
+ "Risoluzione": "Resolución",
+ "Risoluzione del video": "Resolución del vídeo",
+ "720p (HD)": "720p (HD)",
+ "1080p (Full HD)": "1080p (Full HD)",
+ "Il massimo che la telecamera offre": "El máximo que ofrece la cámara",
+ "Fotogrammi al secondo": "Fotogramas por segundo",
+ "La telecamera fornisce {w} × {h} a {f} fotogrammi al secondo.": "La cámara está dando {w} × {h} a {f} fotogramas por segundo.",
+ "La telecamera scelta non è collegata: sto usando quella predefinita.": "La cámara elegida no está conectada: estoy usando la predeterminada.",
+ "La telecamera scelta non è collegata: registro con quella predefinita ({m}).": "La cámara elegida no está conectada: grabo con la predeterminada ({m}).",
+ "Telecamera non autorizzata: consenti l’accesso dal lucchetto nella barra dell’indirizzo.": "Cámara no autorizada: permite el acceso desde el candado de la barra de direcciones.",
+ "Telecamera non disponibile: {e}": "Cámara no disponible: {e}",
+ "Salva anche l’audio in un file WAV separato": "Guardar también el audio en un archivo WAV aparte",
+ "Con il video, salva anche l’audio in un file WAV separato": "Con el vídeo, guardar también el audio en un archivo WAV aparte",
+ "Il WAV viene allineato all’audio del filmato e porta lo stesso nome. A 1080p il filmato occupa circa 60 MB al minuto.": "El WAV se alinea con el audio del vídeo y lleva el mismo nombre. A 1080p el vídeo ocupa unos 60 MB por minuto.",
+ "Vale per la registrazione e per la modalità «Scorre mentre parlo». Parla come farai in registrazione per controllare il livello.": "Vale para la grabación y para el modo «Avanza mientras hablo». Habla como lo harás al grabar para comprobar el nivel.",
+ "Mostra l’anteprima della telecamera durante la registrazione (tasto C)": "Mostrar la vista previa de la cámara durante la grabación (tecla C)",
+ "Anteprima a specchio (il filmato non viene specchiato)": "Vista previa en espejo (el vídeo no se graba en espejo)",
+ "Al termine i file vengono salvati nella cartella Download con il titolo dello script e l’ora. Il WAV è a 16 bit e occupa circa 6 MB al minuto in mono. Il filmato contiene audio compresso; con il WAV separato hai anche la traccia pulita per il montaggio.": "Al terminar, los archivos se guardan en la carpeta Descargas con el título del guion y la hora. El WAV es de 16 bits y ocupa unos 6 MB por minuto en mono. El vídeo contiene audio comprimido; con el WAV aparte tienes además la pista limpia para el montaje.",
+ "Nuova telecamera: {n}": "Cámara nueva: {n}",
+ "Usala": "Usarla",
+ "Telecamera per la registrazione: {n}": "Cámara para grabar: {n}",
+ "La telecamera scelta è stata scollegata: finché non torna si userà quella predefinita.": "La cámara elegida se ha desconectado: hasta que vuelva se usará la predeterminada.",
+ "File salvati nei Download: {a} e {b}": "Archivos guardados en Descargas: {a} y {b}",
+ "Nascondi l’anteprima (C)": "Ocultar la vista previa (C)",
+ "Trascina per ridimensionare": "Arrastra para cambiar el tamaño",
+ "Mostra / nascondi l’anteprima della telecamera": "Mostrar / ocultar la vista previa de la cámara",
+ "Anteprima della telecamera visibile": "Vista previa de la cámara visible",
+ "Anteprima della telecamera nascosta (la registrazione continua)": "Vista previa de la cámara oculta (la grabación continúa)",
+ "L’anteprima compare durante la registrazione video.": "La vista previa aparece durante la grabación de vídeo."
 };
 
 export const welcomeTitle = "Bienvenido a Gobbo";
@@ -503,6 +542,7 @@ export const welcome = `
 <p>La tecla <strong>O</strong> abre una ventana solo con el texto, para llevar a otro monitor o al cristal: los controles se quedan aquí y el espejo se ajusta aparte. La tecla <strong>P</strong> abre una ventanita siempre en primer plano, para tener junto a la webcam o sobre el programa con el que grabas.</p>
 <h2>Grabación</h2>
 <p>La tecla <strong>R</strong> inicia y detiene la grabación de la voz, en WAV sin comprimir, o de voz y webcam si lo eliges en los ajustes. Al terminar, el archivo llega a la carpeta Descargas.</p>
+<p>El botón <strong>Micro · Cám</strong> abre la ventana donde eliges y pruebas el micrófono y la cámara, integrada o externa, con la vista previa en directo, la resolución y los fotogramas por segundo. Con el vídeo puedes guardar además un WAV aparte, alineado con el vídeo y con el mismo nombre. Mientras grabas vídeo, la vista previa se mueve arrastrándola, se cambia de tamaño desde la esquina y se oculta con la tecla <strong>C</strong>.</p>
 <h2>Mando</h2>
 <p>En Ajustes, en Mando, aparece un código para escanear con el teléfono: desde allí inicias, detienes, cambias la velocidad, activas la voz y la grabación y ves el texto avanzar.</p>
 <h2>Aspecto e idioma</h2>
@@ -602,7 +642,10 @@ export const help = [
    "Al terminar, el archivo se guarda en la carpeta Descargas con el título del guion, la fecha y la hora. El audio es un WAV sin comprimir de 16 bits, adecuado para el montaje y la masterización (unos 6 MB por minuto en mono); como alternativa se puede elegir un archivo comprimido, más pequeño. El vídeo es MP4 o WebM según el navegador, con audio comprimido.",
    "Se puede grabar en estéreo, si el micrófono lo permite.",
    "El botón **Micro** (o «Elegir y probar el micrófono» en Ajustes › Estudio) abre la lista de micrófonos conectados, con un medidor de nivel: elige el que vas a usar y habla para comprobar que los picos se quedan en la zona amarilla, sin tocar el rojo. La elección vale para la grabación y para el modo «Avanza mientras hablo».",
-   "Un micrófono conectado mientras la aplicación está abierta se avisa y se puede adoptar con un clic; si el elegido se desconecta, la aplicación avisa y usa el predeterminado. Durante la grabación, una barrita junto al indicador rojo muestra el nivel y se pone roja si la señal se distorsiona. El desplazamiento que sigue las palabras usa siempre el micrófono predeterminado del sistema."
+   "Un micrófono conectado mientras la aplicación está abierta se avisa y se puede adoptar con un clic; si el elegido se desconecta, la aplicación avisa y usa el predeterminado. Durante la grabación, una barrita junto al indicador rojo muestra el nivel y se pone roja si la señal se distorsiona. El desplazamiento que sigue las palabras usa siempre el micrófono predeterminado del sistema.",
+   "**Vídeo**: en la ventana «Micrófono y cámara» (botón **Micro · Cám**) activa «Grabar también el vídeo», elige la cámara, integrada o externa, y mira su vista previa. La resolución y los fotogramas por segundo se eligen allí; debajo de la vista previa aparece lo que la cámara da realmente, que puede ser menos de lo pedido. Una cámara conectada mientras la aplicación está abierta se avisa.",
+   "Con el vídeo se puede guardar además un **WAV aparte**: se alinea con el audio del vídeo y lleva el mismo nombre, así en el montaje tienes la imagen y la pista de audio limpia. El vídeo contiene de todos modos el audio comprimido, útil para alinear las dos pistas.",
+   "Durante la grabación de vídeo aparece la vista previa de la cámara: se mueve arrastrándola, se cambia de tamaño desde la esquina inferior derecha y se oculta con la × o con {k:cam}. La grabación continúa aunque la vista previa esté oculta. La vista previa va en espejo, el vídeo no."
   ]
  },
  {

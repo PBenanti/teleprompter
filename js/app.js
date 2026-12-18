@@ -7,13 +7,13 @@ import { importFile, isSupported, ACCEPT } from './importers.js';
 import { Prompter } from './prompter.js';
 import { RemoteHost } from './remote-host.js';
 import { FolderSync, syncSupported } from './sync.js';
-import { listMics, ensureMicAccess, openMic, Meter, meterPos } from './recorder.js';
+import { listMics, listCams, ensureMicAccess, ensureCamAccess, openMic, openCam, Meter, meterPos } from './recorder.js';
 import { Pads } from './gamepad.js';
 import { toDocx } from './docx-export.js';
 import { PACE_LANGS, paceKey, countSyllables, detectLang, spokenText } from './pace.js';
 import { tr, trKnown, lang, initLang, translateDom, LANGS, chosenLang, setLang, missing, help as helpContent, welcome, welcomeTitle } from './i18n.js';
 
-export const APP_VERSION = '1.7.0';
+export const APP_VERSION = '1.8.0';
 const CONTACT = 'info@paolobenanti.com';
 const state = { folders: [], scripts: [], folder: 'all', scriptId: null, search: '', sort: 'recent' };
 const resume = new Map(); // id script → { ratio, at }
@@ -82,7 +82,7 @@ async function init() {
   db.persist();
   initSync();
   initPads();
-  watchMics();
+  watchDevices();
   initUpdates();
   if ('launchQueue' in window) {
     window.launchQueue.setConsumer(async params => {
@@ -93,7 +93,7 @@ async function init() {
 }
 
 /* ================= Script di benvenuto ================= */
-const SEED_VERSION = 3;
+const SEED_VERSION = 4;
 
 // Lo script di benvenuto è il manuale nella lingua dell'interfaccia (il testo sta in js/lang/).
 async function seed(force = false) {
@@ -705,44 +705,103 @@ function assignKey(id) {
   if (stolen) toast(tr('«{k}» era assegnato a «{a}»: ora vale per «{b}».', { k: S.keyLabel(id), a: actionLabel(stolen), b: actionLabel(was) }));
 }
 
-/* ================= Microfono ================= */
-// Finestra per scegliere il microfono e vederne il livello prima di registrare.
+/* ================= Microfono e telecamera ================= */
+const RES_OPTIONS = [['720', '720p (HD)'], ['1080', '1080p (Full HD)'], ['max', 'Il massimo che la telecamera offre']];
+const FPS_OPTIONS = [24, 25, 30, 60];
+
+// Finestra per scegliere e provare microfono e telecamera prima di registrare.
 async function micDialog() {
-  const list = el('div', { class: 'mic-list' });
+  const micList = el('div', { class: 'mic-list' }), camList = el('div', { class: 'mic-list' });
   const bar = el('i'), hold = el('b');
   const verdict = el('p', { class: 'mic-verdict' });
   const details = el('p', { class: 'note' });
-  let meter = null, stream = null, alive = true, peakHold = -100, heldAt = 0, loud = -100, loudAt = 0;
+  const preview = el('video', { class: 'cam-preview', muted: true, playsinline: true });
+  preview.muted = true;
+  const camInfo = el('p', { class: 'note' });
+  const camPane = el('div', {});
+  let meter = null, micStream = null, camStream = null, alive = true, peakHold = -100, heldAt = 0, loud = -100, loudAt = 0;
 
-  const stop = () => { meter?.close(); meter = null; stream?.getTracks().forEach(t => t.stop()); stream = null; };
-  const listen = async () => {
-    stop();
+  /* --- microfono --- */
+  const stopMic = () => { meter?.close(); meter = null; micStream?.getTracks().forEach(t => t.stop()); micStream = null; };
+  const listenMic = async () => {
+    stopMic();
     const st = S.get();
     try {
       const opened = await openMic(st.recDevice, st.recRaw, st.recStereo);
       if (!alive) { opened.stream.getTracks().forEach(t => t.stop()); return; }
-      stream = opened.stream;
-      meter = new Meter(stream);
-      const cfg = stream.getAudioTracks()[0].getSettings();
+      micStream = opened.stream;
+      meter = new Meter(micStream);
+      const cfg = micStream.getAudioTracks()[0].getSettings();
       details.textContent = (opened.fellBack ? tr('Il microfono scelto non è collegato: sto ascoltando quello predefinito.') + ' ' : '') +
         [cfg.sampleRate && `${cfg.sampleRate} Hz`, cfg.channelCount && tr(cfg.channelCount > 1 ? 'stereo' : 'mono')].filter(Boolean).join(' · ');
     } catch { verdict.className = 'mic-verdict hot'; verdict.textContent = tr('Microfono non autorizzato: consenti l’accesso dal lucchetto nella barra dell’indirizzo.'); }
   };
-  const draw = async () => {
-    const mics = await listMics();
-    const cur = S.get().recDevice;
-    const row = (id, name, sub) => el('label', { class: 'mic-row' + (cur === id ? ' on' : '') },
-      el('input', { type: 'radio', name: 'mic', value: id, ...(cur === id ? { checked: true } : {}) }), el('span', { raw: name }), sub && el('small', { raw: sub }));
+  const rowOf = (name, cur) => (id, label, sub) => el('label', { class: 'mic-row' + (cur === id ? ' on' : '') },
+    el('input', { type: 'radio', name, value: id, ...(cur === id ? { checked: true } : {}) }), el('span', { raw: label }), sub && el('small', { raw: sub }));
+  const drawMics = async () => {
+    const mics = await listMics(), cur = S.get().recDevice, row = rowOf('mic', cur);
     const rows = [row('', tr('Microfono predefinito del sistema')), ...mics.map((m, i) => row(m.deviceId, m.label || tr('Microfono {n}', { n: i + 1 })))];
     if (cur && !mics.some(m => m.deviceId === cur)) rows.push(row(cur, S.get().recDeviceLabel || tr('Microfono scelto'), tr('non collegato')));
-    list.replaceChildren(...rows);
+    micList.replaceChildren(...rows);
   };
-  list.addEventListener('change', e => {
+  micList.addEventListener('change', e => {
     const id = e.target.value;
     S.set({ recDevice: id, recDeviceLabel: id ? e.target.closest('.mic-row').querySelector('span').textContent : '' });
-    draw(); listen();
+    drawMics(); listenMic();
   });
-  const onDevices = () => draw();
+
+  /* --- telecamera --- */
+  const stopCam = () => { camStream?.getTracks().forEach(t => t.stop()); camStream = null; preview.srcObject = null; };
+  const showCam = async () => {
+    stopCam();
+    const st = S.get();
+    camPane.hidden = st.recMode !== 'video';
+    if (st.recMode !== 'video') return;
+    if (!(await ensureCamAccess())) { camInfo.textContent = tr('Telecamera non autorizzata: consenti l’accesso dal lucchetto nella barra dell’indirizzo.'); return; }
+    await drawCams();
+    try {
+      const opened = await openCam(st.camDevice, st.camRes, st.camFps);
+      if (!alive || S.get().recMode !== 'video') { opened.stream.getTracks().forEach(t => t.stop()); return; }
+      camStream = opened.stream;
+      preview.srcObject = camStream;
+      preview.classList.toggle('mirror', !!st.camMirror);
+      preview.play().catch(() => {});
+      const v = camStream.getVideoTracks()[0].getSettings();
+      camInfo.textContent = (opened.fellBack ? tr('La telecamera scelta non è collegata: sto usando quella predefinita.') + ' ' : '') +
+        tr('La telecamera fornisce {w} × {h} a {f} fotogrammi al secondo.', { w: v.width || '?', h: v.height || '?', f: Math.round(v.frameRate || 0) });
+    } catch (err) { camInfo.textContent = tr('Telecamera non disponibile: {e}', { e: err.message || err.name }); }
+  };
+  const drawCams = async () => {
+    const cams = await listCams(), cur = S.get().camDevice, row = rowOf('cam', cur);
+    const rows = [row('', tr('Telecamera predefinita')), ...cams.map((c, i) => row(c.deviceId, c.label || tr('Telecamera {n}', { n: i + 1 })))];
+    if (cur && !cams.some(c => c.deviceId === cur)) rows.push(row(cur, S.get().camDeviceLabel || tr('Telecamera scelta'), tr('non collegata')));
+    camList.replaceChildren(...rows);
+  };
+  camList.addEventListener('change', e => {
+    const id = e.target.value;
+    S.set({ camDevice: id, camDeviceLabel: id ? e.target.closest('.mic-row').querySelector('span').textContent : '' });
+    showCam();
+  });
+  const pick = (key, options, num) => {
+    const sel = el('select', {}, options.map(o => (Array.isArray(o) ? el('option', { value: o[0], text: o[1] }) : el('option', { value: o, raw: String(o) }))));
+    sel.value = S.get()[key];
+    sel.addEventListener('change', () => { S.set({ [key]: num ? Number(sel.value) : sel.value }); showCam(); });
+    return sel;
+  };
+  const check = (key, label, after) => {
+    const input = el('input', { type: 'checkbox', ...(S.get()[key] === true || S.get()[key] === 'video' ? { checked: true } : {}) });
+    input.addEventListener('change', () => after(input.checked));
+    return el('label', { class: 'fld check' }, input, el('span', { text: label }));
+  };
+  camPane.append(camList, preview,
+    el('div', { class: 'cam-opts' },
+      el('label', {}, tr('Risoluzione'), pick('camRes', RES_OPTIONS)),
+      el('label', {}, tr('Fotogrammi al secondo'), pick('camFps', FPS_OPTIONS, true))),
+    camInfo,
+    check('camWav', 'Salva anche l’audio in un file WAV separato', v => S.set({ camWav: v })),
+    el('p', { class: 'note', text: 'Il WAV viene allineato all’audio del filmato e porta lo stesso nome. A 1080p il filmato occupa circa 60 MB al minuto.' }));
+
+  const onDevices = () => { drawMics(); if (S.get().recMode === 'video') drawCams(); };
   navigator.mediaDevices?.addEventListener('devicechange', onDevices);
   const tick = () => {
     if (!alive) return;
@@ -761,51 +820,64 @@ async function micDialog() {
   };
 
   const granted = await ensureMicAccess();
-  await draw();
-  if (granted) listen();
+  await drawMics();
+  if (granted) listenMic();
   else { verdict.className = 'mic-verdict hot'; verdict.textContent = tr('Microfono non autorizzato: consenti l’accesso dal lucchetto nella barra dell’indirizzo.'); }
+  showCam();
   requestAnimationFrame(tick);
   await dialog({
-    title: 'Microfono', wide: true,
-    body: el('div', {},
-      el('p', { text: 'Scegli il microfono da usare per la registrazione e per la modalità «Scorre mentre parlo», poi parla come farai in registrazione per controllare il livello.' }),
-      list,
-      el('div', { class: 'meter' }, bar, hold),
-      el('div', { class: 'meter-scale' }, ['−60', '−48', '−36', '−24', '−12', '0 dB'].map(t => el('span', { raw: t }))),
-      verdict, details,
-      el('p', { class: 'note', text: 'Il livello ideale ha i picchi nella zona gialla, tra −12 e −6 dB, senza toccare il rosso. Lo scorrimento che segue le parole usa invece il microfono predefinito del sistema: per cambiarlo, scegli il dispositivo di ingresso predefinito nelle impostazioni audio di Windows.' })),
+    title: 'Microfono e telecamera', wide: true, huge: true,
+    body: el('div', { class: 'devices' },
+      el('div', {},
+        el('h3', { text: 'Microfono' }),
+        el('p', { class: 'note', text: 'Vale per la registrazione e per la modalità «Scorre mentre parlo». Parla come farai in registrazione per controllare il livello.' }),
+        micList,
+        el('div', { class: 'meter' }, bar, hold),
+        el('div', { class: 'meter-scale' }, ['−60', '−48', '−36', '−24', '−12', '0 dB'].map(t => el('span', { raw: t }))),
+        verdict, details,
+        el('p', { class: 'note', text: 'Il livello ideale ha i picchi nella zona gialla, tra −12 e −6 dB, senza toccare il rosso. Lo scorrimento che segue le parole usa invece il microfono predefinito del sistema: per cambiarlo, scegli il dispositivo di ingresso predefinito nelle impostazioni audio di Windows.' })),
+      el('div', {},
+        el('h3', { text: 'Telecamera' }),
+        check('recMode', 'Registra anche il video', v => { S.set({ recMode: v ? 'video' : 'audio' }); showCam(); }),
+        camPane)),
     buttons: [{ label: 'Chiudi', value: true, kind: 'primary' }]
   });
   alive = false;
   navigator.mediaDevices?.removeEventListener('devicechange', onDevices);
-  stop();
+  stopMic(); stopCam();
 }
 
-// Un microfono collegato o scollegato mentre l'app è aperta viene segnalato.
-function watchMics() {
+// Un microfono o una telecamera collegati o scollegati mentre l'app è aperta vengono segnalati.
+function watchDevices() {
   if (!navigator.mediaDevices?.addEventListener) return;
-  let known = null;
-  listMics().then(m => { known = new Map(m.map(x => [x.deviceId, x.label])); });
+  const kinds = [
+    { list: listMics, key: 'recDevice', label: 'recDeviceLabel', fresh: 'Nuovo microfono: {n}', use: 'Usalo', used: 'Microfono per la registrazione: {n}',
+      gone: 'Il microfono scelto è stato scollegato: finché non torna si userà quello predefinito.' },
+    { list: listCams, key: 'camDevice', label: 'camDeviceLabel', fresh: 'Nuova telecamera: {n}', use: 'Usala', used: 'Telecamera per la registrazione: {n}',
+      gone: 'La telecamera scelta è stata scollegata: finché non torna si userà quella predefinita.' }
+  ];
+  kinds.forEach(k => { k.list().then(d => { k.known = new Set(d.map(x => x.deviceId)); }); });
   navigator.mediaDevices.addEventListener('devicechange', async () => {
-    const mics = await listMics();
-    const now = new Map(mics.map(x => [x.deviceId, x.label]));
-    if (known) {
-      const added = mics.filter(m => !known.has(m.deviceId) && m.label);
-      const chosen = S.get().recDevice;
-      if (chosen && known.has(chosen) && !now.has(chosen)) {
-        toast(tr('Il microfono scelto è stato scollegato: finché non torna si userà quello predefinito.'), 'err', 7000);
-      } else if (added.length && !$('#dlg').open) {
-        const m = added[0];
-        $('#micToast')?.remove();
-        $('#toasts').append(el('div', { class: 'toast action', id: 'micToast' },
-          el('span', { raw: tr('Nuovo microfono: {n}', { n: m.label }) }),
-          el('button', { class: 'btn small primary', text: 'Usalo', onclick: e => { S.set({ recDevice: m.deviceId, recDeviceLabel: m.label }); e.target.closest('.toast').remove(); toast(tr('Microfono per la registrazione: {n}', { n: m.label })); } }),
-          el('button', { class: 'btn small', text: 'Prova…', onclick: e => { e.target.closest('.toast').remove(); S.set({ recDevice: m.deviceId, recDeviceLabel: m.label }); micDialog(); } }),
-          el('button', { class: 'btn small', text: 'No', onclick: e => e.target.closest('.toast').remove() })));
-        setTimeout(() => $('#micToast')?.remove(), 15000);
+    for (const k of kinds) {
+      const devs = await k.list(), now = new Set(devs.map(x => x.deviceId));
+      if (k.known) {
+        const added = devs.filter(d => !k.known.has(d.deviceId) && d.label);
+        const chosen = S.get()[k.key];
+        if (chosen && k.known.has(chosen) && !now.has(chosen)) toast(tr(k.gone), 'err', 7000);
+        else if (added.length && !$('#dlg').open) {
+          const d = added[0], id = 'devToast-' + k.key;
+          const adopt = () => S.set({ [k.key]: d.deviceId, [k.label]: d.label });
+          $('#' + id)?.remove();
+          $('#toasts').append(el('div', { class: 'toast action', id },
+            el('span', { raw: tr(k.fresh, { n: d.label }) }),
+            el('button', { class: 'btn small primary', text: k.use, onclick: e => { adopt(); e.target.closest('.toast').remove(); toast(tr(k.used, { n: d.label })); } }),
+            el('button', { class: 'btn small', text: 'Prova…', onclick: e => { e.target.closest('.toast').remove(); adopt(); micDialog(); } }),
+            el('button', { class: 'btn small', text: 'No', onclick: e => e.target.closest('.toast').remove() })));
+          setTimeout(() => $('#' + id)?.remove(), 15000);
+        }
       }
+      k.known = now;
     }
-    known = now;
   });
 }
 
@@ -904,8 +976,15 @@ const SCHEMA = {
     { k: 'recFormat', t: 'select', label: 'Formato dell’audio', options: [['wav', 'WAV non compresso (per il montaggio)'], ['compressed', 'Compresso (file piccolo)']] },
     { k: 'recStereo', t: 'check', label: 'Registra in stereo (se il microfono lo consente)' },
     { k: 'recDevice', t: 'mic', label: 'Microfono' },
+    { k: 'camDevice', t: 'mic', kind: 'cam', label: 'Telecamera' },
+    { t: 'button', label: 'Scegli e prova microfono e telecamera…', run: () => micDialog() },
+    { k: 'camRes', t: 'select', label: 'Risoluzione del video', options: RES_OPTIONS },
+    { k: 'camFps', t: 'select', label: 'Fotogrammi al secondo', num: true, options: FPS_OPTIONS.map(f => [f, String(f)]) },
+    { k: 'camWav', t: 'check', label: 'Con il video, salva anche l’audio in un file WAV separato' },
+    { k: 'camShow', t: 'check', label: 'Mostra l’anteprima della telecamera durante la registrazione (tasto C)' },
+    { k: 'camMirror', t: 'check', label: 'Anteprima a specchio (il filmato non viene specchiato)' },
     { k: 'recRaw', t: 'check', label: 'Audio al naturale, senza i filtri da videochiamata' },
-    { t: 'note', text: 'Al termine il file viene salvato nella cartella Download con il titolo dello script e l’ora. Il WAV è a 16 bit e occupa circa 6 MB al minuto in mono; il video usa sempre audio compresso.' }
+    { t: 'note', text: 'Al termine i file vengono salvati nella cartella Download con il titolo dello script e l’ora. Il WAV è a 16 bit e occupa circa 6 MB al minuto in mono. Il filmato contiene audio compresso; con il WAV separato hai anche la traccia pulita per il montaggio.' }
   ],
   scroll: [
     { h: 'Velocità' },
@@ -1028,19 +1107,19 @@ function field(def) {
   if (def.t === 'button') return el('button', { class: 'btn small', type: 'button', text: def.label, onclick: def.run });
   if (def.t === 'mic') {
     const input = el('select');
+    const cam = def.kind === 'cam';
     const fill = async () => {
-      const mics = await listMics();
-      input.replaceChildren(el('option', { value: '', text: 'Microfono predefinito' }),
-        ...mics.map((m, i) => el('option', { value: m.deviceId, raw: m.label || tr('Microfono {n}', { n: i + 1 }) })));
-      input.value = S.get().recDevice;
-      if (input.value !== S.get().recDevice) input.value = '';
+      const devs = await (cam ? listCams() : listMics());
+      input.replaceChildren(el('option', { value: '', text: cam ? 'Telecamera predefinita' : 'Microfono predefinito' }),
+        ...devs.map((m, i) => el('option', { value: m.deviceId, raw: m.label || tr(cam ? 'Telecamera {n}' : 'Microfono {n}', { n: i + 1 }) })));
+      input.value = S.get()[def.k];
+      if (input.value !== S.get()[def.k]) input.value = '';
     };
     input.addEventListener('change', () => change(input.value));
     input.addEventListener('pointerdown', fill, { once: true });
     controls.push(() => { fill(); });
     navigator.mediaDevices?.addEventListener('devicechange', fill); // un microfono collegato ora compare subito
-    return el('div', { class: 'fld-group' }, el('label', { class: 'fld' }, el('span', { text: def.label }), input),
-      el('button', { class: 'btn small', type: 'button', text: 'Scegli e prova il microfono…', onclick: micDialog }));
+    return el('label', { class: 'fld' }, el('span', { text: def.label }), input);
   }
   if (def.t === 'profiles') {
     const box = el('div', { class: 'profiles' });

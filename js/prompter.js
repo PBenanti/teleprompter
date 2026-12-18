@@ -25,7 +25,7 @@ export class Prompter {
       play: $('[data-act="toggle"]', root), speed: $('.tp-speed-val', root), elapsed: $('.tp-elapsed', root),
       remaining: $('.tp-remaining', root), wpm: $('.tp-wpm', root), bar: $('.tp-progress i', root),
       count: $('.tp-countdown', root), toast: $('.tp-toast', root), title: $('.tp-title', root),
-      target: $('.tp-target', root), rec: $('.tp-rec', root), level: $('.tp-level i', root), recTime: $('.tp-rec b', root), cam: $('.tp-cam', root),
+      target: $('.tp-target', root), rec: $('.tp-rec', root), level: $('.tp-level i', root), recTime: $('.tp-rec b', root), cam: $('.tp-cam', root), cambox: $('.tp-cambox', root),
       heard: $('.tp-heard', root), voiceBtn: $('[data-act="voice"]', root), recBtn: $('[data-act="record"]', root),
       outBtn: $('[data-act="output"]', root), pipBtn: $('[data-act="pip"]', root)
     };
@@ -56,6 +56,7 @@ export class Prompter {
     this.v = { target: 0, last: -1e9, pace: 40, speed: 0, samples: [] };
     this._tick = this._tick.bind(this);
     this._bind();
+    this._bindCam();
     S.onChange((s, patch) => this._onSettings(patch));
   }
 
@@ -493,9 +494,10 @@ export class Prompter {
   async toggleRecording() {
     if (!recorderSupported) { this.hooks.onNotice?.('Questo browser non consente la registrazione.', 'err'); return; }
     if (this.recorder.active) return this.stopRecording();
-    const s = S.get();
+    const s = S.get(), rec = this.recorder;
     try {
-      await this.recorder.start({ mode: s.recMode, deviceId: s.recDevice, raw: s.recRaw, format: s.recFormat, stereo: s.recStereo });
+      await rec.start({ mode: s.recMode, deviceId: s.recDevice, raw: s.recRaw, format: s.recFormat, stereo: s.recStereo,
+        cam: s.camDevice, res: s.camRes, fps: s.camFps, sideWav: s.camWav });
     } catch (err) {
       this.hooks.onNotice?.(err.name === 'NotAllowedError' ? 'Microfono o webcam non autorizzati: consenti l’accesso dal lucchetto nella barra dell’indirizzo.'
         : tr('Impossibile avviare la registrazione: {e}', { e: err.message || err.name }), 'err');
@@ -503,12 +505,21 @@ export class Prompter {
     }
     this.root.classList.add('recording');
     this.ui.rec.hidden = false;
-    this.meter = new Meter(this.recorder.stream);
+    this.meter = new Meter(rec.stream);
     this._clipAt = -1e9;
-    const mic = this.recorder.micLabel || tr('Microfono predefinito');
-    if (this.recorder.fellBack) this.hooks.onNotice?.(tr('Il microfono scelto non è collegato: registro con quello predefinito ({m}).', { m: mic }), 'err');
-    if (s.recMode === 'video') { this.ui.cam.srcObject = this.recorder.stream; this.ui.cam.hidden = false; this.ui.cam.play().catch(() => {}); }
-    this._toast(tr(s.recMode === 'video' ? 'Registrazione video avviata' : 'Registrazione audio avviata') + ' · ' + mic);
+    const mic = rec.micLabel || tr('Microfono predefinito');
+    if (rec.fellBack) this.hooks.onNotice?.(tr('Il microfono scelto non è collegato: registro con quello predefinito ({m}).', { m: mic }), 'err');
+    let what = mic;
+    if (s.recMode === 'video') {
+      const v = rec.videoInfo || {}, cam = rec.camLabel || tr('Telecamera predefinita');
+      if (rec.camFell) this.hooks.onNotice?.(tr('La telecamera scelta non è collegata: registro con quella predefinita ({m}).', { m: cam }), 'err');
+      this.ui.cam.srcObject = rec.stream;
+      this.ui.cam.play().catch(() => {});
+      this.ui.cambox.style.aspectRatio = v.width && v.height ? `${v.width} / ${v.height}` : '16 / 9';
+      what += ` · ${cam} (${v.width || '?'}×${v.height || '?'}, ${Math.round(v.frameRate || 0)} fps)`;
+    }
+    this._placeCam();
+    this._toast(tr(s.recMode === 'video' ? 'Registrazione video avviata' : 'Registrazione audio avviata') + ' · ' + what);
     this._drawUi();
   }
 
@@ -518,14 +529,62 @@ export class Prompter {
     this.meter = null;
     this.root.classList.remove('recording');
     this.ui.rec.hidden = true;
-    this.ui.cam.hidden = true;
     this.ui.cam.srcObject = null;
+    this._placeCam();
     this._drawUi();
-    if (!res || !res.blob.size) return;
+    const files = (res?.files || []).filter(f => f.blob.size);
+    if (!files.length) return;
     const d = new Date(), p = n => String(n).padStart(2, '0');
-    const name = `${safeFilename(this.script?.title)} ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}.${p(d.getMinutes())}.${res.ext}`;
-    download(name, res.blob);
-    this.hooks.onNotice?.(tr('Registrazione salvata nei Download: {n}', { n: name }));
+    const base = `${safeFilename(this.script?.title)} ${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}.${p(d.getMinutes())}.${p(d.getSeconds())}`;
+    const names = files.map(f => `${base}.${f.ext}`);
+    files.forEach((f, i) => setTimeout(() => download(names[i], f.blob), i * 400)); // filmato e WAV hanno lo stesso nome
+    this.hooks.onNotice?.(names.length > 1 ? tr('File salvati nei Download: {a} e {b}', { a: names[0], b: names[1] })
+      : tr('Registrazione salvata nei Download: {n}', { n: names[0] }), '', 8000);
+  }
+
+  /* ---------- Anteprima della telecamera: si sposta, si ridimensiona, si nasconde ---------- */
+  _placeCam() {
+    const s = S.get(), box = this.ui.cambox;
+    const show = this.recorder.active && this.recorder.mode === 'video' && s.camShow;
+    box.hidden = !show;
+    if (!show) return;
+    const W = this.root.clientWidth, H = this.root.clientHeight, b = s.camBox || {};
+    const w = clamp((b.w || 0.15) * W, 120, W * 0.7);
+    box.style.width = w + 'px';
+    box.classList.toggle('mirror', !!s.camMirror);
+    const h = box.offsetHeight || w * 9 / 16;
+    box.style.left = clamp((b.x ?? 0.83) * W, 0, Math.max(0, W - w)) + 'px';
+    box.style.top = clamp((b.y ?? 0.66) * H, 0, Math.max(0, H - h)) + 'px';
+  }
+
+  _bindCam() {
+    const box = this.ui.cambox;
+    let drag = null;
+    box.addEventListener('pointerdown', e => {
+      if (e.target.closest('.cam-x')) return;
+      e.preventDefault(); e.stopPropagation();
+      const r = box.getBoundingClientRect();
+      drag = { size: !!e.target.closest('.cam-size'), dx: e.clientX - r.left, dy: e.clientY - r.top, left: r.left };
+      box.setPointerCapture(e.pointerId);
+    });
+    box.addEventListener('pointermove', e => {
+      if (!drag) return;
+      const W = this.root.clientWidth, H = this.root.clientHeight, b = { ...(S.get().camBox || {}) };
+      if (drag.size) b.w = clamp((e.clientX - drag.left) / W, 0.08, 0.7);
+      else { b.x = clamp((e.clientX - drag.dx) / W, 0, 0.95); b.y = clamp((e.clientY - drag.dy) / H, 0, 0.95); }
+      S.set({ camBox: b }, { silent: true });
+      this._placeCam();
+    });
+    const end = () => { if (drag) { drag = null; S.set({ camBox: { ...S.get().camBox } }); } };
+    box.addEventListener('pointerup', end);
+    box.addEventListener('pointercancel', end);
+    box.querySelector('.cam-x').addEventListener('click', () => this.toggleCam());
+  }
+
+  toggleCam() {
+    if (!(this.recorder.active && this.recorder.mode === 'video')) { this._toast('L’anteprima compare durante la registrazione video.'); return; }
+    S.set({ camShow: !S.get().camShow });
+    this._toast(S.get().camShow ? 'Anteprima della telecamera visibile' : 'Anteprima della telecamera nascosta (la registrazione continua)');
   }
 
   /* ---------- Secondo schermo e finestra flottante ---------- */
@@ -597,6 +656,7 @@ export class Prompter {
       case 'voice': this.toggleVoice(); break;
       case 'record': this.toggleRecording(); break;
       case 'mic': this.hooks.onMic?.(); break;
+      case 'cam': this.toggleCam(); break;
       case 'output': this.toggleOutput(); break;
       case 'pip': this.togglePip(); break;
       case 'hud': this.hudForcedOff = !this.hudForcedOff; this.hudForcedOff ? this._hideHud() : this._showHud(); break;
@@ -707,7 +767,7 @@ export class Prompter {
     this.stage.addEventListener('pointerup', end);
     this.stage.addEventListener('pointercancel', end);
 
-    new ResizeObserver(() => this.active && this.measure()).observe(this.viewport);
+    new ResizeObserver(() => { if (this.active) { this.measure(); this._placeCam(); } }).observe(this.viewport);
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible' && this.playing) { this._lock = null; this._wake(true); }
     });
@@ -720,6 +780,7 @@ export class Prompter {
 
   _onSettings(patch) {
     this.views.forEach(v => v.applySettings());
+    if ('camShow' in patch || 'camBox' in patch || 'camMirror' in patch) this._placeCam();
     if (!this.active) return;
     if (RENDER_KEYS.some(k => k in patch) && this.script) {
       this._render(this.script.html);

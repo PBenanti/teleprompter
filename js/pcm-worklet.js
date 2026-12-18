@@ -1,8 +1,8 @@
 // Raccoglie l'audio grezzo del microfono e lo passa alla pagina a blocchi (per il file WAV).
 class PcmTap extends AudioWorkletProcessor {
-  constructor() {
+  constructor(options) {
     super();
-    this.size = 4096;
+    this.size = options?.processorOptions?.size || 4096;
     this.buffers = [];
     this.fill = 0;
   }

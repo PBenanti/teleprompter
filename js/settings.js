@@ -38,6 +38,9 @@ export const DEFAULTS = {
   outMirrorH: false, outMirrorV: false, pipScale: 0.45,
   // registrazione
   recMode: 'audio', recFormat: 'wav', recStereo: false, recDevice: '', recDeviceLabel: '', recRaw: true,
+  // telecamera
+  camDevice: '', camDeviceLabel: '', camRes: '1080', camFps: 30, camWav: true, camShow: true, camMirror: true,
+  camBox: { x: 0.83, y: 0.66, w: 0.15 },
   // profili di formato salvati
   presets: [],
   keys: {}
@@ -67,6 +70,7 @@ export const ACTIONS = [
   ['resetTimer', 'Azzera il cronometro', ['KeyT']],
   ['voice', 'Scorrimento a voce sì / no', ['KeyV']],
   ['record', 'Avvia / ferma la registrazione', ['KeyR']],
+  ['cam', 'Mostra / nascondi l’anteprima della telecamera', ['KeyC']],
   ['output', 'Apri / chiudi il secondo schermo', ['KeyO']],
   ['pip', 'Apri / chiudi la finestra flottante', ['KeyP']],
   ['hud', 'Mostra / nascondi i comandi', ['KeyH']],
