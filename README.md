@@ -8,14 +8,14 @@ Teleprompter per il browser, pensato per leggere script di podcast e video da un
 
 - **Schermo intero** all'avvio del prompter (tasto `F` per entrare e uscire).
 - **Avvio e pausa con la barra spaziatrice**; velocità con `↑` e `↓` (con `Maiusc` a passi più ampi) oppure scritta a mano nella barra dei comandi.
-- **Scorrimento a voce** (`V`): il testo avanza alla parola pronunciata e aspetta quando ci si ferma o si improvvisa. Usa il riconoscimento vocale di Edge e Chrome e richiede Internet.
+- **Scorrimento a voce** (`V`): il testo avanza alla parola pronunciata e aspetta quando ci si ferma o si improvvisa. Numeri e sigle vengono capiti comunque siano scritti. Usa il riconoscimento vocale di Edge e Chrome e richiede Internet; in alternativa c'è la modalità «scorre mentre parlo», che misura solo il volume e funziona senza rete.
 - **Libreria a cartelle**: importazione di singoli file o di una cartella intera del PC, anche per trascinamento.
 - **Formati importabili**: Word `.docx`, testo `.txt`, Markdown `.md`, `.rtf`, OpenDocument `.odt`, PDF con testo selezionabile, `.html`.
 - **Sincronizzazione** con una cartella del PC che stia dentro OneDrive, Dropbox o Google Drive: gli script vi vengono salvati come file `.html` e i documenti che vi si trovano compaiono nell'app.
 - **Più voci**: i paragrafi che cominciano con `NOME:` in maiuscolo prendono un colore per ciascuna voce; la propria si può mettere in risalto.
 - **Secondo schermo** (`O`): finestra con il solo testo per un altro monitor o per il vetro, con specchio indipendente.
 - **Finestra flottante** (`P`): finestrella sempre in primo piano, da tenere accanto alla webcam.
-- **Registrazione** (`R`) dell'audio, o di audio e video dalla webcam, salvata nei Download.
+- **Registrazione** (`R`) dell'audio in WAV non compresso (o compresso), oppure di audio e video dalla webcam, salvata nei Download.
 - **Aspetto configurabile**: carattere, dimensione, spessore, interlinea, allineamento, colori (predefinito: bianco su nero), margini, indicatore di lettura; ogni valore si può trascinare o scrivere. **Profili di formato** salvabili e richiamabili con un clic.
 - **Specchio** orizzontale e verticale; cronometro, tempo rimanente, parole al minuto; calcolo della velocità dalla durata desiderata.
 - **Sezioni** (`Pag ↑` / `Pag ↓`) e note di regia tra `[parentesi quadre]`.
@@ -56,7 +56,7 @@ Aprire la versione online in Edge o Chrome e scegliere dal menu del browser «In
 
 ## Telecomando
 
-In *Impostazioni › Telecomando* si attiva il collegamento e compare un codice QR: inquadrandolo con il telefono si apre la pagina dei comandi. Il collegamento tra telefono e PC è diretto (WebRTC); per stabilirlo si usa il servizio pubblico di segnalazione di [PeerJS](https://peerjs.com/), che vede soltanto il codice della sessione. Il testo degli script non lascia mai il PC: il telecomando riceve solo titolo, tempi e velocità.
+In *Impostazioni › Telecomando* si attiva il collegamento e compare un codice QR: inquadrandolo con il telefono si apre la pagina dei comandi. Il collegamento tra telefono e PC è diretto (WebRTC); per stabilirlo si usa il servizio pubblico di segnalazione di [PeerJS](https://peerjs.com/), che vede soltanto il codice della sessione. Il telecomando mostra anche il testo che scorre: viaggia direttamente dal PC al telefono sul canale cifrato, senza passare dal servizio di segnalazione né da altri server.
 
 Chi preferisce un proprio server PeerJS può indicarlo dalla console del browser, sia sul PC sia sul telefono:
 
@@ -86,9 +86,9 @@ e poi `http://localhost:8000`. La struttura:
 - `js/importers.js` — conversione dei formati
 - `js/settings.js`, `js/store.js`, `js/util.js` — impostazioni, archivio, sanificazione
 - `js/render.js` — note, voci e parole del testo
-- `js/voice.js` — scorrimento a voce
+- `js/voice.js`, `js/numbers.js` — scorrimento a voce, numeri in lettere
 - `js/view.js`, `output.html` — secondo schermo e finestra flottante
-- `js/recorder.js` — registrazione
+- `js/recorder.js`, `js/pcm-worklet.js` — registrazione (WAV e compressa)
 - `js/sync.js` — sincronizzazione con una cartella
 - `js/remote-host.js`, `remote.html`, `js/remote.js` — telecomando
 - `sw.js`, `manifest.webmanifest` — app installabile e uso offline (l'app controlla da sola se i file online sono cambiati e si aggiorna; il nome della cache in `sw.js` va cambiato solo se cambia l'elenco dei file)

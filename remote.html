@@ -9,6 +9,7 @@
 <style>
   :root { --bg: #0b0c0e; --panel: #171a1f; --line: #2a2e37; --text: #eceae5; --muted: #8d93a0; --accent: #ffb000; --ok: #4cd08a; --danger: #ff6b5e; color-scheme: dark; }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  [hidden] { display: none !important; }
   html, body { height: 100%; margin: 0; }
   body { background: var(--bg); color: var(--text); font: 16px/1.4 "Segoe UI", system-ui, -apple-system, sans-serif; display: flex; flex-direction: column;
     padding: max(12px, env(safe-area-inset-top)) 14px max(14px, env(safe-area-inset-bottom)); gap: 12px; max-width: 520px; margin: 0 auto; user-select: none; overscroll-behavior: none; }
@@ -34,8 +35,19 @@
   .speed button { font-size: 30px; }
   #speed { text-align: center; font-size: 34px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1; }
   #speed small { display: block; font-size: 11px; color: var(--muted); font-weight: 400; text-transform: uppercase; letter-spacing: .12em; margin-top: 4px; }
-  #pad { flex: 1; min-height: 90px; border: 1px dashed var(--line); border-radius: 14px; display: grid; place-items: center; color: var(--muted); font-size: 13px; touch-action: none; text-align: center; padding: 8px; }
-  #pad.active { border-color: var(--accent); color: var(--accent); }
+  #pad { flex: 1; min-height: 150px; border: 1px solid var(--line); border-radius: 14px; position: relative; overflow: hidden; touch-action: none; background: #000; }
+  #pad.active { border-color: var(--accent); }
+  #padHint { position: absolute; inset: 0; display: grid; place-items: center; margin: 0; padding: 14px; color: var(--muted); font-size: 13px; text-align: center; }
+  #script { position: absolute; left: 26px; right: 14px; top: 0; font-size: 17px; line-height: 1.45; transition: transform .5s linear; will-change: transform; }
+  #pad.active #script { transition: none; }
+  #script p { margin: 0 0 .7em; }
+  #script p.h { color: var(--accent); font-weight: 700; }
+  #script p[data-s] { border-left: 3px solid var(--c); padding-left: 8px; }
+  #marker { position: absolute; left: 6px; top: 30%; margin-top: 4px; border: 7px solid transparent; border-left: 11px solid var(--accent); z-index: 2; }
+  button.on { background: var(--accent); color: #1a1200; border-color: var(--accent); }
+  button.on .lbl { color: #4a3600; }
+  #recBtn.on { background: #d92d20; color: #fff; border-color: #d92d20; }
+  #recBtn.on .lbl { color: #ffd9d5; }
   small.lbl { display: block; font-size: 11px; color: var(--muted); }
   #gate { position: fixed; inset: 0; background: var(--bg); display: grid; place-items: center; padding: 24px; text-align: center; z-index: 5; }
   #gate[hidden] { display: none; }
@@ -71,7 +83,11 @@
     <button data-a="fontDown" data-hold>A−<small class="lbl">carattere</small></button>
     <button data-a="fontUp" data-hold>A+<small class="lbl">carattere</small></button>
   </div>
-  <div id="pad">Trascina qui il dito per far scorrere il testo a mano</div>
+  <div class="grid g2">
+    <button data-a="voice" id="voiceBtn">Voce<small class="lbl">il testo segue chi legge</small></button>
+    <button data-a="record" id="recBtn"><span id="recLabel">● Registra</span><small class="lbl" id="recTime">audio o video</small></button>
+  </div>
+  <div id="pad"><div id="marker"></div><div id="script"></div><p id="padHint">Qui compare il testo che scorre. Trascinalo per spostarlo a mano.</p></div>
 </main>
 <div id="gate" hidden>
   <div>

@@ -31,6 +31,50 @@ function render(st) {
   const play = $('#play');
   play.classList.toggle('playing', st.playing);
   play.textContent = st.playing ? '❚❚ Pausa' : st.active ? '▶ Avvia' : '▶ Apri e avvia';
+  $('#voiceBtn').classList.toggle('on', !!st.voice);
+  $('#recBtn').classList.toggle('on', !!st.recording);
+  $('#recLabel').textContent = st.recording ? '■ Ferma' : '● Registra';
+  $('#recTime').textContent = st.recording ? fmt(st.recElapsed) : 'audio o video';
+  place();
+}
+
+/* ---------- Testo che scorre ---------- */
+let tops = [];
+function renderScript(sc) {
+  const box = $('#script');
+  box.replaceChildren();
+  $('#padHint').hidden = !!sc;
+  $('#marker').hidden = !sc;
+  if (sc) {
+    for (const b of sc.blocks) {
+      const p = document.createElement('p');
+      p.textContent = b.t;
+      if (b.h) p.className = 'h';
+      if (b.s != null) { p.dataset.s = b.s; p.style.setProperty('--c', sc.colors?.[b.s] || '#ffb000'); }
+      box.append(p);
+    }
+  }
+  measure();
+}
+function measure() {
+  const box = $('#script');
+  tops = [...box.children].map(p => p.offsetTop);
+  tops.push(box.offsetHeight);
+  place();
+}
+function place() {
+  const a = state?.a;
+  if (!a || tops.length < 2) return;
+  const top = tops[a[0]] ?? 0, next = tops[a[0] + 1] ?? top;
+  const y = top + a[1] * (next - top);
+  $('#script').style.transform = `translateY(${($('#pad').clientHeight * 0.3 - y).toFixed(1)}px)`;
+}
+new ResizeObserver(measure).observe($('#pad'));
+$('#marker').hidden = true;
+
+function onMessage(d) {
+  if (d?.t === 'state') render(d);
+  else if (d?.t === 'script') renderScript(d.script);
 }
 
 const cmd = (a, v) => send({ t: 'cmd', a, v });
@@ -84,7 +128,7 @@ if (!target) {
 } else if (target === 'local') {
   const bc = new BroadcastChannel(CHANNEL);
   send = m => bc.postMessage(m);
-  bc.onmessage = e => { if (e.data?.t === 'state') { render(e.data); setStatus('on', 'Collegato'); } };
+  bc.onmessage = e => { onMessage(e.data); if (e.data?.t === 'state') setStatus('on', 'Collegato'); };
   const hello = () => bc.postMessage({ t: 'hello' });
   hello();
   setInterval(() => {
@@ -119,7 +163,7 @@ async function connectPeer() {
         send = m => { if (conn.open) conn.send(m); };
         conn.send({ t: 'hello' });
       });
-      conn.on('data', d => { if (d?.t === 'state') render(d); });
+      conn.on('data', onMessage);
       conn.on('close', () => { setStatus('err', 'Collegamento perso'); again(1500); });
       conn.on('error', () => { setStatus('err', 'Errore di collegamento'); again(); });
     });

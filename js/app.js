@@ -9,7 +9,7 @@ import { RemoteHost } from './remote-host.js';
 import { FolderSync, syncSupported } from './sync.js';
 import { listMics } from './recorder.js';
 
-export const APP_VERSION = '1.3.0';
+export const APP_VERSION = '1.4.0';
 const CONTACT = 'info@paolobenanti.com';
 const state = { folders: [], scripts: [], folder: 'all', scriptId: null, search: '', sort: 'recent' };
 const resume = new Map(); // id script → { ratio, at }
@@ -33,6 +33,7 @@ async function init() {
     onState: st => remote?.broadcast(st),
     onSettings: tab => toggleDrawer(tab),
     onNotice: (msg, kind) => toast(msg, kind, 6500),
+    onScript: () => remote?.broadcastScript(),
     onClose: (script, ratio) => {
       if (updateReady) setTimeout(offerUpdate, 400);
       if (script && ratio > 0.01 && ratio < 0.99) resume.set(script.id, { ratio, at: Date.now() });
@@ -45,6 +46,7 @@ async function init() {
 
   remote = new RemoteHost({
     getState: () => prompter.getState(),
+    getScript: () => prompter.getOutline(),
     onCommand: remoteCommand,
     onStatus: renderRemoteStatus
   });
@@ -559,7 +561,7 @@ function openPrompter(opts = {}) {
 
 const REMOTE_OK = new Set(['toggle', 'play', 'pause', 'faster', 'slower', 'fasterBig', 'slowerBig', 'setSpeed',
   'back', 'forward', 'scrollBy', 'seekRatio', 'prevSection', 'nextSection', 'top', 'end', 'fontUp', 'fontDown',
-  'mirror', 'marginUp', 'marginDown', 'resetTimer']);
+  'mirror', 'marginUp', 'marginDown', 'resetTimer', 'voice', 'record']);
 
 function remoteCommand(action, value) {
   if (!REMOTE_OK.has(action)) return;
@@ -692,9 +694,11 @@ const SCHEMA = {
     { t: 'button', label: 'Apri o chiudi la finestra flottante (tasto P)', run: () => { if (prompter.active) prompter.togglePip(); else toast('Apri prima il prompter su uno script.', 'err'); } },
     { h: 'Registrazione' },
     { k: 'recMode', t: 'select', label: 'Che cosa registrare (tasto R)', options: [['audio', 'Solo audio'], ['video', 'Audio e video dalla webcam']] },
+    { k: 'recFormat', t: 'select', label: 'Formato dell’audio', options: [['wav', 'WAV non compresso (per il montaggio)'], ['compressed', 'Compresso (file piccolo)']] },
+    { k: 'recStereo', t: 'check', label: 'Registra in stereo (se il microfono lo consente)' },
     { k: 'recDevice', t: 'mic', label: 'Microfono' },
     { k: 'recRaw', t: 'check', label: 'Audio al naturale, senza i filtri da videochiamata' },
-    { t: 'note', text: 'Al termine il file viene salvato nella cartella Download con il titolo dello script e l’ora.' }
+    { t: 'note', text: 'Al termine il file viene salvato nella cartella Download con il titolo dello script e l’ora. Il WAV è a 16 bit e occupa circa 6 MB al minuto in mono; il video usa sempre audio compresso.' }
   ],
   scroll: [
     { h: 'Velocità' },
@@ -947,7 +951,7 @@ function buildRemoteTab() {
     }));
   return el('section', { class: 'tab', dataset: { tab: 'remote' } },
     el('h3', { text: 'Dal telefono o dal tablet' }),
-    el('p', { class: 'note', text: 'Attiva il telecomando, inquadra il codice con la fotocamera del telefono e si apre la pagina dei comandi: avvio e pausa, velocità, salti, dimensione del carattere. Serve una connessione a Internet su entrambi i dispositivi; il collegamento è diretto e il testo dello script non lascia il PC.' }),
+    el('p', { class: 'note', text: 'Attiva il telecomando, inquadra il codice con la fotocamera del telefono e si apre la pagina dei comandi: avvio e pausa, velocità, salti, dimensione del carattere. Serve una connessione a Internet su entrambi i dispositivi. Il collegamento è diretto e cifrato: il testo dello script viene mostrato sul telefono ma non passa da alcun server.' }),
     el('label', { class: 'fld check' }, enable, el('span', { text: 'Attiva il telecomando' })),
     remoteUi.status, remoteUi.box,
     el('h3', { text: 'Da un’altra finestra di questo PC' }),
@@ -1225,7 +1229,8 @@ function helpDialog() {
         'Se ti sposti a mano, l’ascolto riparte dalla riga che sta sull’indicatore.',
         'La lingua di lettura si sceglie in Impostazioni › Studio.',
         'Per seguire le parole servono Edge o Chrome, un microfono e la connessione a Internet: l’audio viene interpretato dal servizio vocale del browser, non sul PC. Al primo uso il browser chiede il permesso per il microfono.',
-        'Funziona meglio con un microfono vicino e un ambiente silenzioso. Numeri, sigle e parole straniere possono non essere riconosciuti: il testo aspetta e riparte alla frase successiva.'
+        'Numeri e sigle vengono capiti comunque siano scritti: «2026», «duemilaventisei», «15%» e «UE» non fermano il testo.',
+        'Funziona meglio con un microfono vicino e un ambiente silenzioso. Le parole straniere e i nomi propri rari possono non essere riconosciuti: il testo rallenta e riparte alle parole successive.'
       ])),
     sec('Più voci',
       li([
@@ -1249,7 +1254,7 @@ function helpDialog() {
       li([
         [kb('record'), ' (o il pulsante ', b('Rec'), ') avvia e ferma la registrazione; un indicatore rosso in alto a destra mostra la durata.'],
         'In Impostazioni › Studio si sceglie se registrare solo l’audio o anche il video della webcam, quale microfono usare e se lasciare l’audio al naturale (consigliato per la voce) o applicare i filtri da videochiamata.',
-        'Al termine il file viene salvato nella cartella Download con il titolo dello script, la data e l’ora. L’audio è in formato WebM/Opus, che i programmi di montaggio importano; il video è MP4 o WebM secondo il browser.'
+        'Al termine il file viene salvato nella cartella Download con il titolo dello script, la data e l’ora. L’audio è un WAV non compresso a 16 bit, adatto al montaggio e alla masterizzazione (circa 6 MB al minuto in mono); in alternativa si può scegliere un file compresso, più piccolo. Il video è MP4 o WebM secondo il browser, con audio compresso.'
       ])),
     sec('Sincronizzazione con OneDrive, Dropbox e Google Drive',
       li([
@@ -1268,7 +1273,8 @@ function helpDialog() {
       ])),
     sec('Telecomando',
       li([
-        ['In ', b('Impostazioni › Telecomando'), ' attiva il collegamento e inquadra il codice con il telefono: si apre la pagina dei comandi. Serve Internet su entrambi i dispositivi; il testo dello script non lascia il PC.'],
+        ['In ', b('Impostazioni › Telecomando'), ' attiva il collegamento e inquadra il codice con il telefono: si apre la pagina dei comandi. Serve Internet su entrambi i dispositivi; il collegamento è diretto e cifrato, senza server in mezzo.'],
+        'Dal telefono si avvia e si ferma, si regolano velocità e carattere, si salta tra le sezioni, si attivano lo scorrimento a voce e la registrazione. Il testo che scorre è visibile anche sul telefono: trascinandolo lo si sposta a mano. Secondo schermo e finestra flottante si aprono solo dal PC, perché il browser lo consente soltanto a un gesto fatto lì.',
         'Dalla stessa scheda si apre un pannello dei comandi in un’altra finestra di questo PC, senza Internet.',
         'I telecomandi per presentazioni funzionano come una tastiera: di solito inviano Pag ↑ e Pag ↓, che puoi assegnare all’azione che preferisci.'
       ])),

@@ -1,4 +1,5 @@
 // Preparazione del testo per la lettura: note di regia, voci, parole (per lo scorrimento a voce).
+import { digitsToWords, splitNumberWord, expandSymbols } from './numbers.js';
 
 // Evidenzia le [note di regia] tra parentesi quadre.
 function markNotes(root) {
@@ -66,17 +67,26 @@ function markSpeakers(root, s) {
 }
 
 /* ---------- Parole ---------- */
-const WORD = /[\p{L}\p{N}]+/gu;
-export function tokenize(text) {
+// Divide un testo nei «gettoni» da confrontare: minuscole senza accenti, numeri in lettere.
+// «soft» segna i gettoni che la voce può rendere in altro modo (numeri, sigle): il confronto li può saltare.
+export function tokenizeEx(text, lang = 'it') {
+  lang = (lang || 'it').slice(0, 2).toLowerCase();
   const out = [];
-  for (const m of text.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').matchAll(WORD)) {
-    if (m[0].length > 1 || /\d/.test(m[0])) out.push(m[0]);
+  const clean = expandSymbols(text.toLowerCase(), lang).normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  for (const m of clean.matchAll(/\p{L}+|\d+/gu)) {
+    const w = m[0];
+    if (/\d/.test(w)) { for (const t of digitsToWords(w, lang)) out.push({ t, soft: true }); continue; }
+    if (w.length < 2) continue;
+    const parts = splitNumberWord(w, lang);
+    if (parts) for (const t of parts) out.push({ t, soft: true });
+    else out.push({ t: w, soft: false });
   }
   return out;
 }
+export const tokenize = (text, lang) => tokenizeEx(text, lang).map(x => x.t);
 
-// Avvolge ogni parola in uno <span> e restituisce l'elenco dei «gettoni» da riconoscere.
-function wrapWords(root) {
+// Avvolge ogni parola in uno <span> e restituisce l'elenco dei gettoni da riconoscere.
+function wrapWords(root, lang) {
   const doc = root.ownerDocument;
   const walker = doc.createTreeWalker(root, 4, {
     acceptNode: n => (n.parentElement.closest('.tp-note,.tp-spk') ? 2 : 1)
@@ -84,9 +94,11 @@ function wrapWords(root) {
   const nodes = [];
   while (walker.nextNode()) nodes.push(walker.currentNode);
   const tokens = [];
-  const RUN = /[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu;
+  const RUN = /\d+(?:[.,]\d+)*\s?[%€]?|[\p{L}\p{N}]+(?:['’][\p{L}\p{N}]+)*/gu;
   for (const node of nodes) {
     const text = node.nodeValue;
+    // in un testo tutto maiuscolo le maiuscole non indicano sigle
+    const mixed = (text.match(/\p{Ll}/gu) || []).length > (text.match(/\p{Lu}/gu) || []).length;
     let last = 0, any = false;
     const frag = doc.createDocumentFragment();
     for (const m of text.matchAll(RUN)) {
@@ -96,7 +108,9 @@ function wrapWords(root) {
       span.className = 'w';
       span.textContent = m[0];
       frag.append(span);
-      for (const t of tokenize(m[0])) tokens.push({ t, el: span });
+      // sigle («UE», «l’ONU») e numeri con il loro simbolo («15%») si possono pronunciare in più modi
+      const loose = /^\d/.test(m[0]) || (mixed && /^(?:\p{L}{1,3}['’])?\p{Lu}{2,5}$/u.test(m[0]));
+      for (const t of tokenizeEx(m[0], lang)) tokens.push({ t: t.t, soft: t.soft || loose, el: span });
       last = m.index + m[0].length;
     }
     if (!any) continue;
@@ -109,5 +123,5 @@ function wrapWords(root) {
 export function decorate(root, s, { words = false } = {}) {
   if (s.markNotes) markNotes(root);
   const speakers = s.speakerColors ? markSpeakers(root, s) : [];
-  return { speakers, tokens: words ? wrapWords(root) : [] };
+  return { speakers, tokens: words ? wrapWords(root, s.voiceLang) : [] };
 }

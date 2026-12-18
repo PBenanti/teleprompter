@@ -35,14 +35,36 @@ export class VoiceFollower {
     this.misses = 0;
     this.listening = false;
     this.tail = [];
+    this.soft = [];
+    this.lang = 'it';
   }
 
-  setTokens(tokens) { this.tokens = tokens.map(x => x.t); this.pos = Math.min(this.pos, this.tokens.length); }
+  setTokens(tokens) {
+    this.tokens = tokens.map(x => x.t);
+    this.soft = tokens.map(x => !!x.soft);
+    this.pos = Math.min(this.pos, this.tokens.length);
+  }
   resync(pos) { this.pos = Math.max(0, Math.min(pos, this.tokens.length)); this.misses = 0; this.tail = []; }
+
+  // Confronta le parole sentite con il testo a partire da j. I gettoni «soft» del testo
+  // (numeri, sigle) si possono saltare senza penalità. Restituisce la posizione dopo l'ultima
+  // parola abbinata, oppure -1.
+  _align(seq, j, limit, allowed) {
+    const T = this.tokens, soft = this.soft;
+    let p = j, bad = 0;
+    for (let x = 0; x < seq.length; x++) {
+      let skipped = 0;
+      while (p < limit && !similar(T[p], seq[x]) && soft[p] && skipped < 6) { p++; skipped++; }
+      if (p >= limit) return -1;
+      if (!similar(T[p], seq[x])) { if (++bad > allowed) return -1; }
+      p++;
+    }
+    return p;
+  }
 
   // Riceve ciò che è stato capito finora e sposta il segnaposto. Restituisce true se è avanzato.
   feed(transcript) {
-    const heard = [...this.tail, ...tokenize(transcript)].slice(-8);
+    const heard = [...this.tail, ...tokenize(transcript, this.lang)].slice(-8);
     const T = this.tokens;
     if (!heard.length || this.pos >= T.length) return false;
     const before = this.pos;
@@ -52,17 +74,22 @@ export class VoiceFollower {
     for (let k = Math.min(4, heard.length); k >= 2 && found < 0; k--) {
       const seq = heard.slice(-k);
       if (k === 2 && seq.join('').length < 7) break; // due parole brevi («di che») non bastano
-      for (let j = from; j + k <= to; j++) {
-        let bad = 0;
-        for (let x = 0; x < k && bad <= (k >= 4 ? 1 : 0); x++) if (!similar(T[j + x], seq[x])) bad++;
-        if (bad <= (k >= 4 ? 1 : 0)) { found = j + k; break; }
+      for (let j = from; j < to; j++) {
+        if (!similar(T[j], seq[0])) continue; // l'aggancio parte sempre da una parola abbinata
+        const end = this._align(seq, j, to, k >= 4 ? 1 : 0);
+        if (end > 0) { found = end; break; }
       }
     }
     if (found < 0) {
       // avanzamento di una parola: l'ultima sentita è proprio la prossima attesa
       const last = heard[heard.length - 1];
       if (last.length >= 4) {
-        for (let j = this.pos; j < Math.min(T.length, this.pos + 2); j++) if (T[j] === last) { found = j + 1; break; }
+        let j = this.pos, seen = 0;
+        while (j < T.length && seen < 2) {
+          if (T[j] === last) { found = j + 1; break; }
+          if (!this.soft[j]) seen++;
+          j++;
+        }
       }
     }
     if (found > this.pos) { this.pos = found; this.misses = 0; } else this.misses++;
@@ -91,7 +118,7 @@ export class VoiceFollower {
       for (let i = e.resultIndex; i < e.results.length; i++) {
         const r = e.results[i];
         text += ' ' + r[0].transcript;
-        if (r.isFinal) { this.feed(text); this.tail = tokenize(text).slice(-3); text = ''; }
+        if (r.isFinal) { this.feed(text); this.tail = tokenize(text, this.lang).slice(-3); text = ''; }
       }
       if (text.trim()) this.feed(text);
       this.onStatus('heard', (e.results[e.results.length - 1][0].transcript || '').trim().split(/\s+/).slice(-5).join(' '));

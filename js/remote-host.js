@@ -22,9 +22,10 @@ function loadPeerLib() {
 }
 
 export class RemoteHost {
-  constructor({ onCommand, getState, onStatus }) {
+  constructor({ onCommand, getState, getScript, onStatus }) {
     this.onCommand = onCommand;
     this.getState = getState;
+    this.getScript = getScript || (() => null);
     this.onStatus = onStatus || (() => {});
     this.conns = new Set();
     this.status = 'off';
@@ -53,7 +54,7 @@ export class RemoteHost {
     peer.on('open', () => this._set('ready'));
     peer.on('connection', conn => {
       this.conns.add(conn);
-      conn.on('open', () => { conn.send({ t: 'state', ...this.getState() }); this._set('ready'); });
+      conn.on('open', () => { conn.send({ t: 'state', ...this.getState() }); conn.send({ t: 'script', script: this.getScript() }); this._set('ready'); });
       conn.on('data', data => this._message(data, m => conn.open && conn.send(m)));
       const gone = () => { this.conns.delete(conn); this._set(this.status); };
       conn.on('close', gone);
@@ -91,9 +92,16 @@ export class RemoteHost {
     this.bc.postMessage(msg);
   }
 
+  // Il testo va solo ai telecomandi collegati: direttamente dal PC, senza passare da server.
+  broadcastScript() {
+    const msg = { t: 'script', script: this.getScript() };
+    for (const c of this.conns) if (c.open) { try { c.send(msg); } catch { /* connessione caduta */ } }
+    this.bc.postMessage(msg);
+  }
+
   _message(data, reply) {
     if (!data || typeof data !== 'object') return;
-    if (data.t === 'hello') reply({ t: 'state', ...this.getState() });
+    if (data.t === 'hello') { reply({ t: 'state', ...this.getState() }); reply({ t: 'script', script: this.getScript() }); }
     else if (data.t === 'cmd' && typeof data.a === 'string') {
       const v = typeof data.v === 'number' && isFinite(data.v) ? data.v : undefined;
       this.onCommand(data.a, v);

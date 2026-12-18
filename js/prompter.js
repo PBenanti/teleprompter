@@ -10,7 +10,7 @@ const REPEATABLE = new Set(['faster', 'slower', 'fasterBig', 'slowerBig', 'back'
   'fontUp', 'fontDown', 'marginUp', 'marginDown', 'cueUp', 'cueDown']);
 const LAYOUT_KEYS = ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'paraSpacing',
   'align', 'uppercase', 'marginLeft', 'marginRight', 'cuePos'];
-const RENDER_KEYS = ['markNotes', 'speakerColors', 'myVoice', 'voiceFollow', 'voiceMode'];
+const RENDER_KEYS = ['markNotes', 'speakerColors', 'myVoice', 'voiceFollow', 'voiceMode', 'voiceLang'];
 
 export class Prompter {
   constructor(root, hooks = {}) {
@@ -81,6 +81,7 @@ export class Prompter {
     this._loop(window);
     this.views.forEach(v => { v.render(script.html); this._loop(v.win); });
     this._emit();
+    this.hooks.onScript?.();
   }
 
   close() {
@@ -98,6 +99,7 @@ export class Prompter {
     document.body.classList.remove('prompting');
     this.root.classList.remove('hud-off');
     this._emit();
+    this.hooks.onScript?.();
     this.hooks.onClose?.(this.script, ratio);
   }
 
@@ -106,6 +108,19 @@ export class Prompter {
     this._render(html);
     this.views.forEach(v => v.render(html));
     this.measure();
+    this.hooks.onScript?.();
+  }
+
+  // Testo dello script a blocchi, per mostrarlo sul telecomando.
+  getOutline() {
+    if (!this.active) return null;
+    const s = S.get();
+    const kids = [...this.content.children].flatMap(k => (k.tagName === 'UL' || k.tagName === 'OL') ? [...k.children] : [k]);
+    return {
+      title: this.script?.title || '',
+      colors: [s.spk0, s.spk1, s.spk2, s.spk3],
+      blocks: kids.map(k => ({ t: k.textContent, h: /^H[1-3]$/.test(k.tagName) ? 1 : 0, s: k.dataset.spk ?? null }))
+    };
   }
 
   _render(html) {
@@ -114,6 +129,7 @@ export class Prompter {
     this.words = countWords(this.content.textContent);
     const { tokens } = decorate(this.content, s, { words: s.voiceFollow && s.voiceMode !== 'gate' });
     this.tokens = tokens;
+    this.voice.lang = s.voiceLang;
     this.voice.setTokens(tokens);
     this.root.classList.toggle('voice-mode', !!s.voiceFollow);
   }
@@ -215,13 +231,15 @@ export class Prompter {
       this._lastUi = now;
       this._captureAnchor();
       this._drawUi();
-      if (this.playing && now - (this._lastEmit || 0) > 500) this._emit();
+      // i telecomandi ricevono la posizione mentre il testo si muove, anche a mano o in pausa
+      if ((this.playing || this._moved) && now - (this._lastEmit || 0) > (this.playing ? 500 : 250)) { this._moved = false; this._emit(); }
     }
   }
 
   _draw(withUi) {
     this.content.style.transform = `translate3d(0,${-this.y.toFixed(2)}px,0)`;
     this._viewsDirty = true;
+    this._moved = true;
     if (withUi) this._drawUi();
   }
 
@@ -434,7 +452,7 @@ export class Prompter {
     if (this.recorder.active) return this.stopRecording();
     const s = S.get();
     try {
-      await this.recorder.start({ mode: s.recMode, deviceId: s.recDevice, raw: s.recRaw });
+      await this.recorder.start({ mode: s.recMode, deviceId: s.recDevice, raw: s.recRaw, format: s.recFormat, stereo: s.recStereo });
     } catch (err) {
       this.hooks.onNotice?.(err.name === 'NotAllowedError' ? 'Microfono o webcam non autorizzati: consenti l’accesso dal lucchetto nella barra dell’indirizzo.'
         : 'Impossibile avviare la registrazione: ' + (err.message || err.name), 'err');
@@ -672,7 +690,8 @@ export class Prompter {
       progress: this.active ? this.progress : 0, elapsed: this.elapsed,
       remaining: this.active && s.speed > 0 && !s.voiceFollow ? (this.maxY - this.y) / s.speed : null,
       title: this.script?.title || '', fontSize: s.fontSize, mirrorH: s.mirrorH,
-      voice: !!s.voiceFollow, recording: this.recorder.active
+      voice: !!s.voiceFollow, recording: this.recorder.active, recElapsed: this.recorder.elapsed,
+      a: this.active && this.anchor ? [this.anchor.i, +this.anchor.f.toFixed(3)] : null
     };
   }
 
