@@ -1,13 +1,14 @@
 // Service worker: rende l'app utilizzabile senza connessione.
 // Strategia: risposta immediata dalla cache, aggiornamento in background.
-const CACHE = 'gobbo-v1';
+const CACHE = 'gobbo-v2';
 const SHELL = [
   './', 'index.html', 'remote.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/util.js', 'js/store.js', 'js/settings.js', 'js/importers.js', 'js/prompter.js',
   'js/remote-host.js', 'js/remote.js',
   'vendor/qrcode.js', 'vendor/mammoth.browser.min.js', 'vendor/jszip.min.js', 'vendor/peerjs.min.js',
   'vendor/pdf.min.mjs', 'vendor/pdf.worker.min.mjs',
-  'icons/icon.svg', 'icons/icon-192.png', 'icons/icon-512.png'
+  'icons/icon.svg', 'icons/icon-rounded.svg', 'icons/icon-192.png', 'icons/icon-512.png',
+  'icons/icon-maskable-192.png', 'icons/icon-maskable-512.png'
 ];
 
 self.addEventListener('install', e => {
