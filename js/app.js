@@ -9,7 +9,7 @@ import { RemoteHost } from './remote-host.js';
 import { FolderSync, syncSupported } from './sync.js';
 import { listMics } from './recorder.js';
 
-export const APP_VERSION = '1.2.0';
+export const APP_VERSION = '1.3.0';
 const CONTACT = 'info@paolobenanti.com';
 const state = { folders: [], scripts: [], folder: 'all', scriptId: null, search: '', sort: 'recent' };
 const resume = new Map(); // id script → { ratio, at }
@@ -667,8 +667,12 @@ const SCHEMA = {
   studio: [
     { h: 'Scorrimento a voce' },
     { k: 'voiceFollow', t: 'check', label: 'Il testo segue la mia voce (tasto V)' },
+    { k: 'voiceMode', t: 'select', label: 'Come', options: [['follow', 'Segue le parole che leggo'], ['gate', 'Scorre mentre parlo, fermo se taccio']] },
+    { k: 'voiceGain', t: 'range', label: 'Prontezza nel seguire le parole', min: 1, max: 10, step: 1 },
+    { k: 'gateSens', t: 'range', label: 'Sensibilità del microfono («scorre mentre parlo»)', min: 1, max: 10, step: 1 },
     { k: 'voiceLang', t: 'select', label: 'Lingua in cui leggo', options: [['it-IT', 'Italiano'], ['en-US', 'Inglese (Stati Uniti)'], ['en-GB', 'Inglese (Regno Unito)'], ['fr-FR', 'Francese'], ['de-DE', 'Tedesco'], ['es-ES', 'Spagnolo'], ['pt-PT', 'Portoghese'], ['la', 'Latino']] },
-    { t: 'note', text: 'Premi la barra spaziatrice e comincia a leggere: il testo avanza alla parola che pronunci e aspetta quando ti fermi o improvvisi. Richiede Edge o Chrome, il microfono e la connessione a Internet: l’audio viene interpretato dal servizio vocale del browser.' },
+    { t: 'note', text: '«Segue le parole»: il testo scorre alla tua andatura e aspetta quando ti fermi o improvvisi. Richiede Edge o Chrome e Internet, perché l’audio viene interpretato dal servizio vocale del browser. Una prontezza bassa dà un movimento più morbido, una alta un inseguimento più stretto.' },
+    { t: 'note', text: '«Scorre mentre parlo»: il testo va alla velocità impostata finché sente la voce e si ferma nel silenzio. Non riconosce le parole, funziona senza Internet e l’audio non lascia il PC.' },
     { h: 'Più voci' },
     { k: 'speakerColors', t: 'check', label: 'Colora le voci (paragrafi che iniziano con NOME:)' },
     { k: 'speakerMode', t: 'select', label: 'Che cosa colorare', options: [['label', 'Solo il nome'], ['line', 'Tutta la battuta']] },
@@ -1214,12 +1218,13 @@ function helpDialog() {
         ['In ', b('Impostazioni › Scorrimento'), ' si regolano il passo dei tasti, il conto alla rovescia iniziale, la ripetizione a ciclo e si può calcolare la velocità dalla durata desiderata («Fai durare lo script»).']
       ])),
     sec('Scorrimento a voce',
-      p('Con ', kb('voice'), ' (o il pulsante ', b('Voce'), ') il testo segue chi legge invece di scorrere a velocità fissa.'),
+      p('Con ', kb('voice'), ' (o il pulsante ', b('Voce'), ') il testo segue chi legge invece di scorrere a velocità fissa. In Impostazioni › Studio si sceglie fra due modi.'),
       li([
-        'Premi la barra spaziatrice e comincia a leggere: il testo avanza alla parola pronunciata, si ferma se taci o improvvisi e riprende quando torni sul testo.',
+        [b('Segue le parole che leggo'), ': premi la barra spaziatrice e comincia a leggere. Il testo scorre in modo continuo alla tua andatura, rallenta e si ferma se taci o improvvisi, riprende quando torni sul testo. La «prontezza» regola quanto strettamente ti insegue: più bassa, più morbido.'],
+        [b('Scorre mentre parlo'), ': il testo va alla velocità impostata finché sente la voce e si ferma nel silenzio. Non riconosce le parole, quindi non ti aspetta se improvvisi, ma funziona senza Internet e l’audio non lascia il PC. La sensibilità del microfono si regola nella stessa scheda.'],
         'Se ti sposti a mano, l’ascolto riparte dalla riga che sta sull’indicatore.',
         'La lingua di lettura si sceglie in Impostazioni › Studio.',
-        'Servono Edge o Chrome, un microfono e la connessione a Internet: l’audio viene interpretato dal servizio vocale del browser, non sul PC. Al primo uso il browser chiede il permesso per il microfono.',
+        'Per seguire le parole servono Edge o Chrome, un microfono e la connessione a Internet: l’audio viene interpretato dal servizio vocale del browser, non sul PC. Al primo uso il browser chiede il permesso per il microfono.',
         'Funziona meglio con un microfono vicino e un ambiente silenzioso. Numeri, sigle e parole straniere possono non essere riconosciuti: il testo aspetta e riparte alla frase successiva.'
       ])),
     sec('Più voci',

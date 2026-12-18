@@ -27,7 +27,7 @@ export const DEFAULTS = {
   // telecomando
   remoteEnabled: false,
   // scorrimento a voce
-  voiceFollow: false, voiceLang: 'it-IT',
+  voiceFollow: false, voiceMode: 'follow', voiceLang: 'it-IT', voiceGain: 5, gateSens: 5,
   // voci (più persone al microfono)
   speakerColors: true, speakerMode: 'label', spk0: '#ffb000', spk1: '#5ec8ff', spk2: '#7dff9a', spk3: '#ff8fb1', myVoice: '',
   // secondo schermo e finestra flottante

@@ -2,7 +2,7 @@
 // I file vengono serviti dalla cache; a ogni avvio (e poi periodicamente) la pagina
 // chiede un controllo: se sul server qualcosa è cambiato, tutti i file vengono
 // riscaricati insieme e la pagina viene avvisata, così non si mescolano versioni.
-const CACHE = 'gobbo-v4';
+const CACHE = 'gobbo-v5';
 const SHELL = [
   './', 'index.html', 'remote.html', 'output.html', 'manifest.webmanifest', 'css/app.css',
   'js/app.js', 'js/util.js', 'js/store.js', 'js/settings.js', 'js/importers.js', 'js/prompter.js',

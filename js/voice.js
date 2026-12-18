@@ -120,3 +120,46 @@ export class VoiceFollower {
     if (!quiet) this.onStatus('stopped');
   }
 }
+
+// «Parlo, scorre»: misura soltanto il volume del microfono, senza riconoscere le parole.
+// Non usa Internet e l'audio non lascia il PC.
+export class VoiceGate {
+  constructor() { this.level = 0; this.floor = 0.004; this.lastVoice = -1e9; }
+
+  async start(deviceId) {
+    this.stop();
+    const pending = this.pending = {};
+    const stream = await navigator.mediaDevices.getUserMedia({
+      audio: { deviceId: deviceId ? { ideal: deviceId } : undefined, echoCancellation: false, noiseSuppression: true, autoGainControl: false }
+    });
+    if (this.pending !== pending) { stream.getTracks().forEach(t => t.stop()); return; } // fermato nel frattempo
+    this.stream = stream;
+    this.ctx = new AudioContext();
+    this.analyser = this.ctx.createAnalyser();
+    this.analyser.fftSize = 1024;
+    this.ctx.createMediaStreamSource(stream).connect(this.analyser);
+    this.buf = new Float32Array(this.analyser.fftSize);
+    this.lastVoice = -1e9;
+  }
+
+  // true mentre si parla (e per mezzo secondo dopo, così le pause tra le parole non fermano il testo)
+  poll(now, sens = 5) {
+    if (!this.analyser) return false;
+    this.analyser.getFloatTimeDomainData(this.buf);
+    let sum = 0;
+    for (let i = 0; i < this.buf.length; i++) sum += this.buf[i] * this.buf[i];
+    const rms = this.level = Math.sqrt(sum / this.buf.length);
+    const threshold = Math.max(0.06 * 10 ** (-(sens - 1) / 4.5), this.floor * 2.5);
+    const loud = rms > threshold;
+    if (loud) this.lastVoice = now;
+    else this.floor += (rms - this.floor) * 0.05; // il rumore di fondo si misura solo nei silenzi
+    return now - this.lastVoice < 550;
+  }
+
+  stop() {
+    this.pending = null;
+    this.stream?.getTracks().forEach(t => t.stop());
+    this.ctx?.close().catch(() => {});
+    this.stream = this.ctx = this.analyser = null;
+  }
+}

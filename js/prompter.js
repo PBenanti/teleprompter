@@ -3,14 +3,14 @@ import { $, clamp, fmtTime, countWords, download, safeFilename } from './util.js
 import * as S from './settings.js';
 import { decorate } from './render.js';
 import { View, openOutputWindow, openPipWindow } from './view.js';
-import { VoiceFollower, voiceSupported } from './voice.js';
+import { VoiceFollower, VoiceGate, voiceSupported } from './voice.js';
 import { Recorder, recorderSupported } from './recorder.js';
 
 const REPEATABLE = new Set(['faster', 'slower', 'fasterBig', 'slowerBig', 'back', 'forward',
   'fontUp', 'fontDown', 'marginUp', 'marginDown', 'cueUp', 'cueDown']);
 const LAYOUT_KEYS = ['fontFamily', 'fontSize', 'fontWeight', 'lineHeight', 'letterSpacing', 'paraSpacing',
   'align', 'uppercase', 'marginLeft', 'marginRight', 'cuePos'];
-const RENDER_KEYS = ['markNotes', 'speakerColors', 'myVoice', 'voiceFollow'];
+const RENDER_KEYS = ['markNotes', 'speakerColors', 'myVoice', 'voiceFollow', 'voiceMode'];
 
 export class Prompter {
   constructor(root, hooks = {}) {
@@ -50,6 +50,9 @@ export class Prompter {
       onAdvance: pos => this._voiceTo(pos),
       onStatus: (st, detail) => this._voiceStatus(st, detail)
     });
+    this.gate = new VoiceGate();
+    // stato dello scorrimento a voce: traguardo, andatura stimata, velocità attuale
+    this.v = { target: 0, last: -1e9, pace: 40, speed: 0, samples: [] };
     this._tick = this._tick.bind(this);
     this._bind();
     S.onChange((s, patch) => this._onSettings(patch));
@@ -109,7 +112,7 @@ export class Prompter {
     const s = S.get();
     this.content.innerHTML = html;
     this.words = countWords(this.content.textContent);
-    const { tokens } = decorate(this.content, s, { words: s.voiceFollow });
+    const { tokens } = decorate(this.content, s, { words: s.voiceFollow && s.voiceMode !== 'gate' });
     this.tokens = tokens;
     this.voice.setTokens(tokens);
     this.root.classList.toggle('voice-mode', !!s.voiceFollow);
@@ -123,6 +126,7 @@ export class Prompter {
     this.cueY = vh * S.get().cuePos / 100;
     const cs = getComputedStyle(this.content);
     const linePx = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.4;
+    this.linePx = linePx;
     this.content.style.top = Math.round(this.cueY - linePx / 2) + 'px';
     const kids = [...this.content.children].flatMap(k => (k.tagName === 'UL' || k.tagName === 'OL') ? [...k.children] : [k]);
     const tops = kids.map(k => k.offsetTop);
@@ -149,6 +153,8 @@ export class Prompter {
 
   get progress() { return clamp(this.y / this.maxY, 0, 1); }
   get voiceOn() { return !!S.get().voiceFollow; }
+  get followOn() { const s = S.get(); return !!s.voiceFollow && s.voiceMode !== 'gate'; }
+  get gateOn() { const s = S.get(); return !!s.voiceFollow && s.voiceMode === 'gate'; }
 
   /* ---------- Ciclo di animazione ----------
      Ogni finestra visibile (principale, secondo schermo, flottante) fa girare il ciclo:
@@ -171,19 +177,23 @@ export class Prompter {
     this._last = now;
     let moved = false;
     if (this.glide) {
-      const k = this.voiceOn && this.playing ? 5 : 14; // a voce il movimento è più morbido
-      const step = Math.abs(this.glide) < 0.5 ? this.glide : this.glide * (1 - Math.exp(-dt * k));
+      const step = Math.abs(this.glide) < 0.5 ? this.glide : this.glide * (1 - Math.exp(-dt * 14));
       this.y += step;
       this.glide -= step;
       moved = true;
     }
     if (this.playing) {
       this.elapsed += dt;
-      if (!this.voiceOn) {
+      if (this.followOn) moved = this._followStep(dt, now) || moved;
+      else if (this.gateOn) moved = this._gateStep(dt, now) || moved;
+      else {
         this.y += S.get().speed * dt;
         moved = true;
       }
-      if (this.y >= this.maxY || (this.voiceOn && this.voice.pos >= this.tokens.length && this.tokens.length)) {
+      const done = this.followOn
+        ? this.tokens.length > 0 && this.voice.pos >= this.tokens.length && this.maxY - this.y < this.linePx
+        : this.y >= this.maxY;
+      if (done) {
         if (S.get().loop && !this.voiceOn) { this.y = 0; this.glide = 0; }
         else { this.y = Math.min(this.y, this.maxY); this.ended = true; this.pause(); this._toast('Fine dello script'); }
       }
@@ -220,7 +230,7 @@ export class Prompter {
     this.ui.bar.style.transform = `scaleX(${this.progress.toFixed(4)})`;
     if (this.ui.speed.ownerDocument.activeElement !== this.ui.speed) this.ui.speed.value = s.speed;
     this.ui.elapsed.textContent = fmtTime(this.elapsed);
-    if (this.voiceOn) {
+    if (this.followOn) {
       this.ui.remaining.textContent = Math.round(this.progress * 100) + '%';
       this.ui.wpm.textContent = this.elapsed > 5 && this.voice.pos > 5 ? Math.round(this.voice.pos / this.elapsed * 60) + ' parole/min' : 'a voce';
     } else {
@@ -247,9 +257,17 @@ export class Prompter {
   }
 
   _start() {
-    if (this.voiceOn) {
+    this.v.speed = 0;
+    if (this.followOn) {
       this._syncVoicePos();
+      // andatura di partenza: 150 parole al minuto, poi si adegua a chi legge
+      this.v.pace = 2.5 * this.maxY / Math.max(1, this.tokens.length);
       if (!this.voice.start(S.get().voiceLang)) return;
+    } else if (this.gateOn) {
+      this.gate.start(S.get().recDevice).catch(err => {
+        this.pause();
+        this.hooks.onNotice?.(err.name === 'NotAllowedError' ? 'Microfono non autorizzato: consenti l’accesso dal lucchetto nella barra dell’indirizzo.' : 'Microfono non disponibile.', 'err');
+      });
     }
     this.playing = true;
     this.root.classList.add('is-playing');
@@ -277,6 +295,7 @@ export class Prompter {
     if (!this.playing) return;
     this.playing = false;
     this.voice.stop(true);
+    this.gate.stop();
     this.ui.heard.textContent = '';
     this.root.classList.remove('is-playing', 'listening');
     this._wake(false);
@@ -314,30 +333,78 @@ export class Prompter {
     const here = this.y + this.glide;
     let target;
     if (dir > 0) target = this.sections.find(t => t > here + 4);
-    else target = [...this.sections].reverse().find(t => t < here - (this.playing && !this.voiceOn ? S.get().speed * 1.5 : 4));
+    else target = [...this.sections].reverse().find(t => t < here - (this.playing && !this.followOn ? S.get().speed * 1.5 : 4));
     if (target == null) target = dir > 0 ? this.maxY : 0;
     this.seek(target);
   }
 
   /* ---------- Scorrimento a voce ---------- */
-  _wordTop(i) {
-    const tok = this.tokens[Math.min(i, this.tokens.length - 1)];
-    return tok ? tok.el.offsetTop : this.maxY;
+  // Posizione «continua» di una parola: avanza anche dentro la riga, non solo a capo.
+  _contY(pos) {
+    if (pos >= this.tokens.length) return this.maxY;
+    const el = this.tokens[pos].el;
+    const frac = el.offsetLeft / Math.max(1, this.content.clientWidth);
+    return clamp(el.offsetTop + (frac - 0.4) * this.linePx, 0, this.maxY);
   }
 
+  // Il riconoscimento ha raggiunto una nuova parola: aggiorna traguardo e andatura.
   _voiceTo(pos) {
     if (!this.playing) return;
-    const target = pos >= this.tokens.length ? this.maxY : this._wordTop(pos);
-    this.glide = clamp(target, 0, this.maxY) - this.y;
+    const v = this.v, now = performance.now();
+    const t = this._contY(pos);
+    if (t <= v.target + 0.5 && t > v.target - this.linePx * 2) return;
+    v.target = t;
+    v.last = now;
+    v.samples.push({ t: now, y: t });
+    while (v.samples.length > 1 && v.samples[0].t < now - 5000) v.samples.shift();
+    const a = v.samples[0];
+    if (now - a.t >= 1200 && t > a.y) v.pace += ((t - a.y) / (now - a.t) * 1000 - v.pace) * 0.35;
+    v.pace = clamp(v.pace, 8, 500);
+  }
+
+  // Scorre in modo continuo all'andatura di chi legge; il riconoscimento corregge soltanto.
+  _followStep(dt, now) {
+    if (this.glide) return false; // spostamento manuale in corso
+    const v = this.v, gain = S.get().voiceGain;
+    const since = (now - v.last) / 1000;
+    if (since > 2.5) v.samples.length = 0; // una pausa non deve falsare l'andatura
+    // tra un riconoscimento e l'altro si presume che la lettura prosegua, ma per poco
+    const est = Math.min(this.maxY, v.target + (v.last < 0 ? 0 : v.pace * Math.min(since, 0.7)));
+    const err = est - this.y;
+    const speaking = since < 0.9;
+    let want = (speaking ? v.pace : 0) + (0.4 + gain * 0.2) * err;
+    if (err > -2 * this.linePx) want = Math.max(0, want);            // niente piccoli passi indietro
+    if (!speaking && Math.abs(err) < 0.25 * this.linePx) want = 0;   // zona morta: da fermi non si aggiusta
+    // un capoverso o un titolo spostano il traguardo di colpo: lo si raggiunge con calma, salvo salti lunghi
+    const top = err > 4 * this.linePx ? Math.max(260, err * 1.5) : Math.max(110, v.pace * 2.2);
+    want = clamp(want, -600, top);
+    v.speed += (want - v.speed) * (1 - Math.exp(-dt * (2 + gain * 0.5)));
+    if (want === 0 && Math.abs(v.speed) < 0.5) { v.speed = 0; return false; }
+    this.y += v.speed * dt;
+    return true;
+  }
+
+  // «Parlo, scorre»: velocità fissa finché si sente la voce, fermo nel silenzio.
+  _gateStep(dt, now) {
+    const s = S.get(), v = this.v;
+    const speaking = this.gate.poll(now, s.gateSens);
+    this.root.classList.toggle('listening', speaking);
+    const want = speaking ? s.speed : 0;
+    v.speed += (want - v.speed) * (1 - Math.exp(-dt * (speaking ? 6 : 4)));
+    if (v.speed < 0.3 && !speaking) { v.speed = 0; return false; }
+    this.y += v.speed * dt;
+    return true;
   }
 
   // dopo uno spostamento manuale, il segnaposto riparte dalla riga sull'indicatore
   _syncVoicePos() {
-    if (!this.voiceOn || !this.tokens.length) return;
+    if (!this.followOn || !this.tokens.length) return;
     const y = this.y + this.glide - 2;
     let lo = 0, hi = this.tokens.length;
     while (lo < hi) { const mid = (lo + hi) >> 1; if (this.tokens[mid].el.offsetTop < y) lo = mid + 1; else hi = mid; }
     this.voice.resync(lo);
+    Object.assign(this.v, { target: this.y + this.glide, last: -1e9, speed: 0 });
+    this.v.samples.length = 0;
   }
 
   _voiceStatus(st, detail) {
@@ -353,11 +420,11 @@ export class Prompter {
   }
 
   toggleVoice() {
-    if (!voiceSupported) { this.hooks.onNotice?.('Questo browser non ha il riconoscimento vocale: usa Edge o Chrome.', 'err'); return; }
+    if (!voiceSupported && S.get().voiceMode !== 'gate' && !S.get().voiceFollow) { this.hooks.onNotice?.('Questo browser non ha il riconoscimento vocale: usa Edge o Chrome, oppure la modalità «Scorre mentre parlo».', 'err'); return; }
     const was = this.playing;
     this.pause();
     S.set({ voiceFollow: !S.get().voiceFollow });
-    this._toast(S.get().voiceFollow ? 'Scorrimento a voce: premi la barra e comincia a leggere' : 'Scorrimento a velocità fissa');
+    this._toast(!S.get().voiceFollow ? 'Scorrimento a velocità fissa' : S.get().voiceMode === 'gate' ? 'Scorre mentre parli: premi la barra e comincia' : 'Il testo segue le parole: premi la barra e comincia a leggere');
     if (was) this.play();
   }
 
