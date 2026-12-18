@@ -285,6 +285,7 @@ kbd { background: var(--panel-2); border: 1px solid var(--line); border-bottom-w
 /* durate per sezione e obiettivo */
 #editor h1[data-time]::after, #editor h2[data-time]::after, #editor h3[data-time]::after { content: attr(data-time); float: right; font-size: 13px; font-weight: 400; color: var(--muted); font-variant-numeric: tabular-nums; margin-top: .35em; }
 .ed-foot .target { display: inline-flex; align-items: center; gap: 6px; }
+.ed-foot .target select { background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; color: var(--text); max-width: 190px; }
 .ed-foot .target input { width: 64px; background: var(--panel-2); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; text-align: center; color: var(--text); }
 #stats .over { color: var(--danger); font-weight: 600; }
 #stats .okay { color: var(--ok); }

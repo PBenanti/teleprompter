@@ -444,7 +444,17 @@ export const ui = {
  "carattere": "Schrift",
  "Qui compare il testo che scorre. Trascinalo per spostarlo a mano.": "Hier erscheint der laufende Text. Ziehe ihn, um ihn von Hand zu verschieben.",
  "Testo dello script": "Skripttext",
- "Scrivi o incolla qui il testo da leggere…": "Tippe oder füge hier den Text zum Vorlesen ein…"
+ "Scrivi o incolla qui il testo da leggere…": "Tippe oder füge hier den Text zum Vorlesen ein…",
+ "Lingua del testo": "Sprache des Textes",
+ "Lingua in cui è scritto lo script: serve a stimare le durate": "Sprache, in der das Skript geschrieben ist: dient der Schätzung der Dauern",
+ "{n} parole · circa {t} · {lang}, {wpm} parole al minuto": "{n} Wörter · etwa {t} · {lang}, {wpm} Wörter pro Minute",
+ "Andatura di lettura": "Lesetempo",
+ "Le durate si stimano contando le sillabe e applicando l’andatura della lingua in cui lo script è scritto, riconosciuta in automatico. I valori iniziali presumono che lo stesso contenuto richieda all’incirca lo stesso tempo in ogni lingua.": "Die Dauern werden geschätzt, indem die Silben gezählt und das Tempo der Sprache angewendet wird, in der das Skript geschrieben ist; sie wird automatisch erkannt. Die Ausgangswerte nehmen an, dass derselbe Inhalt in jeder Sprache etwa gleich lange dauert.",
+ "sillabe/min": "Silben/Min.",
+ "Inglese": "Englisch",
+ "Aggiorna l’andatura dalle mie letture complete": "Tempo anhand meiner vollständigen Lesungen anpassen",
+ "Ripristina le andature predefinite": "Standardtempi wiederherstellen",
+ "Andatura ({lang}) aggiornata a {n} sillabe al minuto, dalla lettura appena conclusa in {t}.": "Tempo ({lang}) auf {n} Silben pro Minute angepasst, nach der Lesung, die du eben in {t} beendet hast."
 };
 
 export const welcomeTitle = "Willkommen bei Gobbo";
@@ -507,9 +517,10 @@ export const help = [
   "title": "Dauern und Ziel",
   "items": [
    "Unter dem Text stehen die Wortzahl und die geschätzte Dauer; neben jedem Abschnittstitel die Dauer dieses Abschnitts. Regienotizen und Stimmennamen werden nicht mitgezählt.",
-   "Die Schätzung verwendet das Tempo aus Einstellungen › Scrollen („Lesetempo für die Schätzungen“), in Wörtern pro Minute.",
+   "Die Schätzung zählt Silben, nicht Wörter, und verwendet das Tempo der Sprache, in der das Skript geschrieben ist: So werden ein deutscher und ein englischer Text nach demselben Maßstab geschätzt. Die Sprache wird von selbst erkannt; mit dem Menü **Sprache des Textes** unter dem Editor lässt sie sich festlegen.",
    "Im Feld **Ziel** gibst du die Dauer ein, die das Skript nicht überschreiten soll, zum Beispiel 3:30 oder 3,5 (Minuten). Liegt die Schätzung darüber, siehst du, um wie viel und in welchem Tempo du lesen müsstest.",
-   "Beim Lesen steht das Ziel neben der Stoppuhr: Die Zeit wird bernsteinfarben, wenn du bei dieser Geschwindigkeit zu spät fertig wirst, und rot, wenn du das Ziel überschritten hast."
+   "Beim Lesen steht das Ziel neben der Stoppuhr: Die Zeit wird bernsteinfarben, wenn du bei dieser Geschwindigkeit zu spät fertig wirst, und rot, wenn du das Ziel überschritten hast.",
+   "Die Tempi, in Silben pro Minute, stehen unter Einstellungen › Scrollen, eines pro Sprache. Wenn du ein Skript ohne Sprünge von Anfang bis Ende liest, misst die App die benötigte Zeit und nähert das Tempo dieser Sprache deinem Rhythmus an: Nach zwei oder drei Lesungen ist die Schätzung deine eigene. Die Option lässt sich abschalten."
   ]
  },
  {

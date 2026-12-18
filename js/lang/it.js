@@ -62,9 +62,10 @@ export const help = [
   "title": "Durate e obiettivo",
   "items": [
    "Sotto il testo compaiono il numero di parole e la durata stimata; accanto a ogni titolo di sezione, la durata di quella sezione. Note di regia e nomi delle voci non vengono contati.",
-   "La stima usa l’andatura indicata in Impostazioni › Scorrimento («Andatura per stimare le durate»), in parole al minuto.",
+   "La stima conta le sillabe, non le parole, e usa l’andatura della lingua in cui lo script è scritto: così un testo in tedesco e uno in inglese vengono stimati con lo stesso criterio. La lingua viene riconosciuta da sola; si può fissare con il menu **Lingua del testo** sotto l’editor.",
    "Nel campo **Obiettivo** si scrive la durata che lo script non deve superare, per esempio 3:30 oppure 3,5 (minuti). Se la stima la supera, compare di quanto e a quale andatura bisognerebbe leggere.",
-   "Durante la lettura l’obiettivo sta accanto al cronometro: il tempo diventa ambra quando a quella velocità si finirà oltre, rosso quando lo si è superato."
+   "Durante la lettura l’obiettivo sta accanto al cronometro: il tempo diventa ambra quando a quella velocità si finirà oltre, rosso quando lo si è superato.",
+   "Le andature, in sillabe al minuto, stanno in Impostazioni › Scorrimento, una per lingua. Quando leggi uno script dall’inizio alla fine senza salti, l’app misura il tempo impiegato e avvicina l’andatura di quella lingua al tuo ritmo: dopo due o tre letture la stima è la tua. L’opzione si può spegnere."
   ]
  },
  {

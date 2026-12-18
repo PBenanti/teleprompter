@@ -444,7 +444,17 @@ export const ui = {
  "carattere": "taille",
  "Qui compare il testo che scorre. Trascinalo per spostarlo a mano.": "Le texte qui défile apparaît ici. Faites-le glisser pour le déplacer à la main.",
  "Testo dello script": "Texte du script",
- "Scrivi o incolla qui il testo da leggere…": "Saisissez ou collez ici le texte à lire…"
+ "Scrivi o incolla qui il testo da leggere…": "Saisissez ou collez ici le texte à lire…",
+ "Lingua del testo": "Langue du texte",
+ "Lingua in cui è scritto lo script: serve a stimare le durate": "Langue dans laquelle le script est écrit : elle sert à estimer les durées",
+ "{n} parole · circa {t} · {lang}, {wpm} parole al minuto": "{n} mots · environ {t} · {lang}, {wpm} mots par minute",
+ "Andatura di lettura": "Rythme de lecture",
+ "Le durate si stimano contando le sillabe e applicando l’andatura della lingua in cui lo script è scritto, riconosciuta in automatico. I valori iniziali presumono che lo stesso contenuto richieda all’incirca lo stesso tempo in ogni lingua.": "Les durées sont estimées en comptant les syllabes et en appliquant le rythme de la langue dans laquelle le script est écrit, reconnue automatiquement. Les valeurs de départ supposent qu’un même contenu demande à peu près le même temps dans chaque langue.",
+ "sillabe/min": "syllabes/min",
+ "Inglese": "Anglais",
+ "Aggiorna l’andatura dalle mie letture complete": "Mettre à jour le rythme d’après mes lectures complètes",
+ "Ripristina le andature predefinite": "Rétablir les rythmes par défaut",
+ "Andatura ({lang}) aggiornata a {n} sillabe al minuto, dalla lettura appena conclusa in {t}.": "Rythme ({lang}) mis à jour à {n} syllabes par minute, d’après la lecture que vous venez de terminer en {t}."
 };
 
 export const welcomeTitle = "Bienvenue dans Gobbo";
@@ -507,9 +517,10 @@ export const help = [
   "title": "Durées et objectif",
   "items": [
    "Sous le texte figurent le nombre de mots et la durée estimée ; à côté de chaque titre de section, la durée de cette section. Les notes de régie et les noms des voix ne sont pas comptés.",
-   "L’estimation utilise le rythme indiqué dans Réglages › Défilement (« Rythme de lecture pour les estimations »), en mots par minute.",
+   "L’estimation compte les syllabes, non les mots, et utilise le rythme de la langue dans laquelle le script est écrit : un texte en allemand et un texte en anglais sont ainsi estimés selon le même critère. La langue est reconnue automatiquement ; on peut la fixer avec le menu **Langue du texte** sous l’éditeur.",
    "Dans le champ **Objectif**, saisissez la durée que le script ne doit pas dépasser, par exemple 3:30 ou 3,5 (minutes). Si l’estimation la dépasse, vous voyez de combien et à quel rythme il faudrait lire.",
-   "Pendant la lecture, l’objectif figure à côté du chronomètre : le temps passe à l’ambre quand, à cette vitesse, vous finirez en retard, au rouge quand vous l’avez dépassé."
+   "Pendant la lecture, l’objectif figure à côté du chronomètre : le temps passe à l’ambre quand, à cette vitesse, vous finirez en retard, au rouge quand vous l’avez dépassé.",
+   "Les rythmes, en syllabes par minute, se trouvent dans Réglages › Défilement, un par langue. Quand vous lisez un script du début à la fin sans saut, l’application mesure le temps mis et rapproche le rythme de cette langue du vôtre : après deux ou trois lectures, l’estimation est la vôtre. L’option peut être désactivée."
   ]
  },
  {

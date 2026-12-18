@@ -17,7 +17,7 @@ Teleprompter per il browser, pensato per leggere script di podcast e video da un
 - **Finestra flottante** (`P`): finestrella sempre in primo piano, da tenere accanto alla webcam.
 - **Registrazione** (`R`) dell'audio in WAV non compresso (o compresso), oppure di audio e video dalla webcam, salvata nei Download.
 - **Aspetto configurabile**: carattere, dimensione, spessore, interlinea, allineamento, colori (predefinito: bianco su nero), margini, indicatore di lettura; ogni valore si può trascinare o scrivere. **Profili di formato** salvabili e richiamabili con un clic.
-- **Durate e obiettivo**: nell'editor, durata stimata di ogni sezione accanto al titolo e tempo-obiettivo dello script, con avviso se lo si supera.
+- **Durate e obiettivo**: nell'editor, durata stimata di ogni sezione accanto al titolo e tempo-obiettivo dello script, con avviso se lo si supera. La stima conta le sillabe e usa l'andatura della lingua in cui lo script è scritto (riconosciuta in automatico), e si tara da sola sulle letture complete.
 - **Esportazione** in Word (`.docx`, Garamond, A4, giustificato) o testo semplice.
 - **Pedali e controller**: i pulsanti si assegnano alle azioni come i tasti; la levetta sposta il testo.
 - **Interfaccia** in italiano, inglese, francese, spagnolo e tedesco, con guida e script di benvenuto tradotti.
@@ -94,6 +94,7 @@ e poi `http://localhost:8000`. La struttura:
 - `js/view.js`, `output.html` — secondo schermo e finestra flottante
 - `js/recorder.js`, `js/pcm-worklet.js` — registrazione (WAV e compressa)
 - `js/sync.js` — sincronizzazione con una cartella
+- `js/pace.js` — stima delle durate: sillabe, lingua del testo, andatura per lingua
 - `js/gamepad.js` — pedali e controller
 - `js/docx-export.js` — esportazione in Word
 - `js/i18n.js`, `js/lang/` — traduzione dell'interfaccia (la chiave di ogni frase è il testo italiano)

@@ -444,7 +444,17 @@ export const ui = {
  "carattere": "text size",
  "Qui compare il testo che scorre. Trascinalo per spostarlo a mano.": "The scrolling text appears here. Drag it to move it by hand.",
  "Testo dello script": "Script text",
- "Scrivi o incolla qui il testo da leggere…": "Type or paste the text to read here…"
+ "Scrivi o incolla qui il testo da leggere…": "Type or paste the text to read here…",
+ "Lingua del testo": "Text language",
+ "Lingua in cui è scritto lo script: serve a stimare le durate": "The language the script is written in: used to estimate timings",
+ "{n} parole · circa {t} · {lang}, {wpm} parole al minuto": "{n} words · about {t} · {lang}, {wpm} words per minute",
+ "Andatura di lettura": "Reading pace",
+ "Le durate si stimano contando le sillabe e applicando l’andatura della lingua in cui lo script è scritto, riconosciuta in automatico. I valori iniziali presumono che lo stesso contenuto richieda all’incirca lo stesso tempo in ogni lingua.": "Timings are estimated by counting syllables and applying the pace of the language the script is written in, which is recognised automatically. The starting values assume that the same content takes roughly the same time in every language.",
+ "sillabe/min": "syllables/min",
+ "Inglese": "English",
+ "Aggiorna l’andatura dalle mie letture complete": "Update the pace from my complete read-throughs",
+ "Ripristina le andature predefinite": "Restore default paces",
+ "Andatura ({lang}) aggiornata a {n} sillabe al minuto, dalla lettura appena conclusa in {t}.": "Pace ({lang}) updated to {n} syllables per minute, from the read-through you just finished in {t}."
 };
 
 export const welcomeTitle = "Welcome to Gobbo";
@@ -507,9 +517,10 @@ export const help = [
   "title": "Timings and target",
   "items": [
    "Below the text you see the word count and the estimated length; next to each section heading, the length of that section. Cue notes and voice names are not counted.",
-   "The estimate uses the pace set in Settings › Scrolling (“Reading pace used for estimates”), in words per minute.",
+   "The estimate counts syllables, not words, and uses the pace of the language the script is written in: a German text and an English one are estimated on the same basis. The language is recognised automatically; you can fix it with the **Text language** menu below the editor.",
    "In the **Target** field type the length the script must not exceed, for example 3:30 or 3.5 (minutes). If the estimate goes over, you see by how much and at what pace you would need to read.",
-   "While reading, the target sits next to the timer: the time turns amber when at that speed you will finish late, red when you have gone over."
+   "While reading, the target sits next to the timer: the time turns amber when at that speed you will finish late, red when you have gone over.",
+   "The paces, in syllables per minute, are in Settings › Scrolling, one per language. When you read a script from start to finish without jumping, the app measures how long you took and moves that language’s pace towards your own rhythm: after two or three read-throughs the estimate is yours. The option can be turned off."
   ]
  },
  {

@@ -29,8 +29,9 @@ export const DEFAULTS = {
   remoteEnabled: false,
   // scorrimento a voce
   voiceFollow: false, voiceMode: 'follow', voiceLang: 'it-IT', voiceGain: 5, gateSens: 5, dimRead: true,
-  // andatura usata per stimare le durate
-  readWpm: 150,
+  // andature per stimare le durate, in sillabe al minuto, una per lingua (vedi pace.js);
+  // i valori iniziali presumono che lo stesso contenuto richieda circa lo stesso tempo in ogni lingua
+  paceIt: 310, paceEn: 215, paceFr: 260, paceEs: 310, paceDe: 260, paceN: {}, autoPace: true,
   // voci (più persone al microfono)
   speakerColors: true, speakerMode: 'label', spk0: '#ffb000', spk1: '#5ec8ff', spk2: '#7dff9a', spk3: '#ff8fb1', myVoice: '',
   // secondo schermo e finestra flottante
@@ -91,7 +92,12 @@ function load() {
   if (saved.keys && !saved.padInit) {
     for (const [id, pads] of Object.entries(PAD_DEFAULTS)) keys[id] = [...new Set([...(keys[id] || []), ...pads])];
   }
-  return { ...DEFAULTS, ...saved, padInit: true, keys };
+  // chi aveva scelto un'andatura in parole al minuto la ritrova, in proporzione, in tutte le lingue
+  const scaled = {};
+  if (saved.readWpm && saved.paceIt === undefined) {
+    for (const k of ['paceIt', 'paceEn', 'paceFr', 'paceEs', 'paceDe']) scaled[k] = Math.round(DEFAULTS[k] * saved.readWpm / 150 / 5) * 5;
+  }
+  return { ...DEFAULTS, ...scaled, ...saved, padInit: true, keys };
 }
 
 export const get = () => settings;
@@ -104,7 +110,7 @@ export function set(patch, { silent = false } = {}) {
 
 export function reset(keepKeys = true) {
   const keys = keepKeys ? settings.keys : defaultKeys();
-  settings = { ...DEFAULTS, remoteEnabled: settings.remoteEnabled, keys };
+  settings = { ...DEFAULTS, remoteEnabled: settings.remoteEnabled, presets: settings.presets, keys };
   localStorage.setItem(KEY, JSON.stringify(settings));
   listeners.forEach(fn => fn(settings, settings));
 }

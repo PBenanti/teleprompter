@@ -68,6 +68,8 @@ export class Prompter {
     this.ended = false;
     this.elapsed = 0;
     this.glide = 0;
+    // per tarare l'andatura serve sapere se la lettura è partita dall'inizio ed è proseguita senza salti
+    this.run = { fromTop: resume == null, jumped: false, manual: 0 };
     this.ui.title.textContent = script.title || tr('Senza titolo');
     this._render(script.html);
     if (fullscreen) await this.enterFullscreen();
@@ -218,7 +220,11 @@ export class Prompter {
         : this.y >= this.maxY;
       if (done) {
         if (S.get().loop && !this.voiceOn) { this.y = 0; this.glide = 0; }
-        else { this.y = Math.min(this.y, this.maxY); this.ended = true; this.pause(); this._toast('Fine dello script'); }
+        else {
+          this.y = Math.min(this.y, this.maxY); this.ended = true; this.pause(); this._toast('Fine dello script');
+          if (this.run.fromTop && !this.run.jumped && this.elapsed >= 30) this.hooks.onFinished?.(this.script, this.elapsed);
+          this.run.fromTop = false;
+        }
       }
     }
     if (moved) {
@@ -281,7 +287,10 @@ export class Prompter {
   /* ---------- Trasporto ---------- */
   play() {
     if (!this.active || this.playing || this._counting) return;
-    if (this.ended || this.y >= this.maxY - 1) { this.y = 0; this.ended = false; this.voice.resync(0); this._draw(); }
+    if (this.ended || this.y >= this.maxY - 1) {
+      this.y = 0; this.ended = false; this.elapsed = 0; this.voice.resync(0); this._draw();
+      this.run = { fromTop: true, jumped: false, manual: 0 };
+    }
     const n = S.get().countdown;
     if (n > 0 && this.y < 2) return this._countdown(n);
     this._start();
@@ -345,6 +354,8 @@ export class Prompter {
 
   moveBy(px, smooth = true) {
     this.ended = false;
+    this.run.manual += Math.abs(px);
+    if (this.run.manual > 3 * (this.linePx || 90)) this.run.jumped = true;
     if (smooth) this.glide = clamp(this.glide + px, -this.y - 1, this.maxY - this.y + 1);
     else { this.y = clamp(this.y + px, 0, this.maxY); this.glide = 0; this._draw(); }
     this._syncVoicePos();
@@ -353,6 +364,7 @@ export class Prompter {
   seek(y, smooth = true) {
     this.ended = false;
     y = clamp(y, 0, this.maxY);
+    if (y < 2) this.run = { fromTop: true, jumped: false, manual: 0 }; else this.run.jumped = true;
     if (smooth) this.glide = y - this.y;
     else { this.y = y; this.glide = 0; this._draw(true); }
     this._syncVoicePos();

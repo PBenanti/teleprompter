@@ -10,9 +10,10 @@ import { FolderSync, syncSupported } from './sync.js';
 import { listMics } from './recorder.js';
 import { Pads } from './gamepad.js';
 import { toDocx } from './docx-export.js';
+import { PACE_LANGS, paceKey, countSyllables, detectLang, spokenText } from './pace.js';
 import { tr, trKnown, lang, initLang, translateDom, LANGS, chosenLang, setLang, missing, help as helpContent, welcome, welcomeTitle } from './i18n.js';
 
-export const APP_VERSION = '1.5.1';
+export const APP_VERSION = '1.6.0';
 const CONTACT = 'info@paolobenanti.com';
 const state = { folders: [], scripts: [], folder: 'all', scriptId: null, search: '', sort: 'recent' };
 const resume = new Map(); // id script → { ratio, at }
@@ -32,7 +33,7 @@ async function init() {
   langSel.value = chosenLang();
   langSel.onchange = () => { saveEditor.flush(); setLang(langSel.value); location.reload(); };
   S.applyVars(S.get());
-  S.onChange((s, patch) => { S.applyVars(s); syncControls(); if ('readWpm' in patch) renderStats(); });
+  S.onChange((s, patch) => { S.applyVars(s); syncControls(); if (Object.keys(patch).some(k => k.startsWith('pace'))) renderStats(); });
 
   [state.folders, state.scripts] = await Promise.all([db.getAll('folders'), db.getAll('scripts')]);
   await seed();
@@ -46,8 +47,10 @@ async function init() {
     onSettings: tab => toggleDrawer(tab),
     onNotice: (msg, kind) => toast(msg, kind, 6500),
     onScript: () => remote?.broadcastScript(),
+    onFinished: calibratePace,
     onClose: (script, ratio) => {
       if (updateReady) setTimeout(offerUpdate, 400);
+      renderStats();
       if (script && ratio > 0.01 && ratio < 0.99) resume.set(script.id, { ratio, at: Date.now() });
       else if (script) resume.delete(script.id);
       closeDrawer();
@@ -408,8 +411,13 @@ const saveEditor = debounce(async () => {
   syncSoon();
 }, 500);
 
-// parole che si leggono davvero: senza le [note di regia] e senza i nomi delle voci
-const spokenWords = text => countWords(text.replace(/\[[^\[\]\n]{1,120}\]/g, ' ').replace(/^\s*[\p{Lu}\p{N}][\p{Lu}\p{N} .'’\-]{1,23}:/gmu, ' '));
+// Lingua in cui è scritto uno script: quella scelta a mano, altrimenti quella riconosciuta, altrimenti quella dell'interfaccia.
+const LANG_NAMES = { it: 'Italiano', en: 'Inglese', fr: 'Francese', es: 'Spagnolo', de: 'Tedesco' };
+function scriptLang(s, text) {
+  if (s?.lang && PACE_LANGS.includes(s.lang)) return s.lang;
+  return detectLang(text ?? htmlToText(s?.html || '')) || (PACE_LANGS.includes(lang) ? lang : 'it');
+}
+const spokenWords = text => countWords(spokenText(text));
 
 function parseTarget(v) {
   v = v.trim().replace(',', '.');
@@ -420,24 +428,49 @@ function parseTarget(v) {
 }
 
 function renderStats() {
-  const ed = $('#editor'), wpm = S.get().readWpm;
+  const ed = $('#editor'), st = S.get(), cur = current();
+  // textContent, non innerText: quest'ultimo è vuoto quando l'editor è nascosto dal prompter
+  const blockText = b => (b.tagName === 'UL' || b.tagName === 'OL' ? [...b.children].map(li => li.textContent).join('\n') : b.textContent);
+  // si leggono anche i nodi di testo sciolti: un testo appena digitato non è ancora dentro un paragrafo
+  const all = [...ed.childNodes].map(n => (n.nodeType === 1 ? blockText(n) : n.nodeValue || '')).join('\n');
+  const tl = scriptLang(cur, all);
+  const pace = st[paceKey(tl)];
+  const secs = text => countSyllables(text, tl) / pace * 60;
   // durata di ogni sezione accanto al suo titolo (è un attributo: non entra nel testo salvato)
-  let head = null, count = 0;
-  const flush = () => { if (head) { if (count) head.dataset.time = fmtTime(count / wpm * 60); else delete head.dataset.time; } };
+  let head = null, buf = '';
+  const flush = () => { if (head) { const t = secs(buf); if (t >= 0.5) head.dataset.time = fmtTime(t); else delete head.dataset.time; } };
   for (const b of ed.children) {
-    if (/^H[1-3]$/.test(b.tagName)) { flush(); head = b; count = 0; } else count += spokenWords(b.innerText || '');
+    if (/^H[1-3]$/.test(b.tagName)) { flush(); head = b; buf = ''; } else buf += blockText(b) + '\n';
   }
   flush();
-  const words = spokenWords(ed.innerText || '');
-  const est = words / wpm * 60, goal = current()?.target || 0;
+  const words = spokenWords(all);
+  const est = secs(all), goal = cur?.target || 0;
   const stats = $('#stats');
-  stats.replaceChildren(tr('{n} parole · circa {t} a {wpm} parole al minuto', { n: words, t: fmtTime(est), wpm }));
+  stats.replaceChildren(tr('{n} parole · circa {t} · {lang}, {wpm} parole al minuto',
+    { n: words, t: fmtTime(est), lang: tr(LANG_NAMES[tl]), wpm: est > 0 ? Math.round(words / est * 60) : 0 }));
   if (goal) {
     const diff = est - goal;
     stats.append(' · ', diff > goal * 0.03
       ? el('span', { class: 'over', raw: tr('sfori di {t}: servirebbero {wpm} parole al minuto', { t: fmtTime(diff), wpm: Math.ceil(words / goal * 60) }) })
       : el('span', { class: 'okay', raw: tr('entro l’obiettivo, margine di {t}', { t: fmtTime(Math.max(0, -diff)) }) }));
   }
+  const sel = $('#textLang');
+  sel.options[0].textContent = tr('Automatica') + (cur?.lang ? '' : ` (${tr(LANG_NAMES[tl])})`);
+  sel.value = cur?.lang || '';
+}
+
+// Una lettura completa, dall'inizio alla fine e senza salti, serve a tarare l'andatura di quella lingua.
+function calibratePace(script, elapsed) {
+  const st = S.get();
+  if (!st.autoPace || !script) return;
+  const text = htmlToText(script.html), tl = scriptLang(script, text), key = paceKey(tl);
+  const measured = countSyllables(text, tl) / (elapsed / 60);
+  if (!(measured > st[key] * 0.5 && measured < st[key] * 2)) return; // misura inverosimile: non la si usa
+  const n = st.paceN?.[tl] || 0;
+  const weight = n === 0 ? 0.6 : Math.max(0.25, 1 / (n + 1)); // la prima lettura pesa molto, le successive affinano
+  const next = Math.round(st[key] + (measured - st[key]) * weight);
+  S.set({ [key]: next, paceN: { ...(st.paceN || {}), [tl]: n + 1 } });
+  toast(tr('Andatura ({lang}) aggiornata a {n} sillabe al minuto, dalla lettura appena conclusa in {t}.', { lang: tr(LANG_NAMES[tl]), n: next, t: fmtTime(elapsed) }), '', 7000);
 }
 
 function bindEditor() {
@@ -459,6 +492,15 @@ function bindEditor() {
     syncSoon();
   });
   $('#targetInput').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+  const tlSel = $('#textLang');
+  tlSel.replaceChildren(el('option', { value: '', text: 'Automatica' }), ...PACE_LANGS.map(l => el('option', { value: l, text: LANG_NAMES[l] })));
+  tlSel.addEventListener('change', async () => {
+    const s = current();
+    if (!s) return;
+    if (tlSel.value) s.lang = tlSel.value; else delete s.lang;
+    await db.put('scripts', strip(s));
+    renderStats();
+  });
   $('#titleInput').addEventListener('input', dirty);
   $('#titleInput').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ed.focus(); } });
   ed.addEventListener('paste', e => {
@@ -763,10 +805,14 @@ const SCHEMA = {
     { h: 'Velocità' },
     { k: 'speed', t: 'range', label: 'Velocità (pixel al secondo)', min: 0, max: 300, step: 1 },
     { t: 'fit' },
-    { k: 'readWpm', t: 'range', label: 'Andatura per stimare le durate', min: 90, max: 220, step: 5, unit: ' parole/min' },
     { k: 'speedStep', t: 'range', label: 'Passo dei tasti ↑ ↓', min: 1, max: 10, step: 1 },
     { k: 'speedBigStep', t: 'range', label: 'Passo con Maiusc', min: 2, max: 50, step: 1 },
     { k: 'jump', t: 'range', label: 'Salto dei tasti ← →', min: 5, max: 100, step: 5, unit: '% dello schermo' },
+    { h: 'Andatura di lettura' },
+    { t: 'note', text: 'Le durate si stimano contando le sillabe e applicando l’andatura della lingua in cui lo script è scritto, riconosciuta in automatico. I valori iniziali presumono che lo stesso contenuto richieda all’incirca lo stesso tempo in ogni lingua.' },
+    ...PACE_LANGS.map(l => ({ k: paceKey(l), t: 'range', label: LANG_NAMES[l], min: 120, max: 480, step: 5, unit: ' sillabe/min' })),
+    { k: 'autoPace', t: 'check', label: 'Aggiorna l’andatura dalle mie letture complete' },
+    { t: 'button', label: 'Ripristina le andature predefinite', run: () => S.set({ ...Object.fromEntries(PACE_LANGS.map(l => [paceKey(l), S.DEFAULTS[paceKey(l)]])), paceN: {} }) },
     { h: 'Avvio e fine' },
     { k: 'countdown', t: 'range', label: 'Conto alla rovescia all’inizio', min: 0, max: 10, step: 1, unit: ' s' },
     { k: 'loop', t: 'check', label: 'Alla fine ricomincia da capo' },

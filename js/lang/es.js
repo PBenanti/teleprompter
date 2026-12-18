@@ -444,7 +444,17 @@ export const ui = {
  "carattere": "tamaño",
  "Qui compare il testo che scorre. Trascinalo per spostarlo a mano.": "Aquí aparece el texto que avanza. Arrástralo para moverlo a mano.",
  "Testo dello script": "Texto del guion",
- "Scrivi o incolla qui il testo da leggere…": "Escribe o pega aquí el texto que vas a leer…"
+ "Scrivi o incolla qui il testo da leggere…": "Escribe o pega aquí el texto que vas a leer…",
+ "Lingua del testo": "Idioma del texto",
+ "Lingua in cui è scritto lo script: serve a stimare le durate": "Idioma en que está escrito el guion: sirve para estimar las duraciones",
+ "{n} parole · circa {t} · {lang}, {wpm} parole al minuto": "{n} palabras · unos {t} · {lang}, {wpm} palabras por minuto",
+ "Andatura di lettura": "Ritmo de lectura",
+ "Le durate si stimano contando le sillabe e applicando l’andatura della lingua in cui lo script è scritto, riconosciuta in automatico. I valori iniziali presumono che lo stesso contenuto richieda all’incirca lo stesso tempo in ogni lingua.": "Las duraciones se estiman contando las sílabas y aplicando el ritmo del idioma en que está escrito el guion, que se reconoce automáticamente. Los valores iniciales suponen que el mismo contenido requiere más o menos el mismo tiempo en cada idioma.",
+ "sillabe/min": "sílabas/min",
+ "Inglese": "Inglés",
+ "Aggiorna l’andatura dalle mie letture complete": "Actualizar el ritmo con mis lecturas completas",
+ "Ripristina le andature predefinite": "Restablecer los ritmos predeterminados",
+ "Andatura ({lang}) aggiornata a {n} sillabe al minuto, dalla lettura appena conclusa in {t}.": "Ritmo ({lang}) actualizado a {n} sílabas por minuto, a partir de la lectura que acabas de terminar en {t}."
 };
 
 export const welcomeTitle = "Bienvenido a Gobbo";
@@ -507,9 +517,10 @@ export const help = [
   "title": "Duraciones y objetivo",
   "items": [
    "Debajo del texto aparecen el número de palabras y la duración estimada; junto a cada título de sección, la duración de esa sección. Las notas de dirección y los nombres de las voces no se cuentan.",
-   "La estimación usa el ritmo indicado en Ajustes › Desplazamiento («Ritmo de lectura para las estimaciones»), en palabras por minuto.",
+   "La estimación cuenta las sílabas, no las palabras, y usa el ritmo del idioma en que está escrito el guion: así un texto en alemán y otro en inglés se estiman con el mismo criterio. El idioma se reconoce solo; se puede fijar con el menú **Idioma del texto** debajo del editor.",
    "En el campo **Objetivo** se escribe la duración que el guion no debe superar, por ejemplo 3:30 o 3,5 (minutos). Si la estimación la supera, ves por cuánto y a qué ritmo habría que leer.",
-   "Durante la lectura el objetivo está junto al cronómetro: el tiempo se pone ámbar cuando a esa velocidad terminarás tarde, y rojo cuando lo has superado."
+   "Durante la lectura el objetivo está junto al cronómetro: el tiempo se pone ámbar cuando a esa velocidad terminarás tarde, y rojo cuando lo has superado.",
+   "Los ritmos, en sílabas por minuto, están en Ajustes › Desplazamiento, uno por idioma. Cuando lees un guion de principio a fin sin saltos, la aplicación mide el tiempo empleado y acerca el ritmo de ese idioma al tuyo: tras dos o tres lecturas la estimación es la tuya. La opción se puede desactivar."
   ]
  },
  {
